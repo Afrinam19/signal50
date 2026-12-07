@@ -12,8 +12,16 @@ on:
           - draft
           - schedule
           - list_channels
+      week:
+        description: "Execution calendar week to process (all, 1, or 2)"
+        type: choice
+        default: all
+        options:
+          - all
+          - "1"
+          - "2"
       days:
-        description: "Optional comma-separated days (e.g. Monday,Thursday). Leave blank for all finalized posts."
+        description: "Optional comma-separated slots (e.g. Monday,Thursday or W1:Monday,W2:Friday). Leave blank for all finalized posts."
         required: false
         default: ""
       include_unfinalized:
@@ -55,6 +63,9 @@ jobs:
             schedule)
               ;;
           esac
+          if [ "${{ github.event.inputs.week }}" != "all" ] && [ -n "${{ github.event.inputs.week }}" ]; then
+            FLAGS+=(--week "${{ github.event.inputs.week }}")
+          fi
           if [ -n "${{ github.event.inputs.days }}" ]; then
             FLAGS+=(--only "${{ github.event.inputs.days }}")
           fi

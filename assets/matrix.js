@@ -360,6 +360,40 @@ CHIP: Interview Rubric
 NOTE: Zero hallucination doesn't exist. Production judgment is how you contain the 3%.
 ALSO: Inspired by Marily Nika's AI PM interview question & Gibson Biddle's non-linear PM path.
 SOURCES: Sources: public AI PM interview frameworks & production eval practices.`
+    },
+    free_ai_map: {
+      brand: 'TOFU RESOURCE MAP · FREE FRONTIER PATHS',
+      title: 'Before paying for an AI course.||{Start with these 5 free labs.}',
+      subtitle: 'Official hands-on paths built by the teams shipping the models — mapped to your goal.',
+      cta: 'https://www.linkedin.com/in/afrina-m/',
+      spec: `COLS: Best For #0866FF | What You Actually Build #0E9F6E
+CORNER: Free Resource
+CHIP: Save & Share Guide
+01 · Google AI Studio & Skills | Builders & PMs | Live prompt prototypes, structured JSON & agent flows | 👉 Build one real browser workflow before buying any course.
+02 · Anthropic Academy | Product & Ops Teams | Prompt engineering, MCP tool use & Forward-Deployed patterns | 👉 Learn directly from the engineers designing the models.
+03 · DeepLearning.AI Short Courses | Career Switchers | 1-hour focused sprints on evals, RAG & agentic loops | 👉 Finish one short build per weekend instead of a 40-hour lecture.
+04 · OpenAI Academy & Cookbook | Technical PMs | Worked code recipes for routing, caching & guardrails | 👉 Steal proven patterns instead of prompting from scratch.
+05 · MIT OpenCourseWare & Karpathy | Deep Intuition | First-principles understanding of how LLMs actually work | 👉 Real model intuition beats memorized prompt tricks every time.
+NOTE: Most paid courses repackage free lab docs. Spend your time shipping one live artifact.
+ALSO: Inspired by Zain Kahn's free AI library & course breakdown.
+SOURCES: Sources: official public academies and open learning libraries (2026).`
+    },
+    ai_red_flags: {
+      brand: 'TOFU DIAGNOSTIC · DEMO VS. SYSTEM',
+      title: 'Most "AI strategies" are demos.||{7 red flags to spot fast.}',
+      subtitle: 'How to tell in 5 minutes whether a team has a real AI workflow or just slide-deck theater.',
+      cta: 'https://www.linkedin.com/in/afrina-m/',
+      spec: `COLS: Demo Theater (Red Flag) #E5484D | Production AI System #0E9F6E
+CORNER: Diagnostic Check
+CHIP: Team Checklist
+01 · Scope | "Company-wide AI transformation" | 1 repeatable weekly bottleneck fixed end-to-end | 👉 Narrow workflows ship in 14 days; broad strategies stall in Q2.
+02 · Quality Check | "5 people tried prompts in staging" | 30-row pass/fail eval sheet run on every change | 👉 Without pass/fail rows, every update is a coin flip.
+03 · Source Grounding | Polished prose with invented figures | Every number traced to a source line or flagged red | 👉 Trust dies the first time an exec spots one made-up stat.
+04 · Human Review | "Humans review 100% of outputs" | Gate high-stakes steps; sample 1 in 20 of the rest | 👉 Reviewing everything manually turns AI back into a queue.
+05 · Ownership | Lives in one power user's chat tab | Shared inputs, fixed template & team handoff doc | 👉 Single-player habits don't compound across a business.
+NOTE: Don't buy more AI seats until one workflow runs reliably without its creator in the room.
+ALSO: Inspired by Pawel Huryn's "Products vs. Projects" red-flag checklist.
+SOURCES: Sources: public enterprise & SMB AI deployment playbooks (2026).`
     }
   };
 

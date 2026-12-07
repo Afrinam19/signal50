@@ -46,6 +46,7 @@ const SENSITIVE_RULES = [
 function parseArgs(argv) {
   const args = {
     file: 'data/buffer-queue.json',
+    week: null,
     only: null,
     dryRun: false,
     draft: false,
@@ -58,6 +59,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--file' && argv[i + 1]) args.file = argv[++i];
+    else if (a === '--week' && argv[i + 1]) args.week = Number(argv[++i]) || null;
     else if (a === '--only' && argv[i + 1]) args.only = argv[++i].split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
     else if (a === '--mode' && argv[i + 1]) args.mode = argv[++i];
     else if (a === '--dry-run') args.dryRun = true;
@@ -70,7 +72,8 @@ function parseArgs(argv) {
       console.log(`Usage: node scripts/buffer_schedule.mjs [options]
   --list-channels        List Buffer organizations and connected channels
   --file <path>          Queue JSON file (default: data/buffer-queue.json)
-  --only <days>          Comma-separated days, e.g. Monday,Thursday
+  --week <1|2>           Filter by execution calendar week (1 or 2)
+  --only <slots>         Comma-separated days or week:day slots, e.g. Monday,Thursday or W1:Monday,W2:Friday
   --draft                Save posts as Buffer drafts (saveToDraft: true)
   --mode <mode>          Override share mode: addToQueue | customScheduled
   --all                  Include posts not yet marked finalized: true
@@ -80,6 +83,23 @@ function parseArgs(argv) {
     }
   }
   return args;
+}
+
+function itemLabel(item) {
+  return item.week ? `W${item.week} · ${item.day}` : String(item.day || 'Post');
+}
+
+function matchesOnlyFilter(item, onlyList) {
+  const day = String(item.day || '').toLowerCase();
+  const wk = item.week ? String(item.week) : '1';
+  return onlyList.some(tok => {
+    if (tok.includes(':')) {
+      const [wPart, dPart] = tok.split(':').map(s => s.trim());
+      const cleanW = wPart.replace(/^w(?:eek)?/i, '');
+      return cleanW === wk && (dPart === day || day.startsWith(dPart));
+    }
+    return tok === day || day.startsWith(tok);
+  });
 }
 
 // Buffer counts LinkedIn text in UTF-16 code units, with every URL normalized to 24 chars.
@@ -244,7 +264,8 @@ async function main() {
   const items = Array.isArray(queueDoc) ? queueDoc : (queueDoc.posts || []);
 
   const candidates = items.filter(item => {
-    if (args.only && !args.only.includes(String(item.day || '').toLowerCase())) return false;
+    if (args.week && Number(item.week || 1) !== args.week) return false;
+    if (args.only && !matchesOnlyFilter(item, args.only)) return false;
     if (!args.all && !item.finalized) return false;
     if (!args.force && item.bufferPostId) return false;
     return true;
@@ -259,6 +280,7 @@ async function main() {
   // Validate every post BEFORE making any API writes.
   let hasErrors = false;
   for (const item of candidates) {
+    const label = itemLabel(item);
     const fullText = [item.hook, item.body].filter(Boolean).join('\n\n').trim();
     const comment = (item.comment || '').trim();
     const textLen = bufferLinkedInLength(fullText);
@@ -267,19 +289,19 @@ async function main() {
     const hasBrackets = /(?<!["'“])\[[^\]\n]{3,140}\](?!["'”])/.test(fullText);
 
     if (textLen > LINKEDIN_POST_LIMIT) {
-      console.error(`FAIL [${item.day}]: Post exceeds Buffer LinkedIn limit (${textLen}/${LINKEDIN_POST_LIMIT} UTF-16 chars).`);
+      console.error(`FAIL [${label}]: Post exceeds Buffer LinkedIn limit (${textLen}/${LINKEDIN_POST_LIMIT} UTF-16 chars).`);
       hasErrors = true;
     }
     if (comment && commentLen > LINKEDIN_COMMENT_LIMIT) {
-      console.error(`FAIL [${item.day}]: First comment exceeds Buffer LinkedIn limit (${commentLen}/${LINKEDIN_COMMENT_LIMIT} UTF-16 chars).`);
+      console.error(`FAIL [${label}]: First comment exceeds Buffer LinkedIn limit (${commentLen}/${LINKEDIN_COMMENT_LIMIT} UTF-16 chars).`);
       hasErrors = true;
     }
     if (hasBrackets) {
-      console.error(`FAIL [${item.day}]: Post still contains unfilled [brackets].`);
+      console.error(`FAIL [${label}]: Post still contains unfilled [brackets].`);
       hasErrors = true;
     }
     if (hits.length && !args.allowFlagged) {
-      console.error(`FAIL [${item.day}]: Data-safety guard flagged: ${hits.map(h => `"${h.match}" (${h.label})`).join(', ')}`);
+      console.error(`FAIL [${label}]: Data-safety guard flagged: ${hits.map(h => `"${h.match}" (${h.label})`).join(', ')}`);
       hasErrors = true;
     }
   }
@@ -308,6 +330,7 @@ async function main() {
 
   let scheduledCount = 0;
   for (const item of candidates) {
+    const label = itemLabel(item);
     const fullText = [item.hook, item.body].filter(Boolean).join('\n\n').trim();
     const comment = (item.comment || '').trim();
     const saveToDraft = args.draft || item.bufferMode === 'draft';
@@ -329,7 +352,7 @@ async function main() {
     }
 
     if (args.dryRun) {
-      console.log(`\n[DRY RUN] ${item.day} (${item.funnel || 'POST'} · ${item.goal || ''})`);
+      console.log(`\n[DRY RUN] ${label} (${item.funnel || 'POST'} · ${item.goal || ''})`);
       console.log(`  chars: post=${bufferLinkedInLength(fullText)}/${LINKEDIN_POST_LIMIT}, firstComment=${bufferLinkedInLength(comment)}/${LINKEDIN_COMMENT_LIMIT}`);
       console.log(`  mode: ${saveToDraft ? 'draft (saveToDraft=true)' : input.mode}${input.dueAt ? ` @ ${input.dueAt}` : ''}`);
       if (item.mediaPath) console.log(`  mediaPath: ${item.mediaPath}`);
@@ -350,7 +373,7 @@ async function main() {
     item.bufferDueAt = created.dueAt || input.dueAt || null;
     item.scheduledAt = new Date().toISOString();
     scheduledCount++;
-    console.log(`✓ [${item.day}] Buffer post ${created.id} (${item.bufferStatus}${item.bufferDueAt ? ` · due ${item.bufferDueAt}` : ''})`);
+    console.log(`✓ [${label}] Buffer post ${created.id} (${item.bufferStatus}${item.bufferDueAt ? ` · due ${item.bufferDueAt}` : ''})`);
   }
 
   if (!args.dryRun && scheduledCount > 0) {

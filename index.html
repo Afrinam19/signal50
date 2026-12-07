@@ -190,8 +190,54 @@
         </button>
       </div>
 
-      <!-- Day Switcher Pills -->
-      <div id="day-pills" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
+      <!-- Interactive 2-Week Execution Calendar (12 Posts · TOFU / MOFU / BOFU) -->
+      <section id="exec-calendar-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">2-Week Execution Calendar</span>
+              <span id="cal-progress-pill" class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Finalized: 0/12 · Buffer: 0/12</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">4 TOFU (1M Reach) · 3 MOFU (Authority &amp; Proof) · 5 BOFU (SMB Audits, Career Coaching &amp; Saturday Dispatches). Click any row to edit, click the visual badge to open GIF Lab, or click status to finalize.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <div class="flex flex-wrap gap-1" role="group" aria-label="Filter execution calendar">
+              <button type="button" data-cal-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]">All (12)</button>
+              <button type="button" data-cal-filter="w1" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">Week 1</button>
+              <button type="button" data-cal-filter="w2" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">Week 2</button>
+              <button type="button" data-cal-filter="TOFU" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">TOFU</button>
+              <button type="button" data-cal-filter="MOFU" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">MOFU</button>
+              <button type="button" data-cal-filter="BOFU" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">BOFU</button>
+            </div>
+            <button type="button" id="btn-toggle-calendar" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] font-semibold hover:bg-[var(--secondary)]">Hide Calendar</button>
+          </div>
+        </div>
+        <div id="exec-calendar-body" class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[11px] uppercase tracking-wide text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 whitespace-nowrap">Slot &amp; Date</th>
+                <th class="py-2 pr-3 whitespace-nowrap">Funnel</th>
+                <th class="py-2 pr-3 whitespace-nowrap">Goal Track</th>
+                <th class="py-2 pr-3">Post &amp; Source Outlier</th>
+                <th class="py-2 pr-3 whitespace-nowrap">Visual</th>
+                <th class="py-2 pr-3 whitespace-nowrap">Primary KPI</th>
+                <th class="py-2 text-right whitespace-nowrap">Status &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody id="exec-calendar-rows" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Week Switcher + Day Switcher Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="week-pills" class="flex gap-1.5" role="group" aria-label="Select active week">
+          <button type="button" data-week="0" class="px-3 py-2 rounded-lg text-xs font-bold border bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]">Week 1 · Dec 14–19</button>
+          <button type="button" data-week="1" class="px-3 py-2 rounded-lg text-xs font-bold border bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]">Week 2 · Dec 21–26</button>
+        </div>
+        <div id="day-pills" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
+      </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Left Editor Column -->
@@ -368,7 +414,7 @@
 
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-buffer-schedule-day" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Send Day → Buffer API</button>
-              <button type="button" id="btn-buffer-schedule-all" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-bold">Schedule All Finalized (<span id="finalized-count">0</span>/6)</button>
+              <button type="button" id="btn-buffer-schedule-all" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-bold">Schedule All Finalized (<span id="finalized-count">0</span>/12)</button>
               <button type="button" id="btn-export-buffer-json" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold">Export buffer-queue.json</button>
             </div>
             <div id="buffer-status" role="status" aria-live="polite" class="text-[11px] text-[var(--muted-foreground)]">Review the post above, click <strong>Mark Finalized</strong>, then send directly via Buffer API or export <code>buffer-queue.json</code> for the automated GitHub Action.</div>
@@ -445,6 +491,8 @@
               <option value="deck">Thu BOFU · Rough Notes → Enterprise Deck Factory (Live Build)</option>
               <option value="ship_rubric">Fri BOFU · "3% Hallucination — Ship It?" Rubric (Matrix · Marily Nika)</option>
               <option value="gtm">Sat NL+BOFU · GitHub Release Notes → Customer Demo Agent (Live Build)</option>
+              <option value="free_ai_map">Wk 2 Mon TOFU · 5 Free Frontier AI Labs (Matrix · Zain Kahn)</option>
+              <option value="ai_red_flags">Wk 2 Wed TOFU · 7 AI Strategy Red Flags (Matrix · Pawel Huryn)</option>
               <option value="agency">Agency Painkiller · 15-Hr Marketing Campaign → 12-Min Pipeline</option>
               <option value="spotify">Playbook · Cut Your AI Agent Bill 90% in 5 Steps (Aakash Gupta)</option>
               <option value="evals">Playbook · Evals for PMs in 6 Steps, No Code (Hamel Husain)</option>
@@ -834,6 +882,12 @@
           <div class="p-2.5 rounded-lg border border-[var(--border)]">
             <strong>$0 Option C (Local CLI):</strong> Export <code>buffer-queue.json</code> from Tab 1 and run <code>BUFFER_API_KEY=… node scripts/buffer_schedule.mjs --draft</code> (or omit <code>--draft</code> to schedule live).
           </div>
+          <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+            <div class="font-bold">1-Tap Low-Maintenance DM Replies (Batch Tue &amp; Fri · 15m/wk)</div>
+            <button type="button" data-copy-headline="Thanks for reaching out! To save you back-and-forth, here's my 1-page SMB AI Workflow Checklist + 60-second sprint intake form: [link]. Fill that out and if it's a fit I'll send a booking link within 48h." class="w-full text-left p-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)]"><strong>Tap to copy <code>;audit</code> (SMB):</strong> 1-page checklist + 60s intake link → auto-qualifies before any call.</button>
+            <button type="button" data-copy-headline="Appreciate the note! Here's my AI PM Eval Rubric + 1:1 coaching details and open slots: [link]. Grab a time there if it matches what you're prepping for." class="w-full text-left p-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)]"><strong>Tap to copy <code>;coach</code> (Career):</strong> Eval rubric + direct 1:1 booking link → zero DM back-and-forth.</button>
+            <button type="button" data-copy-headline="Thanks for the message! I break down questions like this every Saturday in my free Prototype-to-Production Dispatch ([link]) — feel free to hit reply on any issue!" class="w-full text-left p-2 rounded-lg border border-[var(--border)] hover:border-[var(--primary)]"><strong>Tap to copy <code>;nl</code> (General):</strong> Routes broad questions straight to your Saturday Newsletter.</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1158,6 +1212,7 @@
           day: 'Monday',
           funnel: 'TOFU',
           goal: '100K Audience · 1M Reach',
+          kpi: 'Reposts + Impressions',
           gifPreset: 'roles_shift',
           gifLayout: 'matrix',
           finalized: false,
@@ -1211,6 +1266,7 @@ Which task in your role moved from "manual" to "agent workflow" in the last 6 mo
           day: 'Tuesday',
           funnel: 'MOFU',
           goal: 'SMB AI Consulting',
+          kpi: 'Saves + Founder Clicks',
           gifPreset: 'smb_multiplayer',
           gifLayout: 'factory',
           finalized: false,
@@ -1264,6 +1320,7 @@ If you run a team today, where is AI still stuck in "one power user's laptop" in
           day: 'Wednesday',
           funnel: 'TOFU',
           goal: '1M Reach + Career Coaching',
+          kpi: 'Impressions + Follows',
           gifPreset: 'aipm_2027',
           gifLayout: 'matrix',
           finalized: false,
@@ -1317,6 +1374,7 @@ Which of these 5 skills feels like the biggest gap in your current role?`,
           day: 'Thursday',
           funnel: 'BOFU',
           goal: 'SMB AI Consulting Inbound',
+          kpi: 'AUDIT DMs + App Clicks',
           gifPreset: 'deck',
           gifLayout: 'factory',
           finalized: false,
@@ -1365,6 +1423,7 @@ Running a 10-to-250-person team and want a 1-page AI workflow audit or sprint wa
           day: 'Friday',
           funnel: 'BOFU',
           goal: 'AI Career Coaching Inbound',
+          kpi: 'Comments + COACH DMs',
           gifPreset: 'ship_rubric',
           gifLayout: 'matrix',
           finalized: false,
@@ -1415,6 +1474,7 @@ How would YOU answer that question? Drop your 3-line take below — and if you a
           day: 'Saturday',
           funnel: 'BOFU',
           goal: 'Newsletter + Dual Inbound',
+          kpi: 'Newsletter Subs + Inbound',
           gifPreset: 'gtm',
           gifLayout: 'factory',
           finalized: false,
@@ -1460,7 +1520,335 @@ Which bottleneck is slowing your team down more right now: shipping faster, or d
         }
       ];
 
+      const DEFAULT_WEEK2_POSTS = [
+        {
+          day: 'Monday',
+          funnel: 'TOFU',
+          goal: '100K Audience · 1M Reach',
+          kpi: 'Reposts + Follows',
+          gifPreset: 'free_ai_map',
+          gifLayout: 'matrix',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-21T08:30',
+          includeFirstComment: true,
+          archetype: 'teardown',
+          track: 'Wk 2 TOFU · Free Frontier AI Map (inspired by Zain Kahn)',
+          isGrowth: true,
+          credit: 'Zain Kahn',
+          creditUrl: 'https://www.linkedin.com/posts/zainkahn_before-you-spend-2000-on-an-ai-course-activity-7439282267241340928-SUI3',
+          title: 'Before paying for an AI course, start with these 5 free frontier-lab paths',
+          selectedHook: 0,
+          hooks: [
+            'Before you pay thousands for an AI course, read this.\nThe teams actually building the models already published 5 free hands-on paths:',
+            'Most paid AI bootcamps just repackage free frontier-lab docs.\nZain Kahn highlighted the shift — here are the 5 free paths worth bookmarking:',
+            'Stop paying for 40-hour AI lecture courses you never finish.\nPick one free frontier-lab path and ship one live workflow this weekend:'
+          ],
+          body: `A lot of smart PMs and founders are spending thousands on generic AI courses that are outdated three weeks after they record them.
+
+Zain Kahn called this out clearly: the best learning resources in AI right now are free, and they come straight from the teams shipping the models and workflows.
+
+Save this 5-path map before spending a dollar:
+
+1. Google AI Studio & Skills
+↳ Best for: builders and PMs. Build live prompt prototypes, structured JSON outputs, and agent workflows right in the browser.
+
+2. Anthropic Academy
+↳ Best for: product and ops teams. Hands-on lessons on prompt structure, MCP tool use, and Forward-Deployed engineering patterns.
+
+3. DeepLearning.AI Short Courses
+↳ Best for: career switchers. Focused 1-hour modules on evals, context engineering, and agent loops you can finish on a Saturday.
+
+4. OpenAI Academy & Cookbook
+↳ Best for: technical PMs. Worked recipes for model routing, caching, structured outputs, and guardrail checks.
+
+5. MIT OpenCourseWare & Andrej Karpathy
+↳ Best for: deep intuition. First-principles explanations of how models actually work — far more durable than memorized prompt tricks.
+
+Watching lectures feels productive.
+Shipping one tiny working prototype with a pass/fail eval teaches you ten times faster.
+
+H/T to Zain Kahn for putting the spotlight on free official AI libraries.
+
+Which free resource actually helped you build something real this year?`,
+          comment: `Original post by Zain Kahn: https://www.linkedin.com/posts/zainkahn_before-you-spend-2000-on-an-ai-course-activity-7439282267241340928-SUI3 · Want a structured weekend build plan for your AI PM pivot? Check my Featured section or Saturday Dispatch on my profile.`
+        },
+        {
+          day: 'Tuesday',
+          funnel: 'MOFU',
+          goal: 'AI Career Coaching',
+          kpi: 'Saves + PM Follows',
+          gifPreset: 'aipm_2027',
+          gifLayout: 'matrix',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-22T08:30',
+          includeFirstComment: true,
+          archetype: 'runbook',
+          track: 'Wk 2 MOFU · Weekend AI PM Proof (Pawel Huryn + Aakash Gupta)',
+          isGrowth: true,
+          credit: 'Aakash Gupta',
+          creditUrl: 'https://www.linkedin.com/posts/aagupta_look-at-job-postings-from-openai-anthropic-activity-7526161072660131840-XUUN',
+          title: 'How to prove frontier AI PM skills in 1 weekend (even without an AI title)',
+          selectedHook: 0,
+          hooks: [
+            'Look at AI PM job postings from OpenAI, Anthropic, and Google DeepMind.\nAlmost every one tests 5 builder skills you can prove in 1 weekend:',
+            'Before you spend another month tweaking bullet points for AI PM roles, read this.\nHiring panels don\'t trust adjectives anymore — they click links:',
+            'Your current job title doesn\'t need to say "AI" to get AI PM callbacks.\nAakash Gupta and Pawel Huryn mapped the bar — here is the 4-step weekend sprint:'
+          ],
+          body: `Aakash Gupta analyzed open PM roles across OpenAI, Anthropic, and Google DeepMind, and Pawel Huryn shared Cursor's first PM roadmap for 2027.
+
+Every listing asks for the same visible proof: write evals, prototype directly, reason about model trade-offs, and design agent guardrails.
+
+Most candidates read that list and think, "My current job doesn't let me ship AI." You don't need permission from your employer to prove those skills.
+
+Run this 4-step weekend sprint and put the live link at the top of your profile:
+
+1. Pick one messy workflow you already know cold
+↳ Don't build another generic chatbot. Pick a real workflow from your domain — release notes to demos, discovery notes to slide outlines, or support ticket triage.
+
+2. Ship a single-page working prototype
+↳ Build a clean browser tool anyone can test in 30 seconds with sample inputs and zero login wall.
+
+3. Publish a 20-row pass/fail eval sheet beside it
+↳ Show 20 messy test cases, the 3 failure modes you found, and the exact prompt or guardrail change that fixed them.
+
+4. Write a 1-page trade-off note
+↳ Explain why you chose a fast model for reading, where the human check sits, and what you cut to keep latency low.
+
+One working link with a 20-row eval sheet beats fifty buzzword-filled resumes.
+
+Credit to Aakash Gupta and Pawel Huryn for breaking down what frontier teams are hiring for right now.
+
+If you had one weekend to build a single workflow proof-of-work, which painful problem from your domain would you pick?`,
+          comment: `Original breakdowns by Aakash Gupta: https://www.linkedin.com/posts/aagupta_look-at-job-postings-from-openai-anthropic-activity-7526161072660131840-XUUN and Pawel Huryn: https://www.linkedin.com/posts/pawel-huryn_cursors-first-pm-just-shared-how-to-become-activity-7528526938618122241-i8Os · Want feedback on your weekend portfolio project? Check my Featured section for 1:1 AI Career Coaching.`
+        },
+        {
+          day: 'Wednesday',
+          funnel: 'TOFU',
+          goal: '100K Audience · 1M Reach',
+          kpi: 'Reposts + Impressions',
+          gifPreset: 'ai_red_flags',
+          gifLayout: 'matrix',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-23T08:30',
+          includeFirstComment: true,
+          archetype: 'teardown',
+          track: 'Wk 2 TOFU · 7 AI Strategy Red Flags (inspired by Pawel Huryn)',
+          isGrowth: true,
+          credit: 'Pawel Huryn',
+          creditUrl: 'https://www.linkedin.com/posts/pawel-huryn_be-careful-most-products-are-in-fact-activity-7534337281491439618-KvH4',
+          title: 'Most company "AI strategies" are scattered demos — 7 red flags to spot fast',
+          selectedHook: 0,
+          hooks: [
+            'Most company "AI strategies" are actually scattered demos.\nPawel Huryn\'s product-vs-project lens exposes 7 red flags you can spot in 5 minutes:',
+            'Before you buy 100 more AI licenses for your team, check these 7 red flags.\nDemo theater looks busy in Q1 and gets cut in Q3:',
+            'Most teams aren\'t building an AI product — they\'re shipping scattered demos.\nPawel Huryn\'s red-flag list catches demo theater before Q3 cuts it:'
+          ],
+          body: `Pawel Huryn wrote a sharp reminder this month: most "products" inside companies are actually projects in disguise.
+
+With AI, that trap moves even faster. A slick demo takes an afternoon, so leadership announces an "AI strategy" while daily work barely changes.
+
+Here are 7 red flags separating demo theater from a production AI workflow (save the checklist):
+
+1. Starting with a company-wide manifesto instead of 1 weekly bottleneck
+↳ Real adoption starts when one team saves 5 real hours on a task they already dread.
+
+2. Evaluating quality by "5 people tried a few prompts"
+↳ Without a pass/fail eval table on real inputs, every prompt tweak is a coin flip.
+
+3. Polished outputs with untraced numbers
+↳ Trust dies the moment an executive catches one invented figure in a client deck or brief.
+
+4. Requiring a human to manually check 100% of outputs
+↳ Reviewing everything turns AI back into a slow queue. Gate irreversible steps; sample the rest.
+
+5. Knowledge locked in one power user's chat history
+↳ If the workflow stops working when that person takes PTO, it is a hobby, not a company system.
+
+6. Picking the largest frontier model for every reading step
+↳ Routing long doc reads through a fast, small reader protects both latency and margin.
+
+7. Measuring "tools bought" instead of "hours saved and adopted"
+↳ Licenses on a credit card statement are not value. Repeat weekly usage is.
+
+H/T to Pawel Huryn for his "Products vs. Projects" red-flag framework.
+
+Which of these 7 red flags shows up most often in your org right now?`,
+          comment: `Original post by Pawel Huryn: https://www.linkedin.com/posts/pawel-huryn_be-careful-most-products-are-in-fact-activity-7534337281491439618-KvH4 · Running a growing business and spotting 3+ of these red flags? Grab the 1-page SMB Workflow Audit checklist via my Featured section.`
+        },
+        {
+          day: 'Thursday',
+          funnel: 'BOFU',
+          goal: 'AI Career Coaching Inbound',
+          kpi: 'Comments + Coaching Intake',
+          gifPreset: 'evals',
+          gifLayout: 'factory',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-24T08:30',
+          includeFirstComment: true,
+          archetype: 'teardown',
+          track: 'Wk 2 BOFU · AI PM Resume & GitHub Proof (Aakash Gupta + Marily Nika)',
+          isGrowth: true,
+          credit: 'Marily Nika',
+          creditUrl: 'https://www.linkedin.com/posts/marilynika_for-years-as-a-product-manager-i-went-into-activity-7533205994990895106-vXmZ',
+          title: 'Why strong PM resumes get filtered out of AI roles (and the 3-bullet rewrite)',
+          selectedHook: 0,
+          hooks: [
+            'Most experienced PM resumes get filtered out of AI roles in 15 seconds.\nNot because they lack talent — because they list duties instead of AI proof:',
+            'Marily Nika pointed out a huge shift this year: PMs no longer open GitHub just to watch engineers.\nThey open GitHub to fork and ship prototypes:',
+            'Before you send 50 more applications to AI product jobs, run this 3-bullet rewrite.\nAakash Gupta\'s resume breakdown shows what actually earns callbacks:'
+          ],
+          body: `Marily Nika captured one of the clearest career shifts of 2026: for years PMs opened GitHub only to see what engineers built. Now top PMs open GitHub to fork, prototype, and ship working tools themselves.
+
+Pair that with Aakash Gupta's resume teardowns, and you see why strong traditional PMs keep getting silent rejections from AI teams: their resumes read like project checklists instead of product judgment.
+
+Fix your top 3 experience bullets with one simple rewrite before applying again:
+
+1. Replace "managed roadmap and collaborated with engineering" with the exact trade-off you owned
+↳ Show the messy ambiguity, the constraint (latency, trust, adoption), and the call you made when data was incomplete.
+
+2. Translate non-AI wins into AI-ready muscles
+↳ Built data pipelines, search ranking, workflow automation, or customer onboarding? Frame how you defined quality checks, handled edge cases, and earned user trust.
+
+3. Add one live "Built" line at the top of your resume and LinkedIn Featured section
+↳ Link one tiny public GitHub repo or live browser workflow with a 20-row pass/fail eval note. It proves builder fluency in 10 seconds without needing a CS degree.
+
+Hiring managers don't need 50 AI buzzwords on your resume.
+They need proof you can scope a messy problem, check model outputs, and ship adoption.
+
+Credit to Marily Nika and Aakash Gupta for sharing practical builder & resume playbooks.
+
+What is the #1 thing blocking your move into AI product right now — resume callbacks, portfolio proof, or interview loops? Drop it below (and grab my AI PM Eval Rubric & 1:1 coaching slots via the first comment).`,
+          comment: `Credit to Marily Nika: https://www.linkedin.com/posts/marilynika_for-years-as-a-product-manager-i-went-into-activity-7533205994990895106-vXmZ and Aakash Gupta: https://www.linkedin.com/posts/aagupta_this-resume-got-diego-granados-pm-jobs-at-activity-7527430195348279297-PECo · Prepping for an AI PM transition or mock interview? Check my Featured section for my AI PM Rubric & 1:1 coaching details.`
+        },
+        {
+          day: 'Friday',
+          funnel: 'MOFU',
+          goal: 'SMB AI Consulting',
+          kpi: 'Founder Saves + Audit Clicks',
+          gifPreset: 'smb_multiplayer',
+          gifLayout: 'factory',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-25T08:30',
+          includeFirstComment: true,
+          archetype: 'build',
+          track: 'Wk 2 MOFU · SMB Knowledge Factory (Harrison Chase + Ethan Mollick)',
+          isGrowth: true,
+          credit: 'Harrison Chase',
+          creditUrl: 'https://www.linkedin.com/posts/harrison-chase-961287118_how-to-build-a-knowledge-factory-weve-built-activity-7529948981909422080-6BAN',
+          title: 'The lightweight SMB Knowledge Factory: 5 stations from raw notes to shipped work',
+          selectedHook: 0,
+          hooks: [
+            'Harrison Chase just showed how teams turn raw company context into a "Knowledge Factory."\nYou don\'t need a huge platform team to run this inside a small business:',
+            'A 3-person team isn\'t out-shipping a 50-person department by working longer.\nEthan Mollick points to shared AI pipelines instead of private chat:',
+            'Before your small business hires three more coordinators for manual ops, read this.\nA 5-station Knowledge Factory handles the busywork with human QA:'
+          ],
+          body: `Harrison Chase broke down how high-performing teams build "Knowledge Factories" for GTM, content, and customer ops — while Ethan Mollick noted that 2-to-3-person AI teams are quietly doing the output of entire departments.
+
+Small business owners often assume this requires heavy custom infrastructure. In practice, a lightweight SMB Knowledge Factory has just 5 stations:
+
+1. Clean Intake (stop dumping raw transcripts into chat)
+↳ Pull discovery notes, customer FAQs, or release bullets through a fast reader step that extracts verified facts first.
+
+2. Shared Playbook Spec
+↳ Lock your brand voice, pricing structure, and formatting rules in one shared spec so every team member gets consistent quality.
+
+3. Source-Traced Draft Generation
+↳ Generate the client deck outline, customer brief, or demo script with every number tied to a source line.
+
+4. Pass/Fail Exception Flags
+↳ Highlight missing details or unverified numbers in red so your team reviews exceptions in 5 minutes instead of rewriting from scratch.
+
+5. Human Sign-Off & Feedback Loop
+↳ A person approves the final output before it reaches a client — and every edit updates the playbook for next week.
+
+You can see this exact 5-station pattern running free in your browser right now in my Deck Factory and Release-to-Demo apps (links in the first comment).
+
+H/T to Harrison Chase and Ethan Mollick for showing where real team output comes from.
+
+Which repetitive deliverable inside your business would you feed into Station 1 first?`,
+          comment: `Original Knowledge Factory post by Harrison Chase: https://www.linkedin.com/posts/harrison-chase-961287118_how-to-build-a-knowledge-factory-weve-built-activity-7529948981909422080-6BAN · Try two live browser examples (zero upload): Deck Factory → https://afrinam19.github.io/signal50/apps/deck-factory/ · Release-to-Demo → https://afrinam19.github.io/signal50/apps/release-to-demo/ · Want a 2-week SMB workflow audit? See my Featured section.`
+        },
+        {
+          day: 'Saturday',
+          funnel: 'BOFU',
+          goal: 'Newsletter + Dual Inbound',
+          kpi: 'Newsletter Subs + Qualified Leads',
+          gifPreset: 'gtm',
+          gifLayout: 'factory',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-26T09:00',
+          includeFirstComment: true,
+          archetype: 'thesis',
+          track: 'Wk 2 Saturday Dispatch · Non-Linear Builders + Deployment Layer',
+          isGrowth: true,
+          credit: 'Gibson Biddle',
+          creditUrl: 'https://www.linkedin.com/posts/gibsonbiddle_heres-a-little-secret-you-dont-need-a-activity-7387165479745937408-MeaM',
+          title: 'You don\'t need a CS degree to lead in AI — you need non-linear skill transfer',
+          selectedHook: 0,
+          hooks: [
+            '"You don\'t need a technical degree to succeed in product management."\nGibson Biddle proved it at Netflix — and in the AI era, non-linear skill transfer matters even more:',
+            'Aaron Levie just named the biggest opportunity in AI: the deployment layer.\nModels are abundant; turning them into workflows businesses adopt is the real craft:',
+            'Before you assume you are too late to pivot into AI product or advisory, read this.\nNon-linear operators who translate messy problems into adoption are winning:'
+          ],
+          body: `Gibson Biddle shared a truth that still surprises people: you don't need a technical degree to succeed in product management.
+
+Pair that with Aaron Levie's point this fall — that the biggest economic opportunity right now is the deployment layer, doing the real workflow work inside businesses — and you see who wins the next three years of AI:
+
+Not just people who train models, but operators who can walk into a messy business problem, trace what breaks, set pass/fail checks, and get real humans to adopt the workflow.
+
+On paper, my path across six companies and multiple functions looked like reinvention. In practice, every jump was non-linear skill transfer:
+• Engineering taught me what is possible.
+• Customer work taught me to question the problem behind the request.
+• Product taught me trade-offs and outcome ownership.
+• GTM taught me that shipping a model and building a business are not the same thing.
+
+Inside this week's Saturday Dispatch:
+• The 5-step SMB Knowledge Factory blueprint (and the 7 red flags of AI demo theater)
+• The weekend AI PM proof-of-work kit for non-linear career switchers
+• Free links to both browser-only "Built with Antigravity" workflow tools
+
+H/T to Gibson Biddle and Aaron Levie for the two notes that framed this week.
+
+If you want to go deeper without inbox tag:
+• Growing business looking to ship 2 traced AI workflows? Grab the 1-page SMB Audit & intake in my Featured section.
+• Navigating a move into AI Product? Grab my Eval Rubric & 1:1 coaching slots in my Featured section.
+
+What non-linear skill from an earlier role has helped you most in the AI era?`,
+          comment: `Read this week's Saturday Dispatch & self-serve guides on my profile → https://www.linkedin.com/in/afrina-m · Gibson Biddle's post: https://www.linkedin.com/posts/gibsonbiddle_heres-a-little-secret-you-dont-need-a-activity-7387165479745937408-MeaM · Aaron Levie on the deployment layer: https://www.linkedin.com/posts/boxaaron_theres-a-huge-opportunity-right-now-in-being-activity-7511433956840398849-wilF`
+        }
+      ];
+
+      const DEFAULT_WEEKS = [DEFAULT_POSTS, DEFAULT_WEEK2_POSTS];
+
       const GIF_PRESETS = {
+        free_ai_map: {
+          kicker: 'TOFU RESOURCE MAP · CREDIT: ZAIN KAHN',
+          headline: '5 Free Frontier AI Labs Before Any Paid Course',
+          steps: [
+            '01 · Google AI Studio | Live prompt prototypes, structured JSON & agent flows',
+            '02 · Anthropic Academy | Prompt structure, MCP tools & Forward-Deployed patterns',
+            '03 · DeepLearning.AI | 1-hour hands-on modules on evals, RAG & agent loops',
+            '04 · OpenAI Cookbook | Worked code recipes for routing, caching & guardrails',
+            '05 · MIT + Karpathy | First-principles LLM intuition that outlasts prompt tricks'
+          ]
+        },
+        ai_red_flags: {
+          kicker: 'TOFU DIAGNOSTIC · CREDIT: PAWEL HURYN',
+          headline: '7 Red Flags Your AI Strategy Is Just Demo Theater',
+          steps: [
+            '01 · Scope Trap | Broad AI manifesto instead of 1 weekly bottleneck fixed',
+            '02 · Vibe QA | 5 test prompts in staging instead of a 30-row pass/fail sheet',
+            '03 · Untraced Facts | Confident prose with numbers not tied to a source line',
+            '04 · 100% Review | Manual review queue instead of gating high-stakes steps',
+            '05 · Single-Player | Prompts stuck in 1 laptop instead of a shared team workflow'
+          ]
+        },
         roles_shift: {
           kicker: 'TOFU CHEAT SHEET · CREDIT: ANDREW NG',
           headline: 'AI Isn\'t Deleting Jobs — It\'s Unbundling Roles',
@@ -1773,22 +2161,33 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         { day: 'Fri · GTM Agent GIF', imp: 0, likes: 0, reposts: 0, nl: 0 }
       ];
 
-      const cloneDefaults = () => JSON.parse(JSON.stringify(DEFAULT_POSTS));
+      const cloneDefaultWeek = (weekIdx = 0) => JSON.parse(JSON.stringify(DEFAULT_WEEKS[weekIdx] || DEFAULT_POSTS));
+      const cloneDefaultWeeks = () => JSON.parse(JSON.stringify(DEFAULT_WEEKS));
       const isLegacyBoilerplate = txt => /sprint review|sprint planning|♻️\s*Repost this for/i.test(String(txt || ''));
-      function loadInitialPosts() {
+      function loadInitialWeeks() {
+        const v9 = safeGet('signal50_v9_weeks', null);
+        if (Array.isArray(v9) && v9.length === DEFAULT_WEEKS.length && v9.every((w, wi) => Array.isArray(w) && w.length === DEFAULT_WEEKS[wi].length)) {
+          return v9.map((w, wi) => w.map((sp, di) => ({ ...(DEFAULT_WEEKS[wi][di] || {}), ...sp })));
+        }
+        const fresh = cloneDefaultWeeks();
         const v8 = safeGet('signal50_v8_posts', null);
-        if (Array.isArray(v8) && v8.length === DEFAULT_POSTS.length) return v8;
-        const fresh = cloneDefaults();
-        safeSet('signal50_v8_posts', fresh);
+        if (Array.isArray(v8) && v8.length === DEFAULT_POSTS.length) {
+          fresh[0] = v8.map((sp, idx) => ({ ...(fresh[0][idx] || {}), ...sp }));
+        }
+        safeSet('signal50_v9_weeks', fresh);
         return fresh;
       }
 
-      let posts = loadInitialPosts();
+      let weeks = loadInitialWeeks();
+      let activeWeekIdx = 0;
+      let posts = weeks[activeWeekIdx];
+      let activeCalFilter = 'all';
       RETRO_ROWS = safeGet('signal50_v6_retro', RETRO_ROWS);
       let activeDayIdx = 0;
       let voiceScore = Number(safeGet('signal50_v6_voice', 100));
       let hasBackend = false;
       let applyServerVaultHook = () => {};
+      let openPostInGifLabHook = () => {};
       let autoSaveTimer = null;
 
       function apiHeaders(extra = {}) {
@@ -1816,11 +2215,17 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             if (resp.ok) {
               const data = await resp.json();
               hasBackend = true;
-              if (Array.isArray(data.posts) && data.posts.length) {
-                const fresh = cloneDefaults();
-                posts = data.posts.map((sp, idx) => (sp && sp.body && sp.funnel && !isLegacyBoilerplate(sp.body)) ? { ...(fresh[idx] || {}), ...sp } : (fresh[idx] || sp));
-                safeSet('signal50_v8_posts', posts);
+              const freshWeeks = cloneDefaultWeeks();
+              if (Array.isArray(data.weeks) && data.weeks.length === freshWeeks.length) {
+                weeks = data.weeks.map((wk, wi) => Array.isArray(wk)
+                  ? wk.map((sp, di) => (sp && sp.body && sp.funnel && !isLegacyBoilerplate(sp.body)) ? { ...(freshWeeks[wi][di] || {}), ...sp } : (freshWeeks[wi][di] || sp))
+                  : freshWeeks[wi]);
+              } else if (Array.isArray(data.posts) && data.posts.length) {
+                weeks[0] = data.posts.map((sp, idx) => (sp && sp.body && sp.funnel && !isLegacyBoilerplate(sp.body)) ? { ...(freshWeeks[0][idx] || {}), ...sp } : (freshWeeks[0][idx] || sp));
               }
+              posts = weeks[activeWeekIdx];
+              safeSet('signal50_v9_weeks', weeks);
+              safeSet('signal50_v8_posts', weeks[0]);
               if (data.voiceScore) voiceScore = data.voiceScore;
               if (Array.isArray(data.retroRows)) {
                 RETRO_ROWS = data.retroRows;
@@ -1855,9 +2260,11 @@ Building AI products people actually adopt, or navigating your next move? Let's 
       async function persistAll() {
         const nlVal = (document.getElementById('newsletter-editor') || {}).value ?? INITIAL_NEWSLETTER;
         const aboutVal = (document.getElementById('profile-about-editor') || {}).value ?? UPGRADED_ABOUT;
-        safeSet('signal50_v8_posts', posts);
-        safeSet('signal50_v7_posts', posts);
-        safeSet('signal50_v6_posts', posts);
+        weeks[activeWeekIdx] = posts;
+        safeSet('signal50_v9_weeks', weeks);
+        safeSet('signal50_v8_posts', weeks[0]);
+        safeSet('signal50_v7_posts', weeks[0]);
+        safeSet('signal50_v6_posts', weeks[0]);
         safeSet('signal50_v6_voice', voiceScore);
         safeSet('signal50_v6_retro', RETRO_ROWS);
         safeSet('signal50_v6_newsletter', nlVal);
@@ -1868,7 +2275,8 @@ Building AI products people actually adopt, or navigating your next move? Let's 
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                posts,
+                posts: weeks[0],
+                weeks,
                 voiceScore,
                 retroRows: RETRO_ROWS,
                 newsletter: nlVal,
@@ -2003,12 +2411,38 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         return String(text || '').replace(/https?:\/\/\S+/g, 'x'.repeat(24)).length;
       }
 
+      function escCal(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function fmtCalDate(dueAt) {
+        const m = String(dueAt || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+        if (!m) return '';
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const mon = months[Math.max(0, Math.min(11, Number(m[2]) - 1))];
+        const dayNum = Number(m[3]);
+        if (!m[4]) return `${mon} ${dayNum}`;
+        const hh = Number(m[4]);
+        const ampm = hh >= 12 ? 'p' : 'a';
+        const h12 = hh % 12 || 12;
+        return `${mon} ${dayNum} · ${h12}:${m[5]}${ampm}`;
+      }
+
+      function funnelBadgeClass(funnel) {
+        if (funnel === 'TOFU') return 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]';
+        if (funnel === 'MOFU') return 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]';
+        return 'bg-[#E8F5EE] text-[#1F5E46] border border-[#A7F3D0]';
+      }
+
       function syncBufferPanelUi(p) {
         const modeEl = document.getElementById('buffer-mode');
         const dueEl = document.getElementById('buffer-due-at');
         const incEl = document.getElementById('buffer-include-comment');
         const finBtn = document.getElementById('btn-toggle-finalized');
         const finCnt = document.getElementById('finalized-count');
+        const allPosts = weeks.flat();
+        const finTotal = allPosts.filter(x => x.finalized).length;
+        const bufTotal = allPosts.filter(x => x.bufferPostId).length;
         if (modeEl) modeEl.value = p.bufferMode || 'draft';
         if (dueEl) {
           dueEl.value = p.dueAt || '';
@@ -2022,10 +2456,124 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             ? 'px-3 py-1.5 rounded-lg border border-[#1F5E46] bg-[#E8F5EE] text-[#1F5E46] text-xs font-bold'
             : 'px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold';
         }
-        if (finCnt) finCnt.textContent = String(posts.filter(x => x.finalized).length);
+        if (finCnt) finCnt.textContent = String(finTotal);
+        const progPill = document.getElementById('cal-progress-pill');
+        if (progPill) progPill.textContent = `Finalized: ${finTotal}/${allPosts.length} · Buffer: ${bufTotal}/${allPosts.length}`;
+      }
+
+      function renderExecutionCalendar() {
+        const tbody = document.getElementById('exec-calendar-rows');
+        if (!tbody) return;
+        document.querySelectorAll('[data-cal-filter]').forEach(btn => {
+          const on = btn.dataset.calFilter === activeCalFilter;
+          btn.className = on
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)]';
+        });
+
+        const entries = [];
+        weeks.forEach((wk, wi) => {
+          wk.forEach((p, di) => {
+            if (activeCalFilter === 'w1' && wi !== 0) return;
+            if (activeCalFilter === 'w2' && wi !== 1) return;
+            if ((activeCalFilter === 'TOFU' || activeCalFilter === 'MOFU' || activeCalFilter === 'BOFU') && p.funnel !== activeCalFilter) return;
+            entries.push({ wi, di, p });
+          });
+        });
+
+        tbody.innerHTML = entries.map(({ wi, di, p }) => {
+          const isActive = wi === activeWeekIdx && di === activeDayIdx;
+          const dateStr = fmtCalDate(p.dueAt);
+          const layoutLabel = p.gifLayout === 'matrix' ? 'Matrix' : 'Factory';
+          const statusBtnClass = p.bufferPostId
+            ? 'px-2 py-1 rounded-md text-[11px] font-bold border border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
+            : p.finalized
+              ? 'px-2 py-1 rounded-md text-[11px] font-bold border border-[#1F5E46] bg-[#E8F5EE] text-[#1F5E46]'
+              : 'px-2 py-1 rounded-md text-[11px] font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-[var(--primary)]';
+          const statusText = p.bufferPostId ? '📤 Buffer' : (p.finalized ? '✓ Finalized' : 'Draft');
+          return `
+            <tr data-cal-row="${wi}:${di}" class="${isActive ? 'bg-[var(--secondary)]' : 'hover:bg-[var(--secondary)]/50'} transition">
+              <td class="py-2.5 pr-3 whitespace-nowrap align-top">
+                <div class="font-bold text-[var(--foreground)]">${isActive ? '▸ ' : ''}Wk ${wi + 1} · ${escCal(p.day.slice(0, 3))}</div>
+                <div class="text-[11px] font-mono text-[var(--muted-foreground)]">${escCal(dateStr)}</div>
+              </td>
+              <td class="py-2.5 pr-3 whitespace-nowrap align-top">
+                <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold ${funnelBadgeClass(p.funnel)}">${escCal(p.funnel || 'POST')}</span>
+              </td>
+              <td class="py-2.5 pr-3 whitespace-nowrap align-top text-[11px] font-medium text-[var(--foreground)]">${escCal(p.goal || '')}</td>
+              <td class="py-2.5 pr-3 align-top min-w-[220px]">
+                <button type="button" data-cal-select="${wi}:${di}" class="text-left font-semibold text-[var(--foreground)] hover:text-[var(--primary)] leading-snug block">${escCal(p.title || p.day)}</button>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">
+                  ${p.credit ? `Source: ${escCal(p.credit)}` : 'Original build'}${p.creditUrl ? ` · <a href="${escCal(p.creditUrl)}" target="_blank" rel="noopener" class="underline hover:text-[var(--primary)]">Original ↗</a>` : ''}
+                </div>
+              </td>
+              <td class="py-2.5 pr-3 whitespace-nowrap align-top">
+                <button type="button" data-cal-visual="${wi}:${di}" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[11px] font-semibold" title="Open matched ${layoutLabel} preset in GIF Lab">${layoutLabel} ↗</button>
+              </td>
+              <td class="py-2.5 pr-3 whitespace-nowrap align-top text-[11px] text-[var(--muted-foreground)]">${escCal(p.kpi || 'Impressions + Saves')}</td>
+              <td class="py-2.5 text-right whitespace-nowrap align-top">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-cal-finalize="${wi}:${di}" class="${statusBtnClass}" title="${p.bufferPostId ? `Sent to Buffer (${p.bufferPostId})` : 'Click to toggle Finalized status'}">${statusText}</button>
+                  <button type="button" data-cal-edit="${wi}:${di}" class="px-2 py-1 rounded-md text-[11px] font-bold ${isActive ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]'}">${isActive ? 'Editing' : 'Edit →'}</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="7" class="py-4 text-center text-[var(--muted-foreground)]">No posts match this filter.</td></tr>';
+
+        const jumpToSlot = (wi, di, shouldScroll = true) => {
+          activeWeekIdx = wi;
+          posts = weeks[activeWeekIdx];
+          activeDayIdx = di;
+          renderStudio();
+          if (shouldScroll) {
+            const target = document.getElementById('week-pills');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        };
+
+        tbody.querySelectorAll('[data-cal-select], [data-cal-edit]').forEach(btn => {
+          btn.onclick = () => {
+            const [wi, di] = (btn.dataset.calSelect || btn.dataset.calEdit).split(':').map(Number);
+            jumpToSlot(wi, di, true);
+          };
+        });
+        tbody.querySelectorAll('[data-cal-visual]').forEach(btn => {
+          btn.onclick = () => {
+            const [wi, di] = btn.dataset.calVisual.split(':').map(Number);
+            openPostInGifLabHook(wi, di);
+          };
+        });
+        tbody.querySelectorAll('[data-cal-finalize]').forEach(btn => {
+          btn.onclick = async () => {
+            const [wi, di] = btn.dataset.calFinalize.split(':').map(Number);
+            const targetPost = weeks[wi] && weeks[wi][di];
+            if (!targetPost) return;
+            if (!targetPost.finalized) {
+              const combined = `${targetPost.hooks[targetPost.selectedHook] || ''}\n\n${targetPost.body || ''}\n${targetPost.comment || ''}`;
+              if (!guardConfirm(combined, `Wk ${wi + 1} ${targetPost.day} post`)) return;
+            }
+            targetPost.finalized = !targetPost.finalized;
+            await persistAll();
+            renderStudio();
+            showToast(targetPost.finalized ? `✓ Wk ${wi + 1} ${targetPost.day} marked Finalized & ready for Buffer!` : `Marked Wk ${wi + 1} ${targetPost.day} back as Draft.`);
+          };
+        });
       }
 
       function renderStudio() {
+        posts = weeks[activeWeekIdx];
+        const weekLabels = ['Week 1 · Dec 14–19', 'Week 2 · Dec 21–26'];
+        document.querySelectorAll('#week-pills [data-week]').forEach(btn => {
+          const wi = Number(btn.dataset.week);
+          const on = wi === activeWeekIdx;
+          const wkFin = (weeks[wi] || []).filter(x => x.finalized).length;
+          btn.textContent = `${weekLabels[wi] || `Week ${wi + 1}`}${wkFin ? ` (${wkFin}/6 ✓)` : ''}`;
+          btn.className = on
+            ? 'px-3 py-2 rounded-lg text-xs font-bold border bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'px-3 py-2 rounded-lg text-xs font-bold border bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]';
+        });
+
         const pills = document.getElementById('day-pills');
         pills.innerHTML = posts.map((p, i) => `
           <button type="button" data-idx="${i}" class="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border ${i === activeDayIdx ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">
@@ -2038,7 +2586,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
 
         const p = posts[activeDayIdx];
         const fBadge = document.getElementById('post-funnel-badge');
-        if (fBadge) fBadge.textContent = [p.funnel || 'POST', p.goal || ''].filter(Boolean).join(' · ');
+        if (fBadge) fBadge.textContent = [`Wk ${activeWeekIdx + 1}`, p.funnel || 'POST', p.goal || ''].filter(Boolean).join(' · ');
         document.getElementById('post-track-badge').textContent = p.track;
         document.getElementById('post-title').textContent = p.title;
         const archSel = document.getElementById('ai-archetype');
@@ -2047,6 +2595,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         if (mw) mw.value = p.myWords || '';
         syncVoiceModeUi(p.voiceMode || (p.isGrowth ? 'blend' : 'my_words'));
         syncBufferPanelUi(p);
+        renderExecutionCalendar();
 
         const hList = document.getElementById('hook-list');
         hList.innerHTML = p.hooks.map((h, i) => `
@@ -2576,6 +3125,34 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           };
         }
 
+        // 2-Week Execution Calendar filters, collapse toggle, and Week 1 / Week 2 switcher
+        document.querySelectorAll('#week-pills [data-week]').forEach(btn => {
+          btn.onclick = () => {
+            activeWeekIdx = Number(btn.dataset.week) || 0;
+            posts = weeks[activeWeekIdx];
+            renderStudio();
+          };
+        });
+        document.querySelectorAll('[data-cal-filter]').forEach(btn => {
+          btn.onclick = () => {
+            activeCalFilter = btn.dataset.calFilter || 'all';
+            renderExecutionCalendar();
+          };
+        });
+        const calBody = document.getElementById('exec-calendar-body');
+        const calToggleBtn = document.getElementById('btn-toggle-calendar');
+        if (calBody && calToggleBtn) {
+          if (safeGet('signal50_v9_cal_hidden', false)) {
+            calBody.classList.add('hidden');
+            calToggleBtn.textContent = 'Show Calendar';
+          }
+          calToggleBtn.onclick = () => {
+            const hidden = calBody.classList.toggle('hidden');
+            calToggleBtn.textContent = hidden ? 'Show Calendar' : 'Hide Calendar';
+            safeSet('signal50_v9_cal_hidden', hidden);
+          };
+        }
+
         renderStudio();
 
         ['hook-editor', 'body-editor', 'comment-editor'].forEach(id => {
@@ -2584,11 +3161,12 @@ Building AI products people actually adopt, or navigating your next move? Let's 
 
         document.getElementById('btn-reset-day').onclick = async () => {
           const dayName = posts[activeDayIdx].day;
-          posts[activeDayIdx] = cloneDefaults()[activeDayIdx];
+          posts[activeDayIdx] = cloneDefaultWeek(activeWeekIdx)[activeDayIdx];
+          weeks[activeWeekIdx] = posts;
           await persistAll();
           renderStudio();
-          document.getElementById('save-status').textContent = `✓ Restored default ${dayName} draft`;
-          showToast(`Restored ${dayName} back to its polished default draft!`);
+          document.getElementById('save-status').textContent = `✓ Restored default Wk ${activeWeekIdx + 1} ${dayName} draft`;
+          showToast(`Restored Wk ${activeWeekIdx + 1} ${dayName} back to its polished default draft!`);
         };
 
         document.getElementById('btn-toggle-finalized').onclick = async () => {
@@ -2598,12 +3176,12 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           p.comment = document.getElementById('comment-editor').value;
           if (!p.finalized) {
             const combined = `${p.hooks[p.selectedHook]}\n\n${p.body}\n${p.comment || ''}`;
-            if (!guardConfirm(combined, `${p.day} post`)) return;
+            if (!guardConfirm(combined, `Wk ${activeWeekIdx + 1} ${p.day} post`)) return;
           }
           p.finalized = !p.finalized;
           await persistAll();
           renderStudio();
-          showToast(p.finalized ? `✓ ${p.day} marked Finalized & ready for Buffer!` : `Marked ${p.day} back as Draft.`);
+          showToast(p.finalized ? `✓ Wk ${activeWeekIdx + 1} ${p.day} marked Finalized & ready for Buffer!` : `Marked Wk ${activeWeekIdx + 1} ${p.day} back as Draft.`);
         };
 
         document.getElementById('btn-save-post').onclick = async () => {
@@ -2612,9 +3190,9 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           p.body = document.getElementById('body-editor').value;
           p.comment = document.getElementById('comment-editor').value;
           await persistAll();
-          document.getElementById('save-status').textContent = `✓ Queued ${p.day} (${new Date().toLocaleTimeString()})`;
+          document.getElementById('save-status').textContent = `✓ Queued Wk ${activeWeekIdx + 1} ${p.day} (${new Date().toLocaleTimeString()})`;
           renderStudio();
-          showToast(`Saved & queued ${p.day} post!`);
+          showToast(`Saved & queued Wk ${activeWeekIdx + 1} ${p.day} post!`);
         };
 
         // -------------------------------------------------------------------
@@ -2661,6 +3239,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         };
         document.getElementById('buffer-due-at').onchange = async e => {
           posts[activeDayIdx].dueAt = e.target.value;
+          renderExecutionCalendar();
           await persistAll();
         };
         document.getElementById('buffer-include-comment').onchange = async e => {
@@ -2718,18 +3297,27 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           }
         };
 
+        function safeIsoDate(val) {
+          if (!val) return null;
+          const d = new Date(val);
+          return Number.isNaN(d.getTime()) ? null : d.toISOString();
+        }
+
         function buildBufferQueueExport() {
+          weeks[activeWeekIdx] = posts;
           return {
-            version: 1,
+            version: 2,
             updatedAt: new Date().toISOString(),
-            posts: posts.map(p => ({
+            posts: weeks.flatMap((wk, wi) => wk.map(p => ({
+              week: wi + 1,
               day: p.day,
               funnel: p.funnel || '',
               goal: p.goal || '',
+              kpi: p.kpi || '',
               title: p.title || '',
               finalized: Boolean(p.finalized),
               bufferMode: p.bufferMode || 'draft',
-              dueAt: p.dueAt ? new Date(p.dueAt).toISOString() : null,
+              dueAt: safeIsoDate(p.dueAt),
               includeFirstComment: p.includeFirstComment !== false,
               gifPreset: p.gifPreset || '',
               gifLayout: p.gifLayout || '',
@@ -2741,7 +3329,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
               bufferPostId: p.bufferPostId || null,
               bufferStatus: p.bufferStatus || null,
               bufferDueAt: p.bufferDueAt || null
-            }))
+            })))
           };
         }
 
@@ -2755,11 +3343,11 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
           } catch (_) {}
-          safeCopy(payload, '✓ Exported & copied buffer-queue.json! Drop into data/buffer-queue.json or run scripts/buffer_schedule.mjs.');
-          setBufferStatus('✓ Downloaded & copied <code>buffer-queue.json</code>. Save to <code>data/buffer-queue.json</code> and trigger the <strong>Schedule to Buffer</strong> GitHub Action (or run <code>BUFFER_API_KEY=… node scripts/buffer_schedule.mjs</code>).', 'ok');
+          safeCopy(payload, '✓ Exported & copied 12-post buffer-queue.json! Drop into data/buffer-queue.json or run scripts/buffer_schedule.mjs.');
+          setBufferStatus('✓ Downloaded & copied 12-post <code>buffer-queue.json</code> (Week 1 + Week 2). Save to <code>data/buffer-queue.json</code> and trigger the <strong>Schedule to Buffer</strong> GitHub Action (or run <code>BUFFER_API_KEY=… node scripts/buffer_schedule.mjs</code>).', 'ok');
         };
 
-        async function scheduleIndicesToBuffer(indices) {
+        async function scheduleTargetsToBuffer(targets) {
           const key = getBufferKey();
           if (!key) {
             const bar = document.getElementById('buffer-key-bar');
@@ -2769,22 +3357,23 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             return;
           }
           // Pre-flight safety + char-limit validation
-          for (const idx of indices) {
-            const p = posts[idx];
+          for (const { weekIdx, dayIdx } of targets) {
+            const p = weeks[weekIdx][dayIdx];
+            const label = `Wk ${weekIdx + 1} ${p.day}`;
             const hook = p.hooks[p.selectedHook] || '';
             const fullText = `${hook}\n\n${p.body || ''}`.trim();
             const comment = (p.comment || '').trim();
-            if (!guardConfirm(`${fullText}\n${comment}`, `${p.day} Buffer post`)) return;
+            if (!guardConfirm(`${fullText}\n${comment}`, `${label} Buffer post`)) return;
             if (bufferLinkedInLen(fullText) > 3000) {
-              setBufferStatus(`✕ ${p.day} exceeds Buffer's 3,000-char LinkedIn limit (${bufferLinkedInLen(fullText)} chars).`, 'err');
+              setBufferStatus(`✕ ${label} exceeds Buffer's 3,000-char LinkedIn limit (${bufferLinkedInLen(fullText)} chars).`, 'err');
               return;
             }
             if (p.includeFirstComment !== false && bufferLinkedInLen(comment) > 1250) {
-              setBufferStatus(`✕ ${p.day}'s 1st comment exceeds Buffer's 1,250-char limit (${bufferLinkedInLen(comment)} chars).`, 'err');
+              setBufferStatus(`✕ ${label}'s 1st comment exceeds Buffer's 1,250-char limit (${bufferLinkedInLen(comment)} chars).`, 'err');
               return;
             }
           }
-          setBufferStatus(`Sending ${indices.length} post(s) to Buffer GraphQL API…`);
+          setBufferStatus(`Sending ${targets.length} post(s) to Buffer GraphQL API…`);
           try {
             let channelId = (document.getElementById('buffer-channel-select') || {}).value || safeGet(BUFFER_CH_STORE, '');
             if (!channelId) {
@@ -2795,15 +3384,15 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             if (!channelId) throw new Error('No connected LinkedIn channel found in Buffer.');
 
             const results = [];
-            for (const idx of indices) {
-              const p = posts[idx];
+            for (const { weekIdx, dayIdx } of targets) {
+              const p = weeks[weekIdx][dayIdx];
               const fullText = `${p.hooks[p.selectedHook] || ''}\n\n${p.body || ''}`.trim();
               const comment = (p.comment || '').trim();
               const isDraft = (p.bufferMode || 'draft') === 'draft';
               const mode = !isDraft && p.bufferMode === 'customScheduled' && p.dueAt ? 'customScheduled' : 'addToQueue';
               const input = { text: fullText, channelId, schedulingType: 'automatic', mode };
               if (isDraft) input.saveToDraft = true;
-              else if (mode === 'customScheduled' && p.dueAt) input.dueAt = new Date(p.dueAt).toISOString();
+              else if (mode === 'customScheduled' && p.dueAt) input.dueAt = safeIsoDate(p.dueAt);
               if (comment && p.includeFirstComment !== false) input.metadata = { linkedin: { firstComment: comment } };
 
               const res = await bufferGraphQL(key, `
@@ -2819,7 +3408,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
               p.bufferPostId = out.post.id;
               p.bufferStatus = out.post.status || (isDraft ? 'draft' : 'scheduled');
               p.bufferDueAt = out.post.dueAt || input.dueAt || null;
-              results.push(`${p.day} (${p.bufferStatus})`);
+              results.push(`Wk ${weekIdx + 1} ${p.day} (${p.bufferStatus})`);
             }
             await persistAll();
             renderStudio();
@@ -2835,20 +3424,31 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           }
         }
 
-        document.getElementById('btn-buffer-schedule-day').onclick = () => scheduleIndicesToBuffer([activeDayIdx]);
+        document.getElementById('btn-buffer-schedule-day').onclick = () => {
+          const p = posts[activeDayIdx];
+          p.hooks[p.selectedHook] = document.getElementById('hook-editor').value;
+          p.body = document.getElementById('body-editor').value;
+          p.comment = document.getElementById('comment-editor').value;
+          scheduleTargetsToBuffer([{ weekIdx: activeWeekIdx, dayIdx: activeDayIdx }]);
+        };
         document.getElementById('btn-buffer-schedule-all').onclick = () => {
-          const idxs = posts.map((p, i) => (p.finalized && !p.bufferPostId) ? i : -1).filter(i => i >= 0);
-          if (!idxs.length) {
+          const targets = [];
+          weeks.forEach((wk, wi) => {
+            wk.forEach((p, di) => {
+              if (p.finalized && !p.bufferPostId) targets.push({ weekIdx: wi, dayIdx: di });
+            });
+          });
+          if (!targets.length) {
             showToast('Click "Mark Finalized" on at least one post first.');
-            setBufferStatus('No newly finalized posts yet. Click <strong>Mark Finalized</strong> on the posts you approve, then schedule.', 'err');
+            setBufferStatus('No newly finalized posts yet. Click <strong>Mark Finalized</strong> (or any calendar status pill) on the posts you approve, then schedule.', 'err');
             return;
           }
-          scheduleIndicesToBuffer(idxs);
+          scheduleTargetsToBuffer(targets);
         };
 
         document.getElementById('btn-copy-post').onclick = () => {
           const txt = `${document.getElementById('hook-editor').value}\n\n${document.getElementById('body-editor').value}`;
-          safeCopy(txt, `✓ Copied ${posts[activeDayIdx].day} post to clipboard!`);
+          safeCopy(txt, `✓ Copied Wk ${activeWeekIdx + 1} ${posts[activeDayIdx].day} post to clipboard!`);
         };
 
         document.getElementById('btn-copy-comment').onclick = () => {
@@ -2856,11 +3456,16 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         };
 
         const DAY_TO_PRESET = { Monday: 'roles_shift', Tuesday: 'smb_multiplayer', Wednesday: 'aipm_2027', Thursday: 'deck', Friday: 'ship_rubric', Saturday: 'gtm' };
-        document.getElementById('btn-send-to-gif').onclick = () => {
+        function openPostInGifLab(weekIdx, dayIdx) {
+          activeWeekIdx = weekIdx;
+          posts = weeks[activeWeekIdx];
+          activeDayIdx = dayIdx;
+          renderStudio();
           const p = posts[activeDayIdx];
           const presetKey = p.gifPreset || DAY_TO_PRESET[p.day];
-          const currentBody = document.getElementById('body-editor').value;
-          const isUnmodifiedDefault = DEFAULT_POSTS[activeDayIdx] && currentBody.trim() === DEFAULT_POSTS[activeDayIdx].body.trim();
+          const currentBody = p.body || '';
+          const defaultPost = DEFAULT_WEEKS[weekIdx] && DEFAULT_WEEKS[weekIdx][dayIdx];
+          const isUnmodifiedDefault = Boolean(defaultPost && currentBody.trim() === defaultPost.body.trim());
 
           // Auto-switch Visual Density to each day's matched Matrix or Factory layout for 1-click export
           const layoutSel = document.getElementById('gif-layout');
@@ -2892,6 +3497,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           const layout = gifLayout();
           const layoutPresets = layout === 'factory' ? FACTORY.PRESETS : layout === 'matrix' ? (MATRIX && MATRIX.PRESETS) : null;
           if (layoutPresets && isUnmodifiedDefault && presetKey && layoutPresets[presetKey]) {
+            if (MATRIX && layout === 'matrix') MATRIX.clearImages();
             document.getElementById('gif-preset').value = presetKey;
             loadGifPreset(presetKey);
           } else if (extracted.length >= 3) {
@@ -2899,7 +3505,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             if (layout === 'factory') {
               const cleanTitle = (p.title || p.day).replace(/[^\w\s&/-]/g, '').trim().slice(0, 34);
               document.getElementById('gif-headline').value = `{${cleanTitle}} System`;
-              document.getElementById('gif-subtitle').value = `${extracted.length}-step execution workflow from ${p.day}'s post`;
+              document.getElementById('gif-subtitle').value = `${extracted.length}-step execution workflow from Wk ${weekIdx + 1} ${p.day}'s post`;
               const toolPools = [
                 'Gemini, Docs, Drive | Spec, Scope',
                 'Antigravity, Gemini, MCP | Planner, Builder',
@@ -2914,11 +3520,11 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             } else {
               document.getElementById('gif-headline').value = p.title.slice(0, 56);
               const rows = extracted.map((s, idx) => `0${idx + 1} · ${s.title} | ${s.detail}`);
-              // Matrix reads COLS first — a post's step list becomes a one-column matrix the user can widen.
               if (layout === 'matrix') rows.unshift(`COLS: ${p.title.slice(0, 40)} #0866FF`, 'CORNER: The playbook');
               document.getElementById('gif-steps').value = rows.join('\n');
             }
           } else if (presetKey && GIF_PRESETS[presetKey]) {
+            if (MATRIX && layout === 'matrix') MATRIX.clearImages();
             document.getElementById('gif-preset').value = presetKey;
             loadGifPreset(presetKey);
           }
@@ -2926,7 +3532,13 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           startGifLoop();
           renderPreviewTick();
           syncMatrixTools();
-          showToast(`Loaded ${p.day} (${layout === 'matrix' ? 'Matrix' : 'Factory'}) into the GIF Lab!`);
+          showToast(`Loaded Wk ${weekIdx + 1} ${p.day} (${layout === 'matrix' ? 'Matrix' : 'Factory'}) into the GIF Lab!`);
+        }
+        openPostInGifLabHook = openPostInGifLab;
+
+        document.getElementById('btn-send-to-gif').onclick = () => {
+          posts[activeDayIdx].body = document.getElementById('body-editor').value;
+          openPostInGifLab(activeWeekIdx, activeDayIdx);
         };
 
         // Live Rough-Notes -> Executive Deck + GIF Compiler
@@ -3215,21 +3827,25 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             },
             dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
             onDraft: async (post, dayIdx) => {
-              const prev = posts[dayIdx] || DEFAULT_POSTS[dayIdx] || {};
+              const prev = posts[dayIdx] || (DEFAULT_WEEKS[activeWeekIdx] && DEFAULT_WEEKS[activeWeekIdx][dayIdx]) || {};
               posts[dayIdx] = {
                 funnel: prev.funnel || 'TOFU',
                 goal: prev.goal || '',
+                kpi: prev.kpi || '',
+                gifPreset: prev.gifPreset || '',
+                gifLayout: prev.gifLayout || '',
                 bufferMode: prev.bufferMode || 'draft',
                 dueAt: prev.dueAt || '',
                 includeFirstComment: prev.includeFirstComment !== false,
                 finalized: false,
                 ...post
               };
+              weeks[activeWeekIdx] = posts;
               activeDayIdx = dayIdx;
               await persistAll();
               renderStudio();
               switchTab('calendar');
-              showToast(`Loaded into ${post.day}. Add or edit your own words in the Co-Write box.`);
+              showToast(`Loaded into Wk ${activeWeekIdx + 1} ${post.day}. Add or edit your own words in the Co-Write box.`);
             }
           });
         }
@@ -3522,6 +4138,7 @@ ${curBody}`;
         function pushAiUndo() {
           const p = posts[activeDayIdx];
           aiUndoState = {
+            weekIdx: activeWeekIdx,
             dayIdx: activeDayIdx,
             hooks: p.hooks.slice(),
             selectedHook: p.selectedHook,
@@ -3822,6 +4439,8 @@ ${curBody}`;
         });
         document.getElementById('btn-undo-ai').onclick = async () => {
           if (!aiUndoState) return;
+          activeWeekIdx = aiUndoState.weekIdx ?? activeWeekIdx;
+          posts = weeks[activeWeekIdx];
           activeDayIdx = aiUndoState.dayIdx;
           const p = posts[activeDayIdx];
           p.hooks = aiUndoState.hooks;
