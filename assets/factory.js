@@ -417,6 +417,15 @@ Risk Score | cost of a wrong answer, per output type | Gemini, Sheets | Scorer, 
 Sample | low risk: review 1 in 20, track the miss rate | Sheets, Looker | Sampler, Tracker
 Full Review | high risk: a named human signs off | Docs, Slack, Gmail | Legal, Finance, Exec
 Learn | every miss becomes an eval and a prompt fix | GitHub, Sheets, CI | Eval, Prompt, Retro`
+    },
+    smb_multiplayer: {
+      brand: 'SMB PLAYBOOK · CREDIT: ETHAN MOLLICK', title: 'The {Multiplayer SMB} Factory', subtitle: '1 workflow owner, 5 stations. Turn 1 AI power user into a shared team system in 14 days.', cta: 'https://www.linkedin.com/in/afrina-m/',
+      spec: `HUB: Workflow Owner | turns one operator's private prompts into a shared team habit | Antigravity, Gemini, Docs, Sheets, Slack
+Bottleneck | pick 1 weekly deliverable draining hours | Gmail, Slack, Drive, Sheets, HubSpot, Docs, Meet, Forms | Decks, Proposals, Triage, Recaps, Briefs, FAQs, Quotes, Notes
+Shadow Expert | record exact inputs & what "good" looks like | Meet, Docs, NotebookLM | Inputs, Rules, Examples
+Shared Tool | package fixed inputs + output format for all | Antigravity, Gemini, Docs | Template, Runner, Guard
+20-Row Eval | test 20 past cases; gate high-stakes steps | Sheets, Docs, Gemini | Pass/Fail, Flags, Audit
+Team Rollout | share time saved; iterate on weekly misses | Slack, Sheets, GitHub | Adoption, Feedback, v2`
     }
   };
 

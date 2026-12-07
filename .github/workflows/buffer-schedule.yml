@@ -1,0 +1,74 @@
+name: Schedule to Buffer (API)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to run (dry_run = validate only, draft = save as Buffer drafts, schedule = schedule live, list_channels = print LinkedIn channel ID)"
+        type: choice
+        default: dry_run
+        options:
+          - dry_run
+          - draft
+          - schedule
+          - list_channels
+      days:
+        description: "Optional comma-separated days (e.g. Monday,Thursday). Leave blank for all finalized posts."
+        required: false
+        default: ""
+      include_unfinalized:
+        description: "Include posts not yet marked finalized: true (recommended only with dry_run or draft)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  buffer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run Buffer scheduler
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+          BUFFER_ORG_ID: ${{ secrets.BUFFER_ORG_ID }}
+        run: |
+          FLAGS=()
+          case "${{ github.event.inputs.action }}" in
+            list_channels)
+              node scripts/buffer_schedule.mjs --list-channels
+              exit 0
+              ;;
+            dry_run)
+              FLAGS+=(--dry-run)
+              ;;
+            draft)
+              FLAGS+=(--draft)
+              ;;
+            schedule)
+              ;;
+          esac
+          if [ -n "${{ github.event.inputs.days }}" ]; then
+            FLAGS+=(--only "${{ github.event.inputs.days }}")
+          fi
+          if [ "${{ github.event.inputs.include_unfinalized }}" = "true" ]; then
+            FLAGS+=(--all)
+          fi
+          node scripts/buffer_schedule.mjs "${FLAGS[@]}"
+      - name: Commit Buffer scheduling receipts
+        if: github.event.inputs.action == 'draft' || github.event.inputs.action == 'schedule'
+        run: |
+          git config user.name "signal50-buffer[bot]"
+          git config user.email "signal50-buffer@users.noreply.github.com"
+          git add data/buffer-queue.json
+          if git diff --cached --quiet; then echo "No receipt updates"; exit 0; fi
+          git commit -m "buffer: record scheduled post receipts"
+          git pull --rebase origin main
+          git push

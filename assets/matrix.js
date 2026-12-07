@@ -310,6 +310,56 @@ CHIP: Snapshot · Nov 10, 2026
 NOTE: Others can copy features. They can't copy trust, or the users you already have.
 ALSO: Also in the post: Grok Bot (xAI) ships inside The X Subscription ($30–$200/mo) and Cursor plans.
 SOURCES: Sources: company help centers, launch posts, press coverage. Prices in USD, snapshot Nov 10, 2026. Product images: official brand assets, © their owners.`
+    },
+    roles_shift: {
+      brand: 'TOFU CHEAT SHEET · AI ROLE SHIFT',
+      title: 'AI isn\'t deleting jobs.||{It\'s deleting unbundled roles.}',
+      subtitle: 'What is shrinking vs. what is growing across 5 core roles as agent workflows go mainstream.',
+      cta: 'https://www.linkedin.com/in/afrina-m/',
+      spec: `COLS: Shrinking (Manual Handoffs) #E5484D | Growing (AI-Era Owner) #0E9F6E
+CORNER: Function
+CHIP: 2026–2027 Role Shift
+01 · Product Management | 20-page static PRDs nobody reads | Clickable prototypes + pass/fail evals | 👉 PMs who verify and ship prototypes beat PMs who only coordinate.
+02 · Engineering | Repetitive boilerplate & glue code | Agent guardrails, evals & latency budgets | 👉 Your job is delivering code proven to work, not typing more lines.
+03 · Sales & GTM | Hand-building QBR & release decks | Account strategy + custom live demos | 👉 Faster enablement turns every release into pipeline the same week.
+04 · Operations | Copy-pasting across sheets & inboxes | Repeatable workflows + human sign-off | 👉 Turn one power user's habit into a shared team pipeline.
+05 · SMB Founders | Waiting for a huge engineering budget | Small lean team + 2 traced AI workflows | 👉 One focused 2-week workflow sprint beats six unused AI licenses.
+NOTE: AI isn't removing people from the room. It's removing busywork between idea and result.
+ALSO: Inspired by Andrew Ng's note on the AI jobpocalypse myth.
+SOURCES: Sources: public 2026 hiring reports & operator playbooks. Public facts only.`
+    },
+    aipm_2027: {
+      brand: 'AI PM ROADMAP · 2027 HIRING BAR',
+      title: '5 AI PM skills.||{What gets callbacks vs. silence.}',
+      subtitle: 'How hiring panels test AI product sense in 2026–2027 — and how to prove each skill in a weekend.',
+      cta: 'https://www.linkedin.com/in/afrina-m/',
+      spec: `COLS: 2022 Resume Signal #6B7280 | 2027 AI PM Bar #0866FF | Weekend Proof #0E9F6E
+CORNER: Skill Area
+CHIP: Career Playbook
+01 · Product Spec | Static doc & wireframe deck | Live clickable browser prototype | Build 1 single-file HTML tool that solves 1 real workflow | 👉 Show a working link, not a 12-slide concept deck.
+02 · Quality & QA | "We tested 5 prompts in staging" | 30-row pass/fail eval table | Grade 30 real inputs on 4 failure modes in a sheet | 👉 Evals are your AI product spec in executable form.
+03 · Model Trade-Offs | Default to biggest model everywhere | Route reads to fast models; cap cost | Split a trace into reading vs. reasoning + measure speed | 👉 Value per token and latency wins production margin.
+04 · Agent Guardrails | "A human checks every output" | Gate irreversible steps; sample rest | Add source tracing + human sign-off before export | 👉 Price the blast radius instead of building a manual queue.
+05 · Career Story | Listing past titles & duties | Non-linear skill transfer to outcomes | Rewrite 3 bullets: messy problem → trade-off → adoption | 👉 You don't need a CS degree; you need shipped judgment.
+NOTE: Reading about AI builds vocabulary. Shipping one traced workflow makes you hireable.
+ALSO: Inspired by Lenny Rachitsky's 2026 Job Market report & Pawel Huryn's 8 AI PM skills.
+SOURCES: Sources: public 2026 job market analyses and frontier AI PM job descriptions.`
+    },
+    ship_rubric: {
+      brand: 'AI PM INTERVIEW RUBRIC · BOFU',
+      title: '"It hallucinates 3%."||{Do you ship it?}',
+      subtitle: 'The 4-part rubric that separates production AI builders from prompt hobbyists in 2 minutes.',
+      cta: 'https://www.linkedin.com/in/afrina-m/',
+      spec: `COLS: Common Weak Answer #E5484D | Production AI PM Answer #0866FF
+CORNER: Decision Step
+CHIP: Interview Rubric
+01 · Blast Radius | "Wait until hallucinations hit 0%" | Price the cost of a wrong answer by task type | 👉 3% in a draft is fine; 3% in billing or medical dosing is not.
+02 · Grounding UX | Hide model uncertainty behind prose | Show source citations + red flags for human check | 👉 Turn silent errors into 5-second verifiable checks.
+03 · Human Baseline | Judge AI against imaginary perfection | Compare error rate & speed vs. today's manual process | 👉 3% traced beats 8% manual error that takes 4 hours.
+04 · Rollout Gate | Launch 100% or block forever | Opt-in cohort + eval logging + auto-rollback trigger | 👉 Every production correction becomes tomorrow's eval row.
+NOTE: Zero hallucination doesn't exist. Production judgment is how you contain the 3%.
+ALSO: Inspired by Marily Nika's AI PM interview question & Gibson Biddle's non-linear PM path.
+SOURCES: Sources: public AI PM interview frameworks & production eval practices.`
     }
   };
 

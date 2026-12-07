@@ -49,7 +49,7 @@
         <a href="apps/deck-factory/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]" title="Thursday's live build">Thu · Deck Factory ↗</a>
         <a href="apps/release-to-demo/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]" title="Friday's live build">Fri · Release-to-Demo ↗</a>
         <button type="button" id="header-voice-badge" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]" title="Choose how much is your own words vs source signal">Voice: My take + signal</button>
-        <span class="text-[var(--muted-foreground)] px-1 font-medium">Goal: 4.5K → 50K</span>
+        <span class="text-[var(--muted-foreground)] px-1 font-medium">Goal: 100K (90d) · 1M Impr.</span>
       </div>
     </div>
 
@@ -198,10 +198,14 @@
         <div class="lg:col-span-7 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
-              <span id="post-track-badge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Growth</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="post-funnel-badge" class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">TOFU · 1M Reach</span>
+                <span id="post-track-badge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Growth</span>
+              </div>
               <h2 id="post-title" class="text-base md:text-lg font-bold mt-1.5 break-words">Loading Week 1 Queue...</h2>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-toggle-finalized" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold" title="Mark this post finalized and ready to send to Buffer">Mark Finalized</button>
               <button type="button" id="btn-send-to-gif" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold">Animate as GIF →</button>
               <button type="button" id="btn-copy-post" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Copy Post</button>
             </div>
@@ -318,6 +322,57 @@
               <button type="button" id="btn-save-post" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Save &amp; Queue Day</button>
             </div>
           </div>
+
+          <!-- Buffer GraphQL API Scheduler (api.buffer.com + GitHub Actions / CLI export) -->
+          <div id="buffer-panel" class="rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3.5 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">Buffer API</span>
+                <span id="buffer-char-meta" class="font-mono text-[11px] text-[var(--muted-foreground)]">Post: 0/3000 · 1st Comment: 0/1250</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btn-buffer-key-toggle" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold">🔑 Connect Buffer Key</button>
+                <a href="https://github.com/Afrinam19/signal50/actions/workflows/buffer-schedule.yml" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold hover:border-[var(--primary)]">GitHub Action ↗</a>
+              </div>
+            </div>
+
+            <div id="buffer-key-bar" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="buffer-api-key" type="password" autocomplete="off" placeholder="Paste Buffer personal API key (publish.buffer.com/settings/api)..." class="flex-1 min-w-0 rounded border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs font-mono" />
+                <button type="button" id="btn-save-buffer-key" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Save &amp; Load Channels</button>
+                <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener" class="underline font-semibold">Get API key ↗</a>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="flex items-center gap-1.5 flex-1 min-w-[200px]">
+                  <span class="font-semibold shrink-0">LinkedIn Channel:</span>
+                  <select id="buffer-channel-select" class="flex-1 rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs">
+                    <option value="">Auto-detect LinkedIn channel on connect</option>
+                  </select>
+                </label>
+              </div>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Stored in this browser only. If Buffer blocks direct browser requests (CORS), click <strong>Export buffer-queue.json</strong> and run <code>scripts/buffer_schedule.mjs</code> or the <strong>Schedule to Buffer</strong> GitHub Action with your encrypted <code>BUFFER_API_KEY</code> secret.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <select id="buffer-mode" aria-label="Buffer scheduling mode" class="sm:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-semibold">
+                <option value="draft">Save as Buffer Draft (review first)</option>
+                <option value="addToQueue">Add to Buffer Queue (next slot)</option>
+                <option value="customScheduled">Custom Date &amp; Time</option>
+              </select>
+              <input id="buffer-due-at" type="datetime-local" aria-label="Custom publish date and time" class="sm:col-span-5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs" />
+              <label class="sm:col-span-3 flex items-center gap-1.5 text-[11px] font-medium cursor-pointer">
+                <input id="buffer-include-comment" type="checkbox" checked class="accent-[var(--primary)]" />
+                <span>Include 1st comment</span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-buffer-schedule-day" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Send Day → Buffer API</button>
+              <button type="button" id="btn-buffer-schedule-all" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-bold">Schedule All Finalized (<span id="finalized-count">0</span>/6)</button>
+              <button type="button" id="btn-export-buffer-json" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold">Export buffer-queue.json</button>
+            </div>
+            <div id="buffer-status" role="status" aria-live="polite" class="text-[11px] text-[var(--muted-foreground)]">Review the post above, click <strong>Mark Finalized</strong>, then send directly via Buffer API or export <code>buffer-queue.json</code> for the automated GitHub Action.</div>
+          </div>
         </div>
 
         <!-- Right Mobile Feed Simulator & QA Gate -->
@@ -384,13 +439,17 @@
           <div>
             <label for="gif-preset" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Preset Workflow Blueprint</label>
             <select id="gif-preset" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] p-2.5 text-sm">
-              <option value="deck">Thu Build #1 · Rough Notes → Enterprise Google Slides Deck (6 Mins)</option>
-              <option value="gtm">Fri Build #2 · GitHub Release Notes → Live GTM Customer Demo Agent</option>
+              <option value="roles_shift">Mon TOFU · AI Role Shift: Shrinking vs. Growing (Matrix · Andrew Ng)</option>
+              <option value="smb_multiplayer">Tue MOFU · Single-Player → Multiplayer SMB Factory (Ethan Mollick)</option>
+              <option value="aipm_2027">Wed TOFU · 2027 AI PM 5-Skill Roadmap (Matrix · Lenny + Pawel)</option>
+              <option value="deck">Thu BOFU · Rough Notes → Enterprise Deck Factory (Live Build)</option>
+              <option value="ship_rubric">Fri BOFU · "3% Hallucination — Ship It?" Rubric (Matrix · Marily Nika)</option>
+              <option value="gtm">Sat NL+BOFU · GitHub Release Notes → Customer Demo Agent (Live Build)</option>
               <option value="agency">Agency Painkiller · 15-Hr Marketing Campaign → 12-Min Pipeline</option>
-              <option value="spotify">Mon · Cut Your AI Agent Bill 90% in 5 Steps (Credit: Aakash Gupta)</option>
-              <option value="evals">Tue · Evals for PMs in 6 Steps, No Code (Credit: Hamel Husain)</option>
-              <option value="humancheck">Wed · Where the Human Check Goes — 5 Steps (Credit: Ethan Mollick)</option>
-              <option value="agents">Tue Growth · Personal Agents: Same 5 Decisions, Five Answers (Matrix cheat sheet)</option>
+              <option value="spotify">Playbook · Cut Your AI Agent Bill 90% in 5 Steps (Aakash Gupta)</option>
+              <option value="evals">Playbook · Evals for PMs in 6 Steps, No Code (Hamel Husain)</option>
+              <option value="humancheck">Playbook · Where the Human Check Goes — 5 Steps (Ethan Mollick)</option>
+              <option value="agents">Matrix · Personal Agents: Same 5 Decisions, Five Answers</option>
             </select>
           </div>
 
@@ -512,8 +571,15 @@
           </div>
           <label class="block">
             <span class="sr-only">Search posts</span>
-            <input id="cv-search" type="search" placeholder="Search by creator, topic or technique" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm" />
+            <input id="cv-search" type="search" placeholder="Search by creator, topic, goal or technique" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm" />
           </label>
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter breakout posts by goal and funnel">
+            <button type="button" data-cv-funnel="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]">All</button>
+            <button type="button" data-cv-funnel="tofu" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">TOFU · 1M Reach</button>
+            <button type="button" data-cv-funnel="smb" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">SMB AI Consulting</button>
+            <button type="button" data-cv-funnel="career" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">AI Career Coaching</button>
+            <button type="button" data-cv-funnel="bofu" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">BOFU · Inbound</button>
+          </div>
           <div id="rescan-log" class="hidden p-2.5 rounded-lg bg-[var(--secondary)] text-[11px] font-mono whitespace-pre-wrap max-h-40 overflow-auto"></div>
           <div id="outlier-cards" class="space-y-2.5 max-h-[72vh] overflow-y-auto pr-1"></div>
           <details class="text-xs">
@@ -580,7 +646,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <label class="block"><span class="block font-semibold mb-1">Hook technique</span><select id="cv-technique" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="source">Same as the source</option></select></label>
                 <label class="block"><span class="block font-semibold mb-1">Format</span><select id="cv-format" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="auto">Auto</option><option value="teardown">Teardown</option><option value="runbook">Runbook</option><option value="thesis">Thesis</option><option value="story">Story</option></select></label>
-                <label class="block"><span class="block font-semibold mb-1">Publish on</span><select id="cv-day" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option></select></label>
+                <label class="block"><span class="block font-semibold mb-1">Publish on</span><select id="cv-day" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="0">Monday (TOFU)</option><option value="1">Tuesday (MOFU · SMB)</option><option value="2">Wednesday (TOFU · Career)</option><option value="3">Thursday (BOFU · SMB)</option><option value="4">Friday (BOFU · Coaching)</option><option value="5">Saturday (NL + BOFU)</option></select></label>
               </div>
               <p id="cv-format-hint" class="text-xs text-[var(--muted-foreground)]"></p>
               <div class="flex flex-wrap items-center gap-3">
@@ -729,11 +795,11 @@
             </div>
 
             <div class="p-3 rounded-lg border border-[var(--border)] space-y-1.5">
-              <div class="font-bold">1584×396 Banner &amp; 3-Slot Featured Funnel:</div>
+              <div class="font-bold">1584×396 Banner &amp; 3-Slot Featured Funnel (100K + SMB + Coaching):</div>
               <div><strong>Banner Copy:</strong> "Shipping an AI model and building a business are not the same thing." · <em>Saturdays: The Prototype-to-Production Dispatch</em></div>
-              <div><strong>Featured #1:</strong> Saturday Newsletter Signup ("How AI products are built, every Saturday")</div>
-              <div><strong>Featured #2:</strong> Google Cloud Next Talk: <em>From Prototype to Production — Enterprise Agents</em></div>
-              <div><strong>Featured #3:</strong> Non-Linear Career Skill-Transfer Guide into Top-1% AI PM</div>
+              <div><strong>Featured #1 (100K Audience):</strong> Saturday Newsletter Signup ("How AI products are built, every Saturday")</div>
+              <div><strong>Featured #2 (SMB AI Consulting):</strong> Live Demo Apps (<em>Deck Factory</em> &amp; <em>Release-to-Demo</em>) + "2-Week SMB AI Workflow Audit (DM AUDIT)"</div>
+              <div><strong>Featured #3 (AI Career Coaching):</strong> "Non-Linear Skill-Transfer Guide into AI PM + 1:1 Interview &amp; Portfolio Coaching (DM COACH)"</div>
             </div>
           </div>
 
@@ -758,14 +824,15 @@
 
         <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-2.5 text-xs">
           <h3 class="text-base font-bold">100% Free ($0/mo) LinkedIn Scheduling Stack</h3>
-          <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
-            <strong>$0 Option A (Official LinkedIn API + GitHub Actions):</strong> Free LinkedIn Developer <code>w_member_social</code> token + our repo's <code>scripts/linkedin_publish_cron.js</code> auto-publishing Mon–Sat.
+          <div class="p-2.5 rounded-lg bg-[var(--secondary)] space-y-1">
+            <div><strong>★ Recommended · Buffer GraphQL API (Free Plan Included):</strong></div>
+            <div>Generate a free personal key at <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener" class="underline font-semibold">publish.buffer.com/settings/api ↗</a>, save it as repo secret <code>BUFFER_API_KEY</code> (or connect in Tab 1), finalize your posts, and run <a href="https://github.com/Afrinam19/signal50/actions/workflows/buffer-schedule.yml" target="_blank" rel="noopener" class="underline font-semibold">Schedule to Buffer (API) ↗</a> (supports drafts, queue, custom dates, LinkedIn 1st comment, and PNG/GIF uploads).</div>
           </div>
           <div class="p-2.5 rounded-lg border border-[var(--border)]">
             <strong>$0 Option B (Phone Native LinkedIn Clock):</strong> Open this app on your phone → tap <strong>Copy Post</strong> + press &amp; hold your generated <strong>.GIF</strong> → tap LinkedIn's built-in <strong>Clock Icon</strong> ("Schedule for later").
           </div>
           <div class="p-2.5 rounded-lg border border-[var(--border)]">
-            <strong>$0 Option C (Buffer Free Plan):</strong> Queue up to 10 scheduled LinkedIn posts + GIFs at $0/month.
+            <strong>$0 Option C (Local CLI):</strong> Export <code>buffer-queue.json</code> from Tab 1 and run <code>BUFFER_API_KEY=… node scripts/buffer_schedule.mjs --draft</code> (or omit <code>--draft</code> to schedule live).
           </div>
         </div>
       </div>
@@ -1089,240 +1156,354 @@
       const DEFAULT_POSTS = [
         {
           day: 'Monday',
+          funnel: 'TOFU',
+          goal: '100K Audience · 1M Reach',
+          gifPreset: 'roles_shift',
+          gifLayout: 'matrix',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-14T08:30',
+          includeFirstComment: true,
           archetype: 'teardown',
-          track: 'Teardown, inspired by Aakash Gupta',
+          track: 'TOFU · Role Shift Map (inspired by Andrew Ng)',
           isGrowth: true,
-          credit: 'Aakash Gupta',
-          creditUrl: 'https://www.linkedin.com/posts/aagupta_spotify-cut-their-claude-code-token-bill-activity-7522511755588067328-VNMq',
-          title: 'Spotify cut its AI agent bill by 90% — the 5-part teardown (credit: Aakash Gupta)',
+          credit: 'Andrew Ng',
+          creditUrl: 'https://www.linkedin.com/posts/andrewyng_there-will-be-no-ai-jobpocalypse-the-story-activity-7460002148114796544-n-Al',
+          title: 'AI isn\'t deleting jobs — it\'s deleting unbundled roles (5-role shift map)',
           selectedHook: 0,
           hooks: [
-            'Spotify cut its AI coding-agent bill by 90%.\nThe fix wasn\'t a cheaper model. It was stopping the frontier model from reading.',
-            'Most of your AI agent bill isn\'t reasoning. It\'s reading.\nSpotify proved it, then open-sourced the fix. Here is the 5-part teardown:',
-            'A bigger token bill is not more intelligence.\nSpotify cut 90% of theirs with one architectural rule. Save this before your next agent run:'
+            'Andrew Ng just pushed back on the AI jobpocalypse.\nHe is right. AI is not deleting roles — it is deleting unbundled roles.',
+            'Stop asking which jobs AI will delete.\nWrong frame. Ask which half of your job stays manual and which half runs as a workflow.',
+            'Before you panic about AI replacing your team, look at what actually changed this year.\nThe roles shrinking fastest are the ones that only hand off work.'
           ],
-          body: `The insight underneath is almost boring: coding agents spend most of the bill reading context.
+          body: `Andrew Ng is right to push back on the fear narrative.
 
-Left alone, an agent reads a 4,000-line file just to answer a question about one function — using a frontier model that is wildly overqualified for file lookup.
+Watching teams adopt coding agents and workflow tools this year, the real shift is not mass deletion. It is role compression.
 
-Here is the 5-part teardown. Save it before your next agent run:
+Every function is splitting into two halves: the routine handoff a model can draft in 60 seconds, and the judgment call a human still has to own.
 
-1. Split your traces into "reading" vs. "reasoning"
-↳ Pull last week's agent logs. Measure how many input tokens went to raw file and doc reads versus actual planning and code edits.
+Here is the 5-role shift map (save the chart for your team):
 
-2. Block the frontier model from reading large files
-↳ Set a hard line-count cutoff (Spotify used 350 lines). Route big reads to a fast, cheap reader model and pass back only the extracted answer.
+1. Product Management
+↳ Shrinking: writing 20-page specs nobody reads. Growing: prototyping directly, running pass/fail evals, and owning customer adoption.
 
-3. Cache static context once
-↳ System prompts, repo conventions, and tool schemas shouldn't be billed at full input price on every turn.
+2. Engineering
+↳ Shrinking: boilerplate glue code. Growing: system architecture, agent guardrails, latency budgets, and verifying machine-written code.
 
-4. Put a token ceiling on every task
-↳ Give each workflow a hard budget and an alert. Runaway retry loops look like "deep thinking" on the monthly invoice until you cap them.
+3. Sales & GTM
+↳ Shrinking: manually assembling discovery decks and release notes. Growing: account strategy, executive trust, and faster custom demos.
 
-5. Enforce routing in code, not in the system prompt
-↳ Models ignore polite prompt instructions under pressure. A pre-tool hook that blocks raw reads works every time — Spotify open-sourced theirs.
+4. Operations & Admin
+↳ Shrinking: copy-pasting data across sheets and inbox queues. Growing: designing repeatable workflows with clear human checks.
 
-Keep the frontier model for judgment.
-Let cheap workers do the reading.
+5. Small Business Leaders
+↳ Shrinking: waiting for a huge tech budget to compete. Growing: turning one sharp operator plus two traced workflows into a far leaner, faster team.
 
-H/T to Aakash Gupta — his breakdown of Spotify's engineering post sparked this teardown.
+AI is not removing people from the room.
+It is removing the busywork between an idea and a shipped result.
 
-Where are your production agents burning the most tokens right now: reading context, tool retries, or long history?`,
-          comment: `Credit to Aakash Gupta for the original breakdown: https://www.linkedin.com/posts/aagupta_spotify-cut-their-claude-code-token-bill-activity-7522511755588067328-VNMq — it links to Spotify's engineering blog and the open-source hook. Every Saturday I break down one AI product build in plain English (newsletter link on my profile).`
+H/T to Andrew Ng — his note on the jobpocalypse myth sparked this breakdown.
+
+Which task in your role moved from "manual" to "agent workflow" in the last 6 months?`,
+          comment: `Original post by Andrew Ng: https://www.linkedin.com/posts/andrewyng_there-will-be-no-ai-jobpocalypse-the-story-activity-7460002148114796544-n-Al · Every Saturday I break down one practical AI product workflow or career playbook in plain English (newsletter link on my profile).`
         },
         {
           day: 'Tuesday',
+          funnel: 'MOFU',
+          goal: 'SMB AI Consulting',
+          gifPreset: 'smb_multiplayer',
+          gifLayout: 'factory',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-15T08:30',
+          includeFirstComment: true,
           archetype: 'runbook',
-          track: 'Runbook, inspired by Hamel Husain',
+          track: 'MOFU · SMB AI Rollout (inspired by Ethan Mollick)',
           isGrowth: true,
-          credit: 'Hamel Husain',
-          creditUrl: 'https://www.linkedin.com/posts/hamelhusain_evals-for-ai-engineers-table-of-contents-activity-7524184541930946560-Y1RK',
-          title: 'Write your first AI eval suite in one afternoon — no code (credit: Hamel Husain)',
+          credit: 'Ethan Mollick',
+          creditUrl: 'https://www.linkedin.com/posts/emollick_the-organizational-ai-gap-activity-7533294465827078144-DSO6',
+          title: 'Single-player AI → Multiplayer SMB workflow in 14 days (credit: Ethan Mollick)',
           selectedHook: 0,
           hooks: [
-            'Most AI features don\'t have acceptance criteria. They have vibes.\nFive people try five prompts in staging and call it QA.',
-            '"Evals" is the most-used word in AI product and the least-understood.\nHere is the 6-step runbook any PM can build in an afternoon (no code):',
-            'Hamel Husain distilled 2 years of production eval lessons into one guide.\nIf your team still ships prompt changes by gut feel, start here:'
+            'Small business AI isn\'t stalling because the models are weak.\nIt stalls because two power users have private prompts, and nobody else on the team uses them.',
+            'Ethan Mollick summed up why 100 companies still stall on AI adoption.\nBuying seats for everyone changes almost nothing until the team workflow changes.',
+            'Before you buy another AI tool for your team, check how many workflows are shared.\nIf the best prompt lives in one employee\'s chat tab, you don\'t have a system.'
           ],
-          body: `"Evals" sounds like an ML research project. In practice, your first production eval suite is a 30-row table a PM and engineer can build in two hours.
+          body: `Ethan Mollick highlighted the real gap across 100 companies adopting AI: most tools are still single-player, while businesses run multiplayer.
 
-Bookmark this runbook before you ship your next prompt or model update:
+You see this in almost every 15-to-250-person company today. Two sharp operators quietly save hours every week with private prompts, while the rest of the team resists new tools or gets generic output nobody trusts.
 
-1. Pull 30 real user traces
-↳ Skip synthetic test prompts. Export 30 real production inputs — especially the messy, ambiguous ones.
+Buying more licenses will not close that gap. Turning one person's habit into a shared team workflow will.
 
-2. Read every output yourself
-↳ Don't outsource error analysis to an LLM judge on day one. Write what broke in plain English ("ignored the date filter"), never "hallucinated."
+Here is the 5-step runbook to go from single-player chat to a multiplayer workflow in 14 days:
 
-3. Cluster the failures into 3–5 buckets
-↳ Almost every broken AI workflow collapses into a handful of repeat failure modes. Those buckets become your eval columns.
+1. Pick one painful, repeatable bottleneck
+↳ Skip the company-wide "AI strategy." Choose one weekly deliverable — sales deck prep, proposal drafts, or support triage — that already drains hours.
 
-4. Score each bucket pass/fail — never 1-to-5
-↳ Nobody agrees on the difference between a 3 and a 4. "Did it cite the source line: yes or no?" leaves nowhere to hide.
+2. Shadow your sharpest operator for 60 minutes
+↳ Record the exact inputs they pull, the context they check, and what "good" looks like before writing a single system prompt.
 
-5. Put a human check only on the highest-cost step
-↳ Automate the format and grounding checks; save human review for irreversible actions.
+3. Build one shared workflow, not a prompt doc
+↳ Package the steps into a repeatable template or lightweight tool with fixed inputs and a clean output format anyone on the team can run.
 
-6. Re-run the 30 rows on every change
-↳ New model, shorter prompt, added MCP tool — run the table before rollout so regressions fail in CI, not in front of customers.
+4. Add a 20-row pass/fail check
+↳ Test the workflow on 20 real past examples. Mark where facts or tone slip, and put a human review gate only on the highest-stakes step.
 
-Evals aren't an ML side project.
-They are your product spec in executable form.
+5. Share the time saved back with the team
+↳ Resistance drops fast when AI removes the drudgery people hate instead of just piling more work on top.
 
-Credit to Hamel Husain and Shreya Shankar — their applied evals work shaped how I teach this to PMs.
+Tools are single-player.
+Workflows are how small teams compound.
 
-Which of these 6 steps does your team skip most often when a deadline gets tight?`,
-          comment: `Credit to Hamel Husain (with Shreya Shankar) — original post: https://www.linkedin.com/posts/hamelhusain_evals-for-ai-engineers-table-of-contents-activity-7524184541930946560-Y1RK · Free evals FAQ: https://hamel.dev/blog/posts/evals-faq/`
+H/T to Ethan Mollick for his essays on the multiplayer AI gap.
+
+If you run a team today, where is AI still stuck in "one power user's laptop" instead of a shared workflow?`,
+          comment: `Read Ethan Mollick's essay on the organizational AI gap: https://www.linkedin.com/posts/emollick_the-organizational-ai-gap-activity-7533294465827078144-DSO6 · Running a growing business and want to turn one manual bottleneck into a working AI workflow? DM "AUDIT" for my 1-page SMB workflow checklist.`
         },
         {
           day: 'Wednesday',
-          archetype: 'thesis',
-          track: 'Thesis, inspired by Ethan Mollick',
+          funnel: 'TOFU',
+          goal: '1M Reach + Career Coaching',
+          gifPreset: 'aipm_2027',
+          gifLayout: 'matrix',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-16T08:30',
+          includeFirstComment: true,
+          archetype: 'teardown',
+          track: 'TOFU · 2027 AI PM Bar (inspired by Lenny Rachitsky + Pawel Huryn)',
           isGrowth: true,
-          credit: 'Ethan Mollick',
-          creditUrl: 'https://www.linkedin.com/posts/emollick_i-think-there-is-too-much-concern-expressed-activity-7524907880840380416-ZSMP',
-          title: 'Reviewing 100% of AI outputs is not safety — it is a queue (credit: Ethan Mollick)',
+          credit: 'Lenny Rachitsky',
+          creditUrl: 'https://www.linkedin.com/posts/lennyrachitsky_state-of-the-tech-job-market-in-2026-twice-activity-7525978952482553856-bCo0',
+          title: '5 AI PM skills separating callbacks from silence in 2027',
           selectedHook: 0,
           hooks: [
-            '"A human must check every AI output."\nThat rule made sense in 2023. Today it is where enterprise AI workflows go to stall.',
-            'Ethan Mollick said the quiet part out loud this week:\nreviewing every AI output by hand isn\'t a quality strategy anymore. It\'s a bottleneck.',
-            'Your team reviews 100% of AI outputs by hand.\nThat is not safety — it is reviewer fatigue. Here is where the human check actually belongs:'
+            'Everyone said AI would kill product management.\nLenny Rachitsky\'s 2026 job market data shows the opposite — PM demand is rising, and the bar just changed.',
+            'Look at AI PM job postings in 2026 vs. two years ago.\nAlmost none of them ask for another slide deck. Almost all of them test 5 builder skills.',
+            'Before you apply to AI product roles with a 2022 resume, read this.\nHiring panels are filtering for 5 visible skills you can prove in one weekend:'
           ],
-          body: `Ethan Mollick highlighted an uncomfortable shift this week: on straightforward fact-finding and claim verification, frontier models coupled with automated checks now catch more errors than tired human reviewers scanning a queue.
+          body: `For two years the loudest take on tech feeds was "AI will replace PMs."
 
-When a team insists "a human checks every output," two things happen in production:
-Latency balloons back to manual speed, and reviewers start rubber-stamping by Friday afternoon.
+Lenny Rachitsky's 2026 tech job market report — and Pawel Huryn's breakdown of what top AI teams hire for — point to the opposite reality: product roles are growing, while purely coordination-heavy roles are getting squeezed.
 
-Instead of reviewing everything, design the human check around four product rules:
+The title stayed the same. The proof required in the interview loop did not.
 
-• Separate verifiable facts from judgment — let deterministic evals verify citations, numbers, and schema; reserve people for trade-offs, tone, and exceptions.
-• Price the blast radius — a rough internal summary costs 10 seconds; an external customer action costs trust. Gate the irreversible step, not the draft.
-• Audit a sample, not the firehose — inspect 20 random production traces every week. Widen autonomy when pass rates hold; tighten it when they dip.
-• Force the agent to show its receipt — surface the exact source line and tool call next to the draft so human sign-off takes 15 seconds, not 10 minutes.
+Here are the 5 skills separating callbacks from silence right now (save the matrix for your prep):
 
-Humans shouldn't be the AI's spell-checker.
-Humans should own the decisions that carry consequence.
+1. Working prototypes instead of static specs
+↳ Don't just describe a feature in a doc. Ship a tiny clickable browser prototype so engineers and customers can react to something real in 10 minutes.
 
-H/T to Ethan Mollick for the post that sparked this note.
+2. Plain-English evals (pass/fail, not vibes)
+↳ Pull 30 real user prompts, name the top 4 failure modes, and decide what error rate is safe enough to ship.
 
-Where does human review sit in your AI workflow today — on every draft, or only at the high-stakes boundary?`,
-          comment: `Credit to Ethan Mollick — original post: https://www.linkedin.com/posts/emollick_i-think-there-is-too-much-concern-expressed-activity-7524907880840380416-ZSMP · Tomorrow (Thursday): a live "Built with Antigravity" app you can test in your browser.`
+3. Model and latency trade-offs
+↳ Know when a fast, cheap reader model beats a frontier model — and how context bloat breaks both speed and margin.
+
+4. Agent workflow and guardrail design
+↳ Decide which actions an agent can run automatically and where a human sign-off check must block irreversible mistakes.
+
+5. Non-linear skill transfer & customer discovery
+↳ You don't need a CS degree to win these roles. You need sharp problem framing and one live artifact that proves you can turn a model into a habit.
+
+Reading about AI makes you fluent in vocabulary.
+Shipping one small working workflow makes you hireable.
+
+Credit to Lenny Rachitsky and Pawel Huryn for sharing the public hiring data and skill breakdown.
+
+Which of these 5 skills feels like the biggest gap in your current role?`,
+          comment: `Original hiring report by Lenny Rachitsky: https://www.linkedin.com/posts/lennyrachitsky_state-of-the-tech-job-market-in-2026-twice-activity-7525978952482553856-bCo0 · Cursor's first PM 8-skill breakdown via Pawel Huryn: https://www.linkedin.com/posts/pawel-huryn_cursors-first-pm-just-shared-how-to-become-activity-7528526938618122241-i8Os · Pivoting into AI Product? DM "COACH" or check my Featured section for my weekend portfolio guide.`
         },
         {
           day: 'Thursday',
+          funnel: 'BOFU',
+          goal: 'SMB AI Consulting Inbound',
+          gifPreset: 'deck',
+          gifLayout: 'factory',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-17T08:30',
+          includeFirstComment: true,
           archetype: 'build',
-          track: 'Built with Antigravity #01 · Rough Notes → Enterprise Deck Factory (live link)',
+          track: 'BOFU · SMB Forward-Deployed AI Sprint (Live Apps Inside)',
           isGrowth: false,
-          credit: '',
-          title: 'Built with Antigravity: Rough Notes → Fact-Checked Executive Deck in 6 Minutes',
+          credit: 'Andrew Ng',
+          creditUrl: 'https://www.linkedin.com/posts/andrewyng_one-of-the-new-buzzy-jobs-in-silicon-valley-activity-7467243316431036416-fzyJ',
+          title: 'The 2-week Forward-Deployed AI sprint for small businesses (+ 2 live apps)',
           selectedHook: 0,
           hooks: [
-            'One-click AI slide tools invent numbers. Executives notice in 30 seconds.\nBuilt with Antigravity: I shipped a deck factory that traces every figure back to your notes:',
-            'PMs, founders, and agencies lose 15+ hours turning rough notes into board decks.\nBuilt with Antigravity: a 6-station browser app that builds the deck and flags unverified claims:',
-            'Shipping a product and winning the executive room are two different skills.\nBuilt with Antigravity: my 6-station pipeline from messy notes to an SCQA deck (free, live below):'
+            'Small businesses don\'t need a full-time AI engineering team.\nThey need a 2-week Forward-Deployed sprint that ships 2 traced workflows with human sign-off:',
+            'Andrew Ng just highlighted Forward-Deployed AI as the breakout role.\nMost small businesses can\'t hire one full-time — here is the 2-week sprint blueprint instead:',
+            'One-click AI tools invent numbers and leak context. Executives notice in 30 seconds.\nBuilt with Antigravity: I shipped two live browser apps that trace every figure:'
           ],
-          body: `One-click AI slide generators fail in real executive reviews for three reasons:
-Generic filler copy. Broken grids. Invented numbers.
+          body: `Andrew Ng wrote about the rise of the Forward-Deployed AI Engineer — someone embedded with a business to turn messy real-world workflows into working agent systems.
 
-So I built the Enterprise Deck Factory with Antigravity as a working browser app (live link in the first comment). Six stations, one orchestrator:
+Large enterprises hire whole teams for that. Growing businesses get stuck between generic chat subscriptions and agencies selling slide decks.
 
-1. Intake reads — it does not write
-↳ Separate lightweight readers extract facts from messy notes, call transcripts, and CSVs so the narrative model never drowns in raw text.
+You don't need a 6-month roadmap to get real value. You need a focused 2-week build sprint:
 
-2. Fact-check traces every number to a source line
-↳ Every metric on every slide is matched verbatim against your input notes. Anything unverified gets a red ⚑ in speaker notes before export.
+1. Day 1–2 · Audit the highest-friction workflow
+↳ Map the hours lost after the thinking is done — client decks, proposal prep, release-to-demo kits, or inbound triage.
 
-3. SCQA narrative — one decision per slide
-↳ Situation, Complication, Question, Answer. If a slide doesn't move a decision, it goes to the appendix.
+2. Day 3–6 · Build a zero-bloat prototype around real files
+↳ Route heavy reading to fast models, lock your brand and formatting rules in code, and trace every number back to a source line.
 
-4. Locked brand tokens
-↳ Typography, spacing, and color tokens live in a fixed spec the model cannot override.
+3. Day 7–10 · Run a 25-case eval gate
+↳ Test against your real past work. Flag every unverified claim in red so your team reviews exceptions in 5 minutes instead of rewriting from scratch.
 
-5. Human-gated export
-↳ PDF and slide-outline exports stay locked until a human reviews the flagged claims and ticks sign-off.
+4. Day 11–14 · Hand off a tool your team actually owns
+↳ Clean browser UI, plain-English playbook, zero black-box lock-in.
 
-It runs 100% client-side in your browser — nothing is uploaded. Add a free Gemini key for richer prose, or run the built-in deterministic planner with zero setup.
+To show what this looks like in practice, I built two free, zero-upload browser apps with Antigravity — Enterprise Deck Factory and Release-to-Demo — both live in the first comment.
 
-You don't need prettier AI slide templates.
-You need a deck workflow that shows its sources.
+Strategy decks don't save your team 15 hours a week.
+Working, source-traced workflows do.
 
-Try the live app in the first comment — and tell me which station your team needs most.`,
-          comment: `Try it live (free, runs in your browser, nothing uploaded): https://afrinam19.github.io/signal50/apps/deck-factory/ · Source code: https://github.com/Afrinam19/signal50/tree/main/apps/deck-factory · Built with Antigravity + Gemini. Full architecture teardown in Saturday's newsletter.`
+Running a 10-to-250-person team and want a 1-page AI workflow audit or sprint walkthrough? Comment "AUDIT" or DM me with your biggest manual bottleneck.`,
+          comment: `Try both live browser apps (free, nothing uploaded): Deck Factory → https://afrinam19.github.io/signal50/apps/deck-factory/ · Release-to-Demo → https://afrinam19.github.io/signal50/apps/release-to-demo/ · Andrew Ng's FDE post: https://www.linkedin.com/posts/andrewyng_one-of-the-new-buzzy-jobs-in-silicon-valley-activity-7467243316431036416-fzyJ · Want me to map your team's #1 AI workflow? DM "AUDIT".`
         },
         {
           day: 'Friday',
-          archetype: 'build',
-          track: 'Built with Antigravity #02 · Release Notes → Customer Demo Agent (live link)',
-          isGrowth: false,
-          credit: '',
-          title: 'Built with Antigravity: Raw Release Notes → Customer Demo Pack in 10 Minutes',
+          funnel: 'BOFU',
+          goal: 'AI Career Coaching Inbound',
+          gifPreset: 'ship_rubric',
+          gifLayout: 'matrix',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-18T08:30',
+          includeFirstComment: true,
+          archetype: 'thesis',
+          track: 'BOFU · AI PM Interview Rubric (inspired by Marily Nika)',
+          isGrowth: true,
+          credit: 'Marily Nika',
+          creditUrl: 'https://www.linkedin.com/posts/marilynika_ai-pm-interview-question-id-ask-someone-activity-7507937702508519424-napE',
+          title: '"It hallucinates 3% of the time — do you ship it?" (4-part AI PM rubric)',
           selectedHook: 0,
           hooks: [
-            'Engineering ships 30 updates on Tuesday. Sales still pitches last quarter\'s deck 3 weeks later.\nBuilt with Antigravity: a live agent that closes that gap in 10 minutes:',
-            'Most "AI release notes" tools write marketing fluff about a dependency bump.\nBuilt with Antigravity: an agent that filters the changelog first and shows its reasons (live below):',
-            'Shipping code and getting customers to adopt it are not the same job.\nBuilt with Antigravity: paste raw PRs, get the 30s demo script, 1-pager, and 4:5 card in one run:'
+            '"Users love your AI feature, but it hallucinates 3% of the time. Do you ship it?"\nMarily Nika\'s interview prompt separates builders from prompt hobbyists in 2 minutes:',
+            '"It hallucinates 3% of the time — do you ship it?"\nMost candidates say "no, get it to 0% first." That answer fails almost every frontier AI PM loop.',
+            'Before your next AI product interview, test yourself on this 1-line prompt.\nHow you handle a 3% error-rate trade-off shows whether you have ever shipped AI:'
           ],
-          body: `Years of running go-to-market for enterprise AI products taught me where teams quietly lose momentum:
+          body: `Marily Nika shared one of the sharpest AI PM interview questions out there:
 
-Engineering ships daily.
-Customer enablement still runs by hand, three weeks behind.
+"You built an AI feature users love, but it hallucinates 3% of the time. Do you ship it?"
 
-So I built the Release-to-Demo agent with Antigravity as a live browser app (link in the first comment):
+Most candidates freeze and say, "No — we wait until it hits 0%."
+In production, 0% hallucination does not exist for generative models. Saying "never ship" tells the panel you haven't worked with probabilistic systems.
 
-1. Filter changelog noise before writing a word
-↳ Keeps customer-visible speed, security, and workflow wins; drops refactors and dependency bumps — showing the reason for every drop so a PM can override in one click.
+Here is the 4-part rubric strong candidates walk through in under 2 minutes:
 
-2. Translate one technical change into three buyer lenses
-↳ Rewrites each win for the executive buyer (ROI and risk), the daily operator (time saved), and the partner/agency (repeatable workflow).
+1. Price the blast radius first
+↳ A 3% miss in a brainstorming draft is harmless. A 3% miss in medical dosing, legal terms, or invoice math is a deal-breaker. Always ask what happens when the model is wrong.
 
-3. Package the 30-second demo + enablement kit
-↳ Generates a beat-by-beat demo script (0:00 hook → 0:27 CTA), a 4:5 visual card, a one-page customer brief, and ready-to-send Slack/CRM/email notes.
+2. Separate "wrong" from "silently wrong"
+↳ Can the UI force source citations, trace flags, or a one-click check so a human catches the 3% in five seconds?
 
-4. Trace every claim and strip superlatives
-↳ Flags any number not present in the raw release notes and highlights hype words ("fastest", "seamless") before anyone hits send.
+3. Compare against the human baseline
+↳ If manual work already misses 8% of edge cases and takes 4 hours, a source-traced workflow at 3% with a human check is a real upgrade.
 
-5. Lock export behind human sign-off
-↳ Exports unlock only after you verify flagged claims and fill in "[needs confirmation]" rollout and pricing details the code can't know.
+4. Define the rollout guardrail and rollback trigger
+↳ Ship to an opt-in cohort first, log every correction into your eval table, and set a hard threshold that pauses rollout if errors spike.
 
-Shipping code is half the job.
-Helping customers adopt it is the half that builds the business.
+You don't need a technical degree to ace AI product interviews — Gibson Biddle said the same about PM for decades. You need structured product judgment under uncertainty.
 
-Live link is in the first comment — how long does it take your team to turn a merged PR into a customer demo today?`,
-          comment: `Try it live (free, runs in your browser, nothing uploaded): https://afrinam19.github.io/signal50/apps/release-to-demo/ · Source: https://github.com/Afrinam19/signal50/tree/main/apps/release-to-demo · Yesterday's build (Enterprise Deck Factory): https://afrinam19.github.io/signal50/apps/deck-factory/ · Both teardowns in tomorrow's Saturday Dispatch.`
+Credit to Marily Nika for the original prompt that sparked this rubric.
+
+How would YOU answer that question? Drop your 3-line take below — and if you are preparing for an AI PM pivot or mock loop, DM "COACH" and I'll send you my full eval interview checklist.`,
+          comment: `Credit to Marily Nika for the original interview prompt: https://www.linkedin.com/posts/marilynika_ai-pm-interview-question-id-ask-someone-activity-7507937702508519424-napE · Transitioning into AI Product from a non-linear background? DM "COACH" with your target role, or grab my free Saturday Dispatch on my profile.`
         },
         {
           day: 'Saturday',
+          funnel: 'BOFU',
+          goal: 'Newsletter + Dual Inbound',
+          gifPreset: 'gtm',
+          gifLayout: 'factory',
+          finalized: false,
+          bufferMode: 'draft',
+          dueAt: '2026-12-19T09:00',
+          includeFirstComment: true,
           archetype: 'thesis',
-          track: 'Flagship Newsletter Launch · The Saturday AI Product Dispatch',
-          isGrowth: false,
-          credit: '',
-          title: 'Saturday Dispatch Issue #01 — How Real AI Products Are Built, Tested & Adopted',
+          track: 'Saturday Dispatch · Direction Beats Speed (Lenny + Harrison Chase)',
+          isGrowth: true,
+          credit: 'Lenny Rachitsky',
+          creditUrl: 'https://www.linkedin.com/posts/lennyrachitsky_atlassian-tried-creating-teams-where-everyone-activity-7530648821555453952-3I1i',
+          title: 'Throughput isn\'t the bottleneck anymore. Direction is. (Saturday Dispatch)',
           selectedHook: 0,
           hooks: [
-            'At 12, my first unofficial PM job was negotiating cement for my parents\' house.\nToday I build Gemini & AI agents at Google — and Issue #01 of my Saturday Dispatch is live:',
-            'Most AI newsletters summarize model announcements.\nEvery Saturday, I tear down the unglamorous middle: how AI products actually survive production and win adoption:',
-            'Missed Thursday\'s Enterprise Deck Factory or Friday\'s Release-to-Demo agent?\nBoth "Built with Antigravity" architectures + the 30-row eval template just dropped in Issue #01:'
+            '"Throughput\'s not our problem. Direction\'s our problem."\nAtlassian tried removing PMs so everyone was an "AI builder." One month later, everyone went back.',
+            '20 years ago, my first unofficial PM job was negotiating cement for my parents\' house.\nToday, building AI agents proves the same truth: direction beats speed.',
+            'Shipping an AI prototype isn\'t the hard part anymore.\nTurning a 1-afternoon demo into a workflow customers trust and adopt is still the rarest skill in tech:'
           ],
-          body: `No qualifications. No job title. Definitely no salary.
-That was me at 12, coordinating contractors and negotiating building materials for my parents' home.
+          body: `Lenny Rachitsky shared a revealing experiment from Atlassian: they put everyone on a team into one role — "AI builder." No PMs, no designers.
 
-Across Honeywell, Philips, Microsoft, Bank of America, Oracle, and now building Gemini and AI agents at Google, the job underneath never really changed:
+Week one felt incredible. Everyone shipped faster than ever.
+A month in, everyone drifted back to their old roles. One PM nailed why in six words:
 
-Take complex technology and turn it into a workflow customers trust, adopt, and pay for.
+"Throughput's not our problem. Direction's our problem."
 
-Today I'm publishing Issue #01 of my weekly Saturday newsletter — written for Product Leaders, Founders, Engineers, and operators building real AI products.
+That line hits home for me. At 12, my first unofficial product job was coordinating contractors and negotiating materials for my parents' home. Across six companies since — and now building AI agents — the real job never changed:
 
-Inside Issue #01 (7-minute read):
-• The token-routing pattern behind Spotify's 90% coding-agent cost cut — and how to apply it to enterprise workflows
-• A 30-row, no-code AI eval table any PM and tech lead can stand up in one afternoon
-• Full architecture notes + source code for both "Built with Antigravity" apps shipped this week (Deck Factory + Release-to-Demo)
+Not just generating output faster, but deciding what is worth building, how to check it with evals, and how people will actually adopt it.
 
-Read Issue #01 via the first comment — and reply with the #1 production AI bottleneck you want torn down next Saturday.`,
-          comment: `Read Saturday Dispatch Issue #01 & try both live "Built with Antigravity" apps here → https://www.linkedin.com/in/afrina-m`
+Inside this week's Saturday Dispatch (7-minute read):
+• How to turn single-player AI habits into a multiplayer Knowledge Factory (inspired by Harrison Chase & Ethan Mollick)
+• The 5-skill AI PM bar for 2027 — and how non-linear builders prove it without going back to school
+• Live walkthroughs of both "Built with Antigravity" browser apps (Deck Factory + Release-to-Demo)
+
+H/T to Lenny Rachitsky and Harrison Chase for the two pieces that anchored this week's issue.
+
+Two ways I can help right now:
+• Building AI workflows for a growing business? DM "AUDIT" for my SMB workflow sprint checklist.
+• Pivoting into AI Product or prepping for interviews? DM "COACH" for my AI PM rubric & 1:1 sessions.
+
+Which bottleneck is slowing your team down more right now: shipping faster, or deciding what is worth shipping?`,
+          comment: `Read Saturday Dispatch & try both live browser apps here → https://www.linkedin.com/in/afrina-m · Original Atlassian story via Lenny Rachitsky: https://www.linkedin.com/posts/lennyrachitsky_atlassian-tried-creating-teams-where-everyone-activity-7530648821555453952-3I1i · Knowledge Factory via Harrison Chase: https://www.linkedin.com/posts/harrison-chase-961287118_how-to-build-a-knowledge-factory-weve-built-activity-7529948981909422080-6BAN`
         }
       ];
 
       const GIF_PRESETS = {
+        roles_shift: {
+          kicker: 'TOFU CHEAT SHEET · CREDIT: ANDREW NG',
+          headline: 'AI Isn\'t Deleting Jobs — It\'s Unbundling Roles',
+          steps: [
+            '01 · Product Management | Shrinking: 20-page PRDs · Growing: prototypes + pass/fail evals',
+            '02 · Engineering | Shrinking: glue code · Growing: guardrails, latency & verification',
+            '03 · Sales & GTM | Shrinking: hand-built decks · Growing: strategy + fast live demos',
+            '04 · Operations | Shrinking: manual copy-paste · Growing: shared workflows + human checks',
+            '05 · SMB Founders | Shrinking: big budgets · Growing: lean team + 2 traced AI workflows'
+          ]
+        },
+        smb_multiplayer: {
+          kicker: 'MOFU SMB PLAYBOOK · CREDIT: ETHAN MOLLICK',
+          headline: 'Single-Player AI → Multiplayer SMB in 14 Days',
+          steps: [
+            '01 · Pick 1 Bottleneck | Choose one weekly deliverable draining team hours',
+            '02 · Shadow 1 Power User | Capture exact inputs, context & what "good" looks like',
+            '03 · Build Shared Tool | Fixed inputs + output format anyone on the team can run',
+            '04 · Add 20-Row Eval | Test 20 past cases; gate only the high-stakes step',
+            '05 · Share Time Saved | Remove drudgery first so team adoption compounds'
+          ]
+        },
+        aipm_2027: {
+          kicker: 'TOFU CAREER ROADMAP · LENNY + PAWEL',
+          headline: '5 AI PM Skills Separating Callbacks From Silence',
+          steps: [
+            '01 · Working Prototypes | Ship 1 clickable browser tool instead of a static doc',
+            '02 · Plain-English Evals | 30 real user asks graded pass/fail on 4 failure modes',
+            '03 · Model Trade-Offs | Route reads to fast models; protect latency and margin',
+            '04 · Agent Guardrails | Gate irreversible actions; sample low-risk outputs',
+            '05 · Non-Linear Transfer | Translate messy business problems into shipped proof'
+          ]
+        },
+        ship_rubric: {
+          kicker: 'BOFU AI PM RUBRIC · CREDIT: MARILY NIKA',
+          headline: '"It Hallucinates 3% — Do You Ship It?"',
+          steps: [
+            '01 · Price Blast Radius | Draft vs. billing/medical — ask what a wrong answer costs',
+            '02 · Grounding UX | Citations + red flags turn silent misses into 5-second checks',
+            '03 · Human Baseline | Compare error rate & speed against today\'s manual process',
+            '04 · Rollout Guardrail | Opt-in cohort + eval log + hard rollback threshold'
+          ]
+        },
         deck: {
           kicker: 'BUILT WITH ANTIGRAVITY · GOOGLE AI',
           headline: 'Rough Notes → Enterprise Deck in 6 Mins',
@@ -1595,18 +1776,10 @@ Building AI products people actually adopt, or navigating your next move? Let's 
       const cloneDefaults = () => JSON.parse(JSON.stringify(DEFAULT_POSTS));
       const isLegacyBoilerplate = txt => /sprint review|sprint planning|♻️\s*Repost this for/i.test(String(txt || ''));
       function loadInitialPosts() {
-        const v7 = safeGet('signal50_v7_posts', null);
-        if (Array.isArray(v7) && v7.length === DEFAULT_POSTS.length) return v7;
+        const v8 = safeGet('signal50_v8_posts', null);
+        if (Array.isArray(v8) && v8.length === DEFAULT_POSTS.length) return v8;
         const fresh = cloneDefaults();
-        const v6 = safeGet('signal50_v6_posts', null);
-        if (Array.isArray(v6) && v6.length === fresh.length) {
-          for (let i = 0; i < fresh.length; i++) {
-            if (v6[i] && v6[i].body && !isLegacyBoilerplate(v6[i].body)) {
-              fresh[i] = { ...fresh[i], ...v6[i] };
-            }
-          }
-        }
-        safeSet('signal50_v7_posts', fresh);
+        safeSet('signal50_v8_posts', fresh);
         return fresh;
       }
 
@@ -1645,8 +1818,8 @@ Building AI products people actually adopt, or navigating your next move? Let's 
               hasBackend = true;
               if (Array.isArray(data.posts) && data.posts.length) {
                 const fresh = cloneDefaults();
-                posts = data.posts.map((sp, idx) => (sp && sp.body && !isLegacyBoilerplate(sp.body)) ? { ...(fresh[idx] || {}), ...sp } : (fresh[idx] || sp));
-                safeSet('signal50_v7_posts', posts);
+                posts = data.posts.map((sp, idx) => (sp && sp.body && sp.funnel && !isLegacyBoilerplate(sp.body)) ? { ...(fresh[idx] || {}), ...sp } : (fresh[idx] || sp));
+                safeSet('signal50_v8_posts', posts);
               }
               if (data.voiceScore) voiceScore = data.voiceScore;
               if (Array.isArray(data.retroRows)) {
@@ -1682,6 +1855,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
       async function persistAll() {
         const nlVal = (document.getElementById('newsletter-editor') || {}).value ?? INITIAL_NEWSLETTER;
         const aboutVal = (document.getElementById('profile-about-editor') || {}).value ?? UPGRADED_ABOUT;
+        safeSet('signal50_v8_posts', posts);
         safeSet('signal50_v7_posts', posts);
         safeSet('signal50_v6_posts', posts);
         safeSet('signal50_v6_voice', voiceScore);
@@ -1825,11 +1999,37 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
       }
 
+      function bufferLinkedInLen(text) {
+        return String(text || '').replace(/https?:\/\/\S+/g, 'x'.repeat(24)).length;
+      }
+
+      function syncBufferPanelUi(p) {
+        const modeEl = document.getElementById('buffer-mode');
+        const dueEl = document.getElementById('buffer-due-at');
+        const incEl = document.getElementById('buffer-include-comment');
+        const finBtn = document.getElementById('btn-toggle-finalized');
+        const finCnt = document.getElementById('finalized-count');
+        if (modeEl) modeEl.value = p.bufferMode || 'draft';
+        if (dueEl) {
+          dueEl.value = p.dueAt || '';
+          dueEl.disabled = (p.bufferMode || 'draft') !== 'customScheduled';
+          dueEl.classList.toggle('opacity-50', dueEl.disabled);
+        }
+        if (incEl) incEl.checked = p.includeFirstComment !== false;
+        if (finBtn) {
+          finBtn.textContent = p.finalized ? '✓ Finalized' : 'Mark Finalized';
+          finBtn.className = p.finalized
+            ? 'px-3 py-1.5 rounded-lg border border-[#1F5E46] bg-[#E8F5EE] text-[#1F5E46] text-xs font-bold'
+            : 'px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold';
+        }
+        if (finCnt) finCnt.textContent = String(posts.filter(x => x.finalized).length);
+      }
+
       function renderStudio() {
         const pills = document.getElementById('day-pills');
         pills.innerHTML = posts.map((p, i) => `
           <button type="button" data-idx="${i}" class="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border ${i === activeDayIdx ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">
-            ${p.day}
+            ${p.day.slice(0, 3)}${p.funnel ? ` · ${p.funnel}` : ''}${p.finalized ? ' ✓' : ''}${p.bufferPostId ? ' 📤' : ''}
           </button>
         `).join('');
         pills.querySelectorAll('button').forEach(b => {
@@ -1837,6 +2037,8 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         });
 
         const p = posts[activeDayIdx];
+        const fBadge = document.getElementById('post-funnel-badge');
+        if (fBadge) fBadge.textContent = [p.funnel || 'POST', p.goal || ''].filter(Boolean).join(' · ');
         document.getElementById('post-track-badge').textContent = p.track;
         document.getElementById('post-title').textContent = p.title;
         const archSel = document.getElementById('ai-archetype');
@@ -1844,6 +2046,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         const mw = document.getElementById('ai-my-words');
         if (mw) mw.value = p.myWords || '';
         syncVoiceModeUi(p.voiceMode || (p.isGrowth ? 'blend' : 'my_words'));
+        syncBufferPanelUi(p);
 
         const hList = document.getElementById('hook-list');
         hList.innerHTML = p.hooks.map((h, i) => `
@@ -1884,6 +2087,15 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         document.getElementById('sim-comment').textContent = comment;
         document.getElementById('sim-char-count').textContent = `${hook.length} / 210 chars`;
 
+        const bufMeta = document.getElementById('buffer-char-meta');
+        if (bufMeta) {
+          const postLen = bufferLinkedInLen(`${hook}\n\n${body}`);
+          const cmtLen = bufferLinkedInLen(comment);
+          const ok = postLen <= 3000 && cmtLen <= 1250;
+          bufMeta.textContent = `Post: ${postLen}/3000 · 1st Comment: ${cmtLen}/1250${p.bufferPostId ? ` · Buffer ID ${p.bufferPostId}` : ''}`;
+          bufMeta.className = `font-mono text-[11px] ${ok ? 'text-[var(--muted-foreground)]' : 'text-[#B42318] font-bold'}`;
+        }
+
         const combined = `${hook}\n${body}\n${comment}`;
         const full = (hook + '\n' + body).toLowerCase();
         const banned = ['delve', 'tapestry', 'testament', 'game-changer', 'thrilled to announce', 'unlock', 'leverage', 'seamless', 'cutting-edge'];
@@ -1903,7 +2115,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           { ok: signalWords.filter(k => full.includes(k)).length >= 2, target: 'signal', label: 'AI Product Signal' },
           { ok: !jargonHit, target: 'jargon', label: jargonHit ? `Internal term in the post: "${jargonHit}"` : 'No internal terms' },
           { ok: !!techName, target: 'technique', label: techName ? `Hook technique: ${techName}` : 'Hook follows no clear technique' },
-          { ok: comment.trim().length > 15, target: 'comment', label: 'Saturday NL Funnel CTA' }
+          { ok: comment.trim().length > 15, target: 'comment', label: 'First Comment & Funnel CTA' }
         ];
         const score = Math.round((checks.filter(c => c.ok).length / checks.length) * 100);
         document.getElementById('qa-badge').textContent = `${score}% Ready`;
@@ -2379,6 +2591,21 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           showToast(`Restored ${dayName} back to its polished default draft!`);
         };
 
+        document.getElementById('btn-toggle-finalized').onclick = async () => {
+          const p = posts[activeDayIdx];
+          p.hooks[p.selectedHook] = document.getElementById('hook-editor').value;
+          p.body = document.getElementById('body-editor').value;
+          p.comment = document.getElementById('comment-editor').value;
+          if (!p.finalized) {
+            const combined = `${p.hooks[p.selectedHook]}\n\n${p.body}\n${p.comment || ''}`;
+            if (!guardConfirm(combined, `${p.day} post`)) return;
+          }
+          p.finalized = !p.finalized;
+          await persistAll();
+          renderStudio();
+          showToast(p.finalized ? `✓ ${p.day} marked Finalized & ready for Buffer!` : `Marked ${p.day} back as Draft.`);
+        };
+
         document.getElementById('btn-save-post').onclick = async () => {
           const p = posts[activeDayIdx];
           p.hooks[p.selectedHook] = document.getElementById('hook-editor').value;
@@ -2390,6 +2617,235 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           showToast(`Saved & queued ${p.day} post!`);
         };
 
+        // -------------------------------------------------------------------
+        // Buffer GraphQL API (https://api.buffer.com) + buffer-queue.json Export
+        // -------------------------------------------------------------------
+        const BUFFER_KEY_STORE = 'signal50_buffer_key';
+        const BUFFER_CH_STORE = 'signal50_buffer_channel';
+        const setBufferStatus = (msg, tone = 'neutral') => {
+          const el = document.getElementById('buffer-status');
+          if (!el) return;
+          el.innerHTML = msg;
+          el.style.color = tone === 'ok' ? '#1F5E46' : tone === 'err' ? '#B42318' : '';
+        };
+        const getBufferKey = () => {
+          const inp = document.getElementById('buffer-api-key');
+          const raw = (inp && inp.value.trim()) ? inp.value.trim() : String(safeGet(BUFFER_KEY_STORE, '') || '');
+          return raw.replace(/^["'\s]+|["'\s]+$/g, '');
+        };
+        const savedBufKey = safeGet(BUFFER_KEY_STORE, '');
+        if (savedBufKey) {
+          const inp = document.getElementById('buffer-api-key');
+          if (inp) inp.value = savedBufKey;
+          const toggle = document.getElementById('btn-buffer-key-toggle');
+          if (toggle) toggle.textContent = '✓ Buffer Key Saved';
+        }
+        const savedBufCh = safeGet(BUFFER_CH_STORE, '');
+        if (savedBufCh) {
+          const sel = document.getElementById('buffer-channel-select');
+          if (sel && ![...sel.options].some(o => o.value === savedBufCh)) {
+            const opt = document.createElement('option');
+            opt.value = savedBufCh; opt.textContent = `Saved channel (${savedBufCh})`;
+            sel.appendChild(opt); sel.value = savedBufCh;
+          }
+        }
+
+        document.getElementById('btn-buffer-key-toggle').onclick = () => {
+          const bar = document.getElementById('buffer-key-bar');
+          if (bar) bar.classList.toggle('hidden');
+        };
+        document.getElementById('buffer-mode').onchange = async e => {
+          posts[activeDayIdx].bufferMode = e.target.value;
+          syncBufferPanelUi(posts[activeDayIdx]);
+          await persistAll();
+        };
+        document.getElementById('buffer-due-at').onchange = async e => {
+          posts[activeDayIdx].dueAt = e.target.value;
+          await persistAll();
+        };
+        document.getElementById('buffer-include-comment').onchange = async e => {
+          posts[activeDayIdx].includeFirstComment = e.target.checked;
+          await persistAll();
+        };
+        document.getElementById('buffer-channel-select').onchange = e => {
+          if (e.target.value) safeSet(BUFFER_CH_STORE, e.target.value);
+        };
+
+        async function bufferGraphQL(apiKey, query, variables = {}) {
+          const resp = await fetch('https://api.buffer.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+            body: JSON.stringify({ query, variables })
+          });
+          const data = await resp.json();
+          if (!resp.ok || (Array.isArray(data.errors) && data.errors.length)) {
+            throw new Error((data.errors || []).map(e => e.message).join('; ') || `HTTP ${resp.status}`);
+          }
+          return data.data;
+        }
+
+        async function loadBufferChannels(apiKey) {
+          const orgData = await bufferGraphQL(apiKey, 'query { account { email organizations { id name } } }');
+          const orgs = (orgData && orgData.account && orgData.account.organizations) || [];
+          if (!orgs.length) throw new Error('No Buffer organizations found for this key.');
+          const chData = await bufferGraphQL(apiKey, 'query($organizationId: OrganizationId!) { channels(input: { organizationId: $organizationId }) { id name displayName service type isDisconnected } }', { organizationId: orgs[0].id });
+          const channels = (chData && chData.channels) || [];
+          const sel = document.getElementById('buffer-channel-select');
+          if (sel) {
+            sel.innerHTML = channels.map(c => `<option value="${c.id}">[${c.service}] ${(c.displayName || c.name || c.id).replace(/</g, '&lt;')}${c.isDisconnected ? ' (disconnected)' : ''}</option>`).join('') || '<option value="">No connected channels found</option>';
+            const li = channels.find(c => String(c.service).toLowerCase() === 'linkedin' && !c.isDisconnected) || channels[0];
+            if (li) { sel.value = li.id; safeSet(BUFFER_CH_STORE, li.id); }
+          }
+          return channels;
+        }
+
+        document.getElementById('btn-save-buffer-key').onclick = async () => {
+          const key = getBufferKey();
+          if (!key) { showToast('Paste your Buffer API key first.'); return; }
+          safeSet(BUFFER_KEY_STORE, key);
+          document.getElementById('btn-buffer-key-toggle').textContent = '✓ Buffer Key Saved';
+          setBufferStatus('Connecting to Buffer GraphQL API…');
+          try {
+            const channels = await loadBufferChannels(key);
+            const li = channels.find(c => String(c.service).toLowerCase() === 'linkedin');
+            setBufferStatus(`✓ Connected! Loaded ${channels.length} channel(s)${li ? ` · LinkedIn ready (${li.displayName || li.name})` : ''}.`, 'ok');
+            showToast('✓ Buffer API connected!');
+          } catch (err) {
+            const corsHint = /failed to fetch|networkerror|cors/i.test(String(err.message || err))
+              ? ' Buffer blocked direct browser calls (CORS). Click <strong>Export buffer-queue.json</strong> and run the <strong>Schedule to Buffer</strong> GitHub Action (or <code>node scripts/buffer_schedule.mjs</code>) — zero CORS limits.'
+              : '';
+            setBufferStatus(`✕ Could not connect directly from browser (${String(err.message || err).slice(0, 120)}).${corsHint}`, 'err');
+          }
+        };
+
+        function buildBufferQueueExport() {
+          return {
+            version: 1,
+            updatedAt: new Date().toISOString(),
+            posts: posts.map(p => ({
+              day: p.day,
+              funnel: p.funnel || '',
+              goal: p.goal || '',
+              title: p.title || '',
+              finalized: Boolean(p.finalized),
+              bufferMode: p.bufferMode || 'draft',
+              dueAt: p.dueAt ? new Date(p.dueAt).toISOString() : null,
+              includeFirstComment: p.includeFirstComment !== false,
+              gifPreset: p.gifPreset || '',
+              gifLayout: p.gifLayout || '',
+              hook: p.hooks[p.selectedHook] || '',
+              body: p.body || '',
+              comment: p.comment || '',
+              credit: p.credit || '',
+              creditUrl: p.creditUrl || '',
+              bufferPostId: p.bufferPostId || null,
+              bufferStatus: p.bufferStatus || null,
+              bufferDueAt: p.bufferDueAt || null
+            }))
+          };
+        }
+
+        document.getElementById('btn-export-buffer-json').onclick = () => {
+          const payload = JSON.stringify(buildBufferQueueExport(), null, 2);
+          try {
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'buffer-queue.json';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (_) {}
+          safeCopy(payload, '✓ Exported & copied buffer-queue.json! Drop into data/buffer-queue.json or run scripts/buffer_schedule.mjs.');
+          setBufferStatus('✓ Downloaded & copied <code>buffer-queue.json</code>. Save to <code>data/buffer-queue.json</code> and trigger the <strong>Schedule to Buffer</strong> GitHub Action (or run <code>BUFFER_API_KEY=… node scripts/buffer_schedule.mjs</code>).', 'ok');
+        };
+
+        async function scheduleIndicesToBuffer(indices) {
+          const key = getBufferKey();
+          if (!key) {
+            const bar = document.getElementById('buffer-key-bar');
+            if (bar) bar.classList.remove('hidden');
+            setBufferStatus('Paste your Buffer API key above (or click <strong>Export buffer-queue.json</strong> to schedule via GitHub Actions with your encrypted <code>BUFFER_API_KEY</code> secret).', 'err');
+            showToast('Connect your Buffer API key or export buffer-queue.json.');
+            return;
+          }
+          // Pre-flight safety + char-limit validation
+          for (const idx of indices) {
+            const p = posts[idx];
+            const hook = p.hooks[p.selectedHook] || '';
+            const fullText = `${hook}\n\n${p.body || ''}`.trim();
+            const comment = (p.comment || '').trim();
+            if (!guardConfirm(`${fullText}\n${comment}`, `${p.day} Buffer post`)) return;
+            if (bufferLinkedInLen(fullText) > 3000) {
+              setBufferStatus(`✕ ${p.day} exceeds Buffer's 3,000-char LinkedIn limit (${bufferLinkedInLen(fullText)} chars).`, 'err');
+              return;
+            }
+            if (p.includeFirstComment !== false && bufferLinkedInLen(comment) > 1250) {
+              setBufferStatus(`✕ ${p.day}'s 1st comment exceeds Buffer's 1,250-char limit (${bufferLinkedInLen(comment)} chars).`, 'err');
+              return;
+            }
+          }
+          setBufferStatus(`Sending ${indices.length} post(s) to Buffer GraphQL API…`);
+          try {
+            let channelId = (document.getElementById('buffer-channel-select') || {}).value || safeGet(BUFFER_CH_STORE, '');
+            if (!channelId) {
+              const channels = await loadBufferChannels(key);
+              const li = channels.find(c => String(c.service).toLowerCase() === 'linkedin' && !c.isDisconnected);
+              channelId = li ? li.id : '';
+            }
+            if (!channelId) throw new Error('No connected LinkedIn channel found in Buffer.');
+
+            const results = [];
+            for (const idx of indices) {
+              const p = posts[idx];
+              const fullText = `${p.hooks[p.selectedHook] || ''}\n\n${p.body || ''}`.trim();
+              const comment = (p.comment || '').trim();
+              const isDraft = (p.bufferMode || 'draft') === 'draft';
+              const mode = !isDraft && p.bufferMode === 'customScheduled' && p.dueAt ? 'customScheduled' : 'addToQueue';
+              const input = { text: fullText, channelId, schedulingType: 'automatic', mode };
+              if (isDraft) input.saveToDraft = true;
+              else if (mode === 'customScheduled' && p.dueAt) input.dueAt = new Date(p.dueAt).toISOString();
+              if (comment && p.includeFirstComment !== false) input.metadata = { linkedin: { firstComment: comment } };
+
+              const res = await bufferGraphQL(key, `
+                mutation CreatePost($input: CreatePostInput!) {
+                  createPost(input: $input) {
+                    ... on PostActionSuccess { post { id status dueAt } }
+                    ... on MutationError { message }
+                  }
+                }
+              `, { input });
+              const out = res && res.createPost;
+              if (!out || out.message) throw new Error((out && out.message) || 'Buffer rejected createPost');
+              p.bufferPostId = out.post.id;
+              p.bufferStatus = out.post.status || (isDraft ? 'draft' : 'scheduled');
+              p.bufferDueAt = out.post.dueAt || input.dueAt || null;
+              results.push(`${p.day} (${p.bufferStatus})`);
+            }
+            await persistAll();
+            renderStudio();
+            setBufferStatus(`✓ Sent to Buffer: ${results.join(', ')}. Open publish.buffer.com to attach any exported PNG/GIF or confirm times.`, 'ok');
+            showToast(`✓ Sent ${results.length} post(s) to Buffer!`);
+          } catch (err) {
+            const msg = String(err.message || err);
+            const corsHint = /failed to fetch|networkerror|cors/i.test(msg)
+              ? ' Buffer blocks browser CORS from static sites — click <strong>Export buffer-queue.json</strong> and run <strong>Schedule to Buffer (GitHub Action)</strong> or <code>scripts/buffer_schedule.mjs</code> instead.'
+              : '';
+            setBufferStatus(`✕ Buffer API error: ${msg.slice(0, 140)}.${corsHint}`, 'err');
+            showToast('Buffer call failed — check status message below.');
+          }
+        }
+
+        document.getElementById('btn-buffer-schedule-day').onclick = () => scheduleIndicesToBuffer([activeDayIdx]);
+        document.getElementById('btn-buffer-schedule-all').onclick = () => {
+          const idxs = posts.map((p, i) => (p.finalized && !p.bufferPostId) ? i : -1).filter(i => i >= 0);
+          if (!idxs.length) {
+            showToast('Click "Mark Finalized" on at least one post first.');
+            setBufferStatus('No newly finalized posts yet. Click <strong>Mark Finalized</strong> on the posts you approve, then schedule.', 'err');
+            return;
+          }
+          scheduleIndicesToBuffer(idxs);
+        };
+
         document.getElementById('btn-copy-post').onclick = () => {
           const txt = `${document.getElementById('hook-editor').value}\n\n${document.getElementById('body-editor').value}`;
           safeCopy(txt, `✓ Copied ${posts[activeDayIdx].day} post to clipboard!`);
@@ -2399,12 +2855,18 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           safeCopy(document.getElementById('comment-editor').value || '', '✓ Copied First Comment CTA to clipboard!');
         };
 
-        const DAY_TO_PRESET = { Monday: 'spotify', Tuesday: 'evals', Wednesday: 'humancheck', Thursday: 'deck', Friday: 'gtm', Saturday: 'agency' };
+        const DAY_TO_PRESET = { Monday: 'roles_shift', Tuesday: 'smb_multiplayer', Wednesday: 'aipm_2027', Thursday: 'deck', Friday: 'ship_rubric', Saturday: 'gtm' };
         document.getElementById('btn-send-to-gif').onclick = () => {
           const p = posts[activeDayIdx];
-          const presetKey = DAY_TO_PRESET[p.day];
+          const presetKey = p.gifPreset || DAY_TO_PRESET[p.day];
           const currentBody = document.getElementById('body-editor').value;
           const isUnmodifiedDefault = DEFAULT_POSTS[activeDayIdx] && currentBody.trim() === DEFAULT_POSTS[activeDayIdx].body.trim();
+
+          // Auto-switch Visual Density to each day's matched Matrix or Factory layout for 1-click export
+          const layoutSel = document.getElementById('gif-layout');
+          if (isUnmodifiedDefault && p.gifLayout && layoutSel && layoutSel.value !== p.gifLayout) {
+            layoutSel.value = p.gifLayout;
+          }
 
           const bodyLines = currentBody.split('\n').map(l => l.trim());
           const extracted = [];
@@ -2461,9 +2923,10 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             loadGifPreset(presetKey);
           }
           switchTab('gif');
+          startGifLoop();
           renderPreviewTick();
           syncMatrixTools();
-          showToast(`Loaded ${p.day} into the Animated GIF Lab!`);
+          showToast(`Loaded ${p.day} (${layout === 'matrix' ? 'Matrix' : 'Factory'}) into the GIF Lab!`);
         };
 
         // Live Rough-Notes -> Executive Deck + GIF Compiler
@@ -2750,9 +3213,18 @@ Building AI products people actually adopt, or navigating your next move? Let's 
               const inp = document.getElementById('cv-gemini-key');
               if (inp) inp.focus();
             },
-            dayNames: ['Monday', 'Tuesday', 'Wednesday'],
+            dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
             onDraft: async (post, dayIdx) => {
-              posts[dayIdx] = post;
+              const prev = posts[dayIdx] || DEFAULT_POSTS[dayIdx] || {};
+              posts[dayIdx] = {
+                funnel: prev.funnel || 'TOFU',
+                goal: prev.goal || '',
+                bufferMode: prev.bufferMode || 'draft',
+                dueAt: prev.dueAt || '',
+                includeFirstComment: prev.includeFirstComment !== false,
+                finalized: false,
+                ...post
+              };
               activeDayIdx = dayIdx;
               await persistAll();
               renderStudio();

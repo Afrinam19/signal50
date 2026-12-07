@@ -395,20 +395,62 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
   }
 
   // ------------------------------------------------------------------ UI
-  let cfg = { esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), toast: () => {}, getKey: () => '', resolveModel: null, callGemini: null, openKeyBar: null, onDraft: null, dayNames: ['Monday', 'Tuesday', 'Wednesday'] };
-  let selected = null, extracted = null, lastDraft = null, allItems = [];
+  let cfg = { esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), toast: () => {}, getKey: () => '', resolveModel: null, callGemini: null, openKeyBar: null, onDraft: null, dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
+  let selected = null, extracted = null, lastDraft = null, allItems = [], activeFunnelFilter = 'all';
   const $ = id => document.getElementById(id);
-  function init(options) { cfg = Object.assign(cfg, options || {}); const f = $('cv-form'); if (f) { f.addEventListener('submit', e => { e.preventDefault(); runDraft(); }); } const s = $('cv-search'); if (s) s.addEventListener('input', () => renderCards(allItems)); const re = $('cv-regen'); if (re) re.onclick = () => { if (lastDraft) { lastDraft.hooks = regenHooks(); renderDraft(lastDraft); } }; }
+  function classifyGoal(o) {
+    const txt = `${o.topic || ''} ${o.hook || ''} ${o.text || ''} ${o.insight || ''}`.toLowerCase();
+    const isCareer = /\b(pm\b|pms\b|product manag|resume|interview|hiring|job market|jobs\b|career|salary|\$305|\$460|bootcamp|course|degree|github.*pm|exec.*communicat|be brief|playing product|non-technical)\b/i.test(txt);
+    const isSmb = /\b(forward deployed|fde\b|multiplayer|100 companies|deployment layer|knowledge factory|b2b gtm|workflow|organization|company|companies|enterprise|client|agency|prd|html tools|adoption|resistance|2-3 people|teams?)\b/i.test(txt);
+    const highReach = Number(o.reposts || 0) >= 80 || Number(o.mult || 0) >= 5.5 || Number(o.likes || 0) >= 2000;
+    const isBofuPrompt = /\b(interview question|hallucinat|resume|career-ops|forward deployed|deployment layer|interactive page|html tools|github.*pm|workflow|audit|sprint)\b/i.test(txt);
+    const tags = [];
+    if (highReach) tags.push('tofu');
+    if (isSmb) tags.push('smb');
+    if (isCareer) tags.push('career');
+    if (isBofuPrompt && (isSmb || isCareer)) tags.push('bofu');
+    if (!tags.length) tags.push(Number(o.mult || 0) >= 4 ? 'tofu' : 'mofu');
+    const stage = tags.includes('bofu') ? 'BOFU' : (isSmb || isCareer) && !highReach ? 'MOFU' : 'TOFU';
+    const track = isSmb && isCareer ? 'SMB + Career' : isSmb ? 'SMB Consulting' : isCareer ? 'Career Coaching' : '1M Reach';
+    return { stage, track, tags };
+  }
+  function setFunnelFilter(filter) {
+    activeFunnelFilter = filter || 'all';
+    document.querySelectorAll('[data-cv-funnel]').forEach(btn => {
+      const on = btn.dataset.cvFunnel === activeFunnelFilter;
+      btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}`;
+    });
+    renderCards(allItems);
+  }
+  function init(options) {
+    cfg = Object.assign(cfg, options || {});
+    const f = $('cv-form'); if (f) { f.addEventListener('submit', e => { e.preventDefault(); runDraft(); }); }
+    const s = $('cv-search'); if (s) s.addEventListener('input', () => renderCards(allItems));
+    const re = $('cv-regen'); if (re) re.onclick = () => { if (lastDraft) { lastDraft.hooks = regenHooks(); renderDraft(lastDraft); } };
+    document.querySelectorAll('[data-cv-funnel]').forEach(btn => { btn.onclick = () => setFunnelFilter(btn.dataset.cvFunnel); });
+  }
   function humanX(m) { m = Number(m || 0); if (!(m > 0)) return 'pasted by you'; return m >= 10 ? `${Math.round(m)}x their usual reach` : `${m.toFixed(1)}x their usual reach`; }
   function renderCards(items) {
     allItems = items || []; const box = $('outlier-cards'); if (!box) return; const esc = cfg.esc;
     const q = ($('cv-search') ? $('cv-search').value : '').trim().toLowerCase();
-    const list = allItems.filter(o => { if (!q) return true; const d = detect(o.topic || o.hook || ''); return `${o.creator} ${o.role} ${o.topic} ${o.insight} ${d.top ? d.top.name : ''}`.toLowerCase().includes(q); });
-    box.innerHTML = list.length ? list.map(o => { const d = detect(o.topic || o.hook || ''); const tech = d.announcement ? null : d.top; const thin = words(String(o.topic || '')).filter(x => /[a-z]{2,}/i.test(x)).length < 4; return `
+    const list = allItems.filter(o => {
+      const g = classifyGoal(o);
+      if (activeFunnelFilter !== 'all') {
+        if (activeFunnelFilter === 'tofu' && !g.tags.includes('tofu')) return false;
+        if (activeFunnelFilter === 'smb' && !g.tags.includes('smb')) return false;
+        if (activeFunnelFilter === 'career' && !g.tags.includes('career')) return false;
+        if (activeFunnelFilter === 'bofu' && !g.tags.includes('bofu')) return false;
+      }
+      if (!q) return true;
+      const d = detect(o.topic || o.hook || '');
+      return `${o.creator} ${o.role} ${o.topic} ${o.insight} ${g.stage} ${g.track} ${d.top ? d.top.name : ''}`.toLowerCase().includes(q);
+    });
+    box.innerHTML = list.length ? list.map(o => { const d = detect(o.topic || o.hook || ''); const g = classifyGoal(o); const tech = d.announcement ? null : d.top; const thin = words(String(o.topic || '')).filter(x => /[a-z]{2,}/i.test(x)).length < 4; return `
       <article class="p-3 rounded-xl border ${selected && selected.id === o.id ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)]'} space-y-1.5 text-xs">
         <div class="flex flex-wrap justify-between gap-2">
           <span class="font-bold">${esc(o.creator)} <span class="text-[var(--muted-foreground)] font-normal">${esc((o.role || '').split('(')[0].trim())}</span></span>
-          <span class="flex items-center gap-1.5">
+          <span class="flex flex-wrap items-center gap-1">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border border-[var(--border)] bg-[var(--background)]">${esc(g.stage)} · ${esc(g.track)}</span>
             ${o.type === 'announcement' || d.announcement ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">Personal news, not reusable</span>' : thin ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">Image post, no text hook</span>' : tech ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(tech.name)}</span>` : '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--secondary)]">Technique unclear</span>'}
             <span class="px-2 py-0.5 rounded bg-[var(--secondary)] font-semibold">${esc(humanX(o.mult))}</span>
           </span>
@@ -419,7 +461,7 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
           <button type="button" data-cv-id="${esc(o.id)}" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">${selected && selected.id === o.id ? 'Selected' : 'Use this post'}</button>
           ${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold">Read the original</a>` : ''}
         </div>
-      </article>`; }).join('') : `<div class="p-3 rounded-xl border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)]">No posts match. Clear the search or run a new scan.</div>`;
+      </article>`; }).join('') : `<div class="p-3 rounded-xl border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)]">No posts match. Clear the search or filter, or run a new scan.</div>`;
     box.querySelectorAll('[data-cv-id]').forEach(b => { b.onclick = () => { const o = allItems.find(v => v.id === b.dataset.cvId); if (o) select(o); }; });
   }
   function select(item) {
