@@ -514,6 +514,7 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
     const angle = ($('cv-angle') || {}).value.trim(); const proof = ($('cv-proof') || {}).value.trim();
     const fmtPick = ($('cv-format') || {}).value || 'auto'; const format = fmtPick === 'auto' ? suggestFormat(extracted) : fmtPick;
     const dayIdx = Number(($('cv-day') || {}).value || 0);
+    const weekIdx = Number(($('cv-week') || {}).value || 0);
     const key = cfg.getKey ? cfg.getKey() : '';
     if (requireGemini && !key) {
       if (cfg.openKeyBar) cfg.openKeyBar();
@@ -544,7 +545,7 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
       }
     }
     const myWords = [angle, proof].filter(Boolean).join(' — ');
-    lastDraft = { hooks, body, comment, format, dayIdx, mode, technique: techs[0], selectedHook: 0, myWords };
+    lastDraft = { hooks, body, comment, format, dayIdx, weekIdx, mode, technique: techs[0], selectedHook: 0, myWords };
     renderDraft(lastDraft);
     if (status) {
       if (mode !== 'local') status.textContent = `Drafted with ${mode}. Every hook was checked against its technique, and you can edit any line directly below.`;
@@ -564,10 +565,15 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
     const box = $('cv-draft'); if (!box) return; const esc = cfg.esc; box.classList.remove('hidden');
     const selIdx = Number(d.selectedHook || 0);
     const activeHookObj = d.hooks[selIdx] || d.hooks[0] || { text: '', technique: d.technique };
+    const slotLabel = () => {
+      const w = Number(($('cv-week') || {}).value ?? d.weekIdx ?? 0);
+      const day = Number(($('cv-day') || {}).value ?? d.dayIdx ?? 0);
+      return `Wk ${w + 1} · ${cfg.dayNames[day] || 'Monday'}`;
+    };
     box.innerHTML = `
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 class="text-base font-bold">4. Your draft <span class="text-xs font-normal text-[var(--muted-foreground)]">(editable — add or tweak your own words right here)</span></h3>
-        <span class="text-xs text-[var(--muted-foreground)]">${esc(({ teardown: 'Teardown', runbook: 'Runbook', thesis: 'Thesis', story: 'Story' })[d.format])}, for ${esc(cfg.dayNames[d.dayIdx])}${d.mode && d.mode !== 'local' ? ` · via ${esc(d.mode)}` : ''}</span>
+        <h3 class="text-base font-bold">4. Preview &amp; send to Publishing Desk <span class="text-xs font-normal text-[var(--muted-foreground)]">(tweak here or finish in Tab 1)</span></h3>
+        <span id="cv-draft-slot-meta" class="text-xs text-[var(--muted-foreground)]">${esc(({ teardown: 'Teardown', runbook: 'Runbook', thesis: 'Thesis', story: 'Story' })[d.format])} · Target: ${esc(slotLabel())}${d.mode && d.mode !== 'local' ? ` · via ${esc(d.mode)}` : ''}</span>
       </div>
       <div class="space-y-2">${d.hooks.map((h, i) => `
         <label data-cv-hook-card="${i}" class="block p-2.5 rounded-lg border ${i === selIdx ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)]'} text-xs cursor-pointer">
@@ -589,7 +595,7 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
       </label>
       <div id="cv-draft-qa" class="flex flex-wrap gap-2 text-xs">${renderQaStripHtml(d)}</div>
       <div class="flex flex-wrap gap-2">
-        <button type="button" id="cv-load" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Open in the ${esc(cfg.dayNames[d.dayIdx])} editor</button>
+        <button type="button" id="cv-load" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Send to ${esc(slotLabel())} on Publishing Desk →</button>
         <button type="button" id="cv-rewrite-gemini" class="px-3.5 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] text-xs font-bold">Rewrite with Gemini</button>
         <button type="button" id="cv-regen" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold">New hooks</button>
         <button type="button" id="cv-copy" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold">Copy the post</button>
@@ -621,7 +627,14 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
     });
     if (bodyInput) bodyInput.addEventListener('input', () => { d.body = bodyInput.value; refreshQa(); });
     if (commentInput) commentInput.addEventListener('input', () => { d.comment = commentInput.value; refreshQa(); });
-    $('cv-load').onclick = () => { const p = toPost(d, d.selectedHook || 0); if (cfg.onDraft) cfg.onDraft(p, d.dayIdx); };
+    $('cv-load').onclick = () => {
+      const liveDay = Number(($('cv-day') || {}).value ?? d.dayIdx ?? 0);
+      const liveWeek = Number(($('cv-week') || {}).value ?? d.weekIdx ?? 0);
+      d.dayIdx = liveDay;
+      d.weekIdx = liveWeek;
+      const p = toPost(d, d.selectedHook || 0);
+      if (cfg.onDraft) cfg.onDraft(p, liveDay, liveWeek);
+    };
     $('cv-rewrite-gemini').onclick = () => runDraft(true);
     $('cv-regen').onclick = () => { d.hooks = regenHooks(); d.selectedHook = 0; renderDraft(d); };
     $('cv-copy').onclick = async () => { const p = toPost(d, d.selectedHook || 0); try { await navigator.clipboard.writeText(`${p.hooks[p.selectedHook]}\n\n${p.body}`); cfg.toast('Copied the post.'); } catch { cfg.toast('Copy failed. Select the text and copy it.'); } };

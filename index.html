@@ -45,160 +45,90 @@
         <h1 class="text-base md:text-xl font-bold mt-1">Afrina M · AI Product Voice &amp; Growth Studio</h1>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button type="button" id="btn-toggle-guide" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">? How to Use</button>
-        <a href="apps/deck-factory/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]" title="Thursday's live build">Thu · Deck Factory ↗</a>
-        <a href="apps/release-to-demo/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]" title="Friday's live build">Fri · Release-to-Demo ↗</a>
+        <button type="button" id="btn-toggle-guide" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold hover:border-[var(--primary)]">? How to Use</button>
+        <a href="apps/deck-factory/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]" title="Live SMB Deck Factory demo app">Deck Factory ↗</a>
+        <a href="apps/release-to-demo/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]" title="Live Release-to-Demo app">Release-to-Demo ↗</a>
         <button type="button" id="header-voice-badge" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-[var(--secondary)]" title="Choose how much is your own words vs source signal">Voice: My take + signal</button>
-        <span class="text-[var(--muted-foreground)] px-1 font-medium">Goal: 100K (90d) · 1M Impr.</span>
       </div>
     </div>
 
-    <!-- Main Navigation Tabs (Scrollable on Mobile & Desktop) -->
+    <!-- Main Navigation Tabs (Workflow Order: Publishing Desk -> Idea Finder -> Visuals -> Newsletter -> Retro -> Profile/DMs) -->
     <nav class="max-w-7xl mx-auto flex items-center gap-1.5 mt-3 pt-2.5 border-t border-[var(--border)] overflow-x-auto hide-scrollbar" aria-label="Primary Studio Views">
-      <button type="button" data-tab="calendar" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">1 · Mon–Sat Studio</button>
-      <button type="button" data-tab="gif" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">2 · Deck/GTM Builder &amp; GIF Lab</button>
-      <button type="button" data-tab="outliers" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">3 · Breakout posts</button>
-      <button type="button" data-tab="newsletter" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">4 · Saturday Newsletter</button>
-      <button type="button" data-tab="retro" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">5 · Self-Healing Retro</button>
-      <button type="button" data-tab="ops" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">6 · Profile Rewrite &amp; Ops</button>
+      <button type="button" data-tab="calendar" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">1 · Calendar &amp; Publish <span id="tab-badge-calendar" class="ml-1 px-1.5 py-0.5 rounded bg-white/20 text-white text-[10px] font-bold">0/12</span></button>
+      <button type="button" data-tab="outliers" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">2 · Idea Finder <span id="tab-badge-outliers" class="ml-1 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] text-[10px] font-bold">Breakouts</span></button>
+      <button type="button" data-tab="gif" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">3 · Visual &amp; GIF Lab</button>
+      <button type="button" data-tab="newsletter" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">4 · Newsletter</button>
+      <button type="button" data-tab="retro" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">5 · Retro</button>
+      <button type="button" data-tab="ops" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">6 · Profile &amp; DMs</button>
     </nav>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 md:px-6 pt-5 space-y-5">
+  <main class="max-w-7xl mx-auto px-4 md:px-6 pt-4 space-y-4">
     <!-- Toast Notification Banner -->
     <div id="toast-bar" class="hidden rounded-xl border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] px-4 py-2.5 text-xs font-semibold flex items-center justify-between">
       <span id="toast-text">Action completed</span>
       <button type="button" id="toast-close" class="text-xs underline ml-4">Dismiss</button>
     </div>
 
-    <!-- In-App Quick-Start Guide ("How to Use Signal50") -->
-    <section id="guide-panel" class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl p-4 md:p-5 space-y-4">
+    <!-- In-App Quick-Start Guide (Collapsed by default; open via "? How to Use") -->
+    <section id="guide-panel" class="hidden bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl p-4 md:p-5 space-y-4">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Quick-Start Guide</span>
-          <h2 class="text-sm md:text-base font-bold mt-1.5">How to Use Signal50 in 15 Minutes a Day</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Every edit auto-saves locally on your device. Re-open this guide anytime via <strong>? How to Use</strong> in the top bar.</p>
+          <h2 class="text-sm md:text-base font-bold mt-1.5">How Signal50 Works (15 Minutes a Day)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Every edit auto-saves locally on your device. Goal: 100K audience (90d) · 1M impressions · SMB Consulting &amp; Career Coaching inbound.</p>
         </div>
         <button type="button" id="btn-close-guide" class="px-3 py-1 rounded-lg border border-[var(--border)] text-xs font-semibold hover:bg-[var(--secondary)]">Hide Guide ×</button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
         <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5 flex flex-col justify-between">
           <div>
-            <div class="font-bold text-[var(--primary)]">1 · Pick Signal (Mon–Wed)</div>
-            <p class="text-[var(--muted-foreground)] mt-1">GitHub Actions scans your watchlist every 12 hours. In <strong>Tab 3</strong>, pick a breakout post, see the hook technique that carried it, add your angle, and load the draft into the studio with full creator credit.</p>
+            <div class="font-bold text-[var(--primary)]">1 · Calendar &amp; Publish (Daily Home)</div>
+            <p class="text-[var(--muted-foreground)] mt-1">All 12 TOFU/MOFU/BOFU posts (Week 1 + Week 2) are pre-written at 100% Ready. Click any calendar row to tweak, verify green Data-Safety, click <strong>Mark Finalized</strong>, and schedule via <strong>Buffer API</strong>.</p>
           </div>
-          <button type="button" data-guide-jump="outliers" class="text-left font-bold underline pt-1">Open breakout posts</button>
+          <button type="button" data-guide-jump="calendar" class="text-left font-bold underline pt-1">Stay on Publishing Desk →</button>
         </div>
 
         <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5 flex flex-col justify-between">
           <div>
-            <div class="font-bold text-[var(--primary)]">2 · Draft &amp; Rewrite with AI</div>
-            <p class="text-[var(--muted-foreground)] mt-1">In <strong>Tab 1</strong>, use the <strong>✨ Draft &amp; Rewrite with Gemini</strong> bar inside the editor (connect a free AI Studio key once, OR pop out <code>gemini.google.com</code> side-by-side with your prompt pre-copied).</p>
+            <div class="font-bold text-[var(--primary)]">2 · Idea Finder (Optional Swap)</div>
+            <p class="text-[var(--muted-foreground)] mt-1">Want a fresh trending topic instead? Open <strong>2 · Idea Finder</strong> (or click <strong>↻ Swap Idea</strong> on any post) to browse 100+ auto-scanned viral posts, draft in your voice, and push into any Week/Day slot.</p>
           </div>
-          <button type="button" data-guide-jump="ai" class="text-left font-bold underline pt-1">Focus AI Co-Writer →</button>
+          <button type="button" data-guide-jump="outliers" class="text-left font-bold underline pt-1">Open Idea Finder →</button>
         </div>
 
         <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5 flex flex-col justify-between">
           <div>
-            <div class="font-bold text-[var(--primary)]">3 · Build 4:5 GIF / Live App</div>
-            <p class="text-[var(--muted-foreground)] mt-1">Click <strong>Animate as GIF →</strong> on any post to export a <code>1080×1350</code> conveyor <code>.GIF</code> or <code>.PNG</code>. On Thu–Fri, pair your post with your live <strong>Deck Factory</strong> or <strong>Release-to-Demo</strong> app.</p>
+            <div class="font-bold text-[var(--primary)]">3 · Visual &amp; GIF Lab (1-Click)</div>
+            <p class="text-[var(--muted-foreground)] mt-1">Click <strong>Matrix ↗</strong> or <strong>Factory ↗</strong> on any calendar row (or <strong>Animate as GIF →</strong>) to export a matched <code>1080×1350</code> animated <code>.GIF</code> or static <code>.PNG</code> cheat sheet.</p>
           </div>
-          <button type="button" data-guide-jump="gif" class="text-left font-bold underline pt-1">Open GIF Lab →</button>
+          <button type="button" data-guide-jump="gif" class="text-left font-bold underline pt-1">Open Visual Lab →</button>
         </div>
 
         <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5 flex flex-col justify-between">
           <div>
-            <div class="font-bold text-[var(--primary)]">4 · Pass QA &amp; Publish</div>
-            <p class="text-[var(--muted-foreground)] mt-1">Verify <strong>100% Ready</strong> + green <strong>✓ Data-safety</strong> (blocks revenue, MAU, quota %, and internal Google links). Tap <strong>Copy Post</strong>, attach your GIF on LinkedIn, then post <strong>Copy 1st Comment</strong>.</p>
+            <div class="font-bold text-[var(--primary)]">4 · Newsletter, Retro &amp; DMs</div>
+            <p class="text-[var(--muted-foreground)] mt-1">Publish your flagship issue in <strong>4 · Newsletter</strong>, log Sunday metrics in <strong>5 · Retro</strong>, and grab 1-tap DM replies (<code>;audit</code>, <code>;coach</code>, <code>;nl</code>) in <strong>6 · Profile &amp; DMs</strong>.</p>
           </div>
-          <button type="button" data-guide-jump="calendar" class="text-left font-bold underline pt-1">Go to Studio QA →</button>
-        </div>
-
-        <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5 flex flex-col justify-between">
-          <div>
-            <div class="font-bold text-[var(--primary)]">5 · Sat Dispatch &amp; Retro</div>
-            <p class="text-[var(--muted-foreground)] mt-1">Ship your deep-dive in <strong>Tab 4 · Saturday Newsletter</strong>. On Sunday, log post impressions &amp; saves in <strong>Tab 5 · Retro</strong> to see which post format and hook technique won the week.</p>
-          </div>
-          <button type="button" data-guide-jump="retro" class="text-left font-bold underline pt-1">Open Sunday Retro →</button>
+          <button type="button" data-guide-jump="ops" class="text-left font-bold underline pt-1">Open Profile &amp; DMs →</button>
         </div>
       </div>
-
-      <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <strong>Your voice (no cookie-cutter templates):</strong> Rotates 4 proven post structures — <em>System Teardown (<code>1. → ↳</code>)</em>, <em>Zero-Friction Runbook</em>, <em>Sharp Product Thesis</em>, and <em>Live Build Walkthrough</em> — with audience-native save cues and zero Agile/emoji boilerplate.
-        </div>
-        <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--secondary)]">Install on Phone: Share → Add to Home Screen</span>
-      </div>
-    </section>
-
-    <!-- Collapsed Status & Optional VM Bridge Bar (Zero API Key Prompts) -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Watchlist scan</span>
-          <span id="harvest-key-status" class="text-[var(--muted-foreground)] font-medium">✓ Scan key stored in GitHub Secrets. Runs every 12 hours. Public facts only</span>
-        </div>
-        <button type="button" id="btn-toggle-bridge" class="text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border)]">Show Tools</button>
-      </div>
-      <div id="bridge-body" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1 border-t border-[var(--border)]">
-        <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5">
-          <div class="font-bold">Automated watchlist scan every 12 hours (GitHub Actions)</div>
-          <p class="text-[var(--muted-foreground)]">Runs <code class="font-mono">scout/scout.mjs</code> at 06:17 &amp; 18:17 UTC using your encrypted <code class="font-mono">HARVEST_API_KEY</code> repository secret—never exposed in client HTML.</p>
-          <a href="https://github.com/Afrinam19/signal50/actions/workflows/scout.yml" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Open GitHub Scout Workflow ↗</a>
-        </div>
-        <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5">
-          <div class="font-bold">Optional Local VM Screenshot Bridge</div>
-          <p class="text-[var(--muted-foreground)]">When running against your local Antigravity VM server, drop or press <strong>Cmd+V / Ctrl+V</strong> to send screenshots straight to <code class="font-mono">/uploads</code>.</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-bold cursor-pointer">
-              Pick Screenshot / PDF
-              <input id="vm-file-input" type="file" accept="image/*,.pdf" multiple class="hidden" />
-            </label>
-            <button type="button" id="btn-harvest-pull" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold">Refresh @afrina-m (VM)</button>
-          </div>
-        </div>
-      </div>
-      <div id="vm-bridge-status" class="hidden text-xs font-medium text-[var(--muted-foreground)]"></div>
-      <div id="vm-uploaded-thumbs" class="hidden flex flex-wrap gap-2"></div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: MON-SAT CONTENT STUDIO, FOLD SIMULATOR & QA GATE             -->
+    <!-- TAB 1: CALENDAR & PUBLISHING DESK (EXECUTION CALENDAR + EDITOR)     -->
     <!-- =================================================================== -->
     <section id="panel-calendar" class="tab-panel space-y-4">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <button type="button" data-overview-jump="outliers" class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3.5 transition">
-          <div class="text-xs text-[var(--muted-foreground)] flex justify-between"><span>Mon–Wed Growth</span><span class="text-[var(--primary)] font-semibold">Pick post →</span></div>
-          <div id="stat-outlier-range" class="text-sm md:text-base font-bold mt-0.5">Breakout posts, 3x or more</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Measured against each creator's usual reach</div>
-        </button>
-        <button type="button" data-overview-jump="gif" class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3.5 transition">
-          <div class="text-xs text-[var(--muted-foreground)] flex justify-between"><span>Thu–Fri Execution</span><span class="text-[var(--primary)] font-semibold">GIF Lab →</span></div>
-          <div class="text-sm md:text-base font-bold mt-0.5">1% Builder Workflows</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Gemini + Antigravity + GTM</div>
-        </button>
-        <button type="button" data-overview-jump="newsletter" class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3.5 transition">
-          <div class="text-xs text-[var(--muted-foreground)] flex justify-between"><span>Saturday Flagship</span><span class="text-[var(--primary)] font-semibold">Open →</span></div>
-          <div class="text-sm md:text-base font-bold mt-0.5">Saturday Dispatch</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Product leaders · founders · agencies</div>
-        </button>
-        <button type="button" data-overview-jump="ops" class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3.5 transition">
-          <div class="text-xs text-[var(--muted-foreground)] flex justify-between"><span>Public Proof Only</span><span class="text-[var(--primary)] font-semibold">Profile →</span></div>
-          <div class="text-sm md:text-base font-bold mt-0.5">Gemini &amp; Agents @ Google</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">15+ yrs product · 4× Cloud Next speaker</div>
-        </button>
-      </div>
-
       <!-- Interactive 2-Week Execution Calendar (12 Posts · TOFU / MOFU / BOFU) -->
       <section id="exec-calendar-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">2-Week Execution Calendar</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Publishing Desk · 2-Week Execution Calendar</span>
               <span id="cal-progress-pill" class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Finalized: 0/12 · Buffer: 0/12</span>
             </div>
-            <p class="text-xs text-[var(--muted-foreground)] mt-1">4 TOFU (1M Reach) · 3 MOFU (Authority &amp; Proof) · 5 BOFU (SMB Audits, Career Coaching &amp; Saturday Dispatches). Click any row to edit, click the visual badge to open GIF Lab, or click status to finalize.</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Your 12 ready-to-publish posts (4 TOFU · 3 MOFU · 5 BOFU). Click any row to edit &amp; schedule via Buffer, click <strong>Matrix/Factory ↗</strong> for visuals, or swap any slot with a fresh viral topic from Idea Finder.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <div class="flex flex-wrap gap-1" role="group" aria-label="Filter execution calendar">
@@ -209,12 +139,13 @@
               <button type="button" data-cal-filter="MOFU" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">MOFU</button>
               <button type="button" data-cal-filter="BOFU" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]">BOFU</button>
             </div>
+            <button type="button" data-overview-jump="outliers" class="px-2.5 py-1 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] text-[11px] font-bold hover:bg-[var(--secondary)]">+ Find Fresh Idea →</button>
             <button type="button" id="btn-toggle-calendar" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] font-semibold hover:bg-[var(--secondary)]">Hide Calendar</button>
           </div>
         </div>
-        <div id="exec-calendar-body" class="overflow-x-auto">
+        <div id="exec-calendar-body" class="overflow-x-auto max-h-[340px] overflow-y-auto pr-1">
           <table class="w-full text-xs text-left border-collapse">
-            <thead>
+            <thead class="sticky top-0 z-10 bg-[var(--card)]">
               <tr class="border-b border-[var(--border)] text-[11px] uppercase tracking-wide text-[var(--muted-foreground)]">
                 <th class="py-2 pr-3 whitespace-nowrap">Slot &amp; Date</th>
                 <th class="py-2 pr-3 whitespace-nowrap">Funnel</th>
@@ -245,12 +176,14 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span id="post-funnel-badge" class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">TOFU · 1M Reach</span>
-                <span id="post-track-badge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Growth</span>
+                <span id="post-funnel-badge" class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Wk 1 · TOFU · 1M Reach</span>
+                <span id="post-slot-meta" class="inline-block text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)]">Mon · Dec 14 · 8:30a</span>
+                <span id="post-track-badge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Growth</span>
               </div>
               <h2 id="post-title" class="text-base md:text-lg font-bold mt-1.5 break-words">Loading Week 1 Queue...</h2>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" id="btn-swap-from-breakout" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-semibold" title="Browse 100+ scanned breakout posts to replace this slot">↻ Swap Idea</button>
               <button type="button" id="btn-toggle-finalized" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold" title="Mark this post finalized and ready to send to Buffer">Mark Finalized</button>
               <button type="button" id="btn-send-to-gif" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold">Animate as GIF →</button>
               <button type="button" id="btn-copy-post" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Copy Post</button>
@@ -594,19 +527,46 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: BREAKOUT POSTS: TECHNIQUE DETECTOR + DRAFT CONVERTER            -->
+    <!-- TAB 2: IDEA FINDER (BREAKOUT POSTS -> DRAFT INTAKE FOR PUBLISHING)  -->
     <!-- =================================================================== -->
-    <section id="panel-outliers" class="tab-panel hidden space-y-5">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5">
-        <h2 class="text-base md:text-lg font-bold">Rebuild a breakout post in your voice</h2>
-        <p class="text-xs text-[var(--muted-foreground)] mt-1 max-w-3xl">Each card is a real post from your watchlist that beat its creator's usual reach by 3x or more. Pick one, see which hook technique carried it, add what only you know, and the studio writes a Monday to Wednesday draft that credits the creator. The draft borrows the argument, never the sentences.</p>
+    <section id="panel-outliers" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Idea Finder · Research &amp; Draft Intake</span>
+              <span id="stat-outlier-range" class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Breakout posts, 3x or more</span>
+            </div>
+            <h2 class="text-base md:text-lg font-bold mt-1">Find a viral topic to swap into your Publishing Desk</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5 max-w-3xl">Your 12 scheduled posts in <strong>1 · Calendar &amp; Publish</strong> are already ready to ship. Use this tab whenever you want to replace a slot with a fresh breakout post (3x+ usual reach) from your watchlist scan — then send the draft back to Tab 1 to finalize &amp; schedule.</p>
+          </div>
+          <button type="button" data-overview-jump="calendar" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-bold shrink-0">← Back to Calendar &amp; Publish</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs">
+          <span class="font-bold uppercase tracking-wide text-[11px] text-[var(--muted-foreground)]">Target Calendar Slot:</span>
+          <select id="cv-week-top" aria-label="Target calendar week" class="rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-semibold">
+            <option value="0">Week 1 · Dec 14–19</option>
+            <option value="1">Week 2 · Dec 21–26</option>
+          </select>
+          <select id="cv-day-top" aria-label="Target calendar day" class="rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-semibold">
+            <option value="0">Monday</option>
+            <option value="1">Tuesday</option>
+            <option value="2">Wednesday</option>
+            <option value="3">Thursday</option>
+            <option value="4">Friday</option>
+            <option value="5">Saturday</option>
+          </select>
+          <span id="cv-target-preview" class="text-[var(--muted-foreground)] truncate max-w-full">Currently scheduled: loading…</span>
+        </div>
       </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- 1. Pick a post -->
         <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold">1. Pick a post</h3>
+              <h3 class="text-base font-bold">1. Pick a viral breakout post</h3>
               <p id="vault-status" class="text-xs text-[var(--muted-foreground)] mt-0.5">Loading the latest scan…</p>
             </div>
             <div class="flex items-center gap-2">
@@ -670,11 +630,11 @@
           </details>
         </div>
 
-        <!-- 2. Why it worked, 3. Make it yours, 4. Your draft -->
+        <!-- 2. Why it worked, 3. Make it yours, 4. Send to Publishing Desk -->
         <div class="lg:col-span-7 space-y-5">
           <div id="cv-why" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
             <h3 class="text-base font-bold">2. Why it worked</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Pick a post to see the hook technique that carried it, how that technique performs across your whole watchlist, and what the post actually argues.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Pick a post at left to inspect the hook technique that carried it, how that technique performs across your watchlist, and the core argument you can rebuild in your own voice.</p>
           </div>
           <div id="cv-step3" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5">
             <form id="cv-form" class="space-y-3">
@@ -691,21 +651,53 @@
               </div>
               <label class="block text-xs"><span class="block font-semibold mb-1">Your own words / first-hand angle</span><textarea id="cv-angle" rows="3" placeholder="What you have seen building AI products that confirms or complicates this. Public facts only. Leave it empty and the draft keeps a [bracket] for you." class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"></textarea></label>
               <label class="block text-xs"><span class="block font-semibold mb-1">A number or example you can stand behind (optional)</span><input id="cv-proof" type="text" placeholder="A public number, a named example, a before and after" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm" /></label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                 <label class="block"><span class="block font-semibold mb-1">Hook technique</span><select id="cv-technique" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="source">Same as the source</option></select></label>
                 <label class="block"><span class="block font-semibold mb-1">Format</span><select id="cv-format" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="auto">Auto</option><option value="teardown">Teardown</option><option value="runbook">Runbook</option><option value="thesis">Thesis</option><option value="story">Story</option></select></label>
-                <label class="block"><span class="block font-semibold mb-1">Publish on</span><select id="cv-day" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="0">Monday (TOFU)</option><option value="1">Tuesday (MOFU · SMB)</option><option value="2">Wednesday (TOFU · Career)</option><option value="3">Thursday (BOFU · SMB)</option><option value="4">Friday (BOFU · Coaching)</option><option value="5">Saturday (NL + BOFU)</option></select></label>
+                <label class="block"><span class="block font-semibold mb-1">Calendar Week</span><select id="cv-week" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="0">Week 1 · Dec 14–19</option><option value="1">Week 2 · Dec 21–26</option></select></label>
+                <label class="block"><span class="block font-semibold mb-1">Calendar Day</span><select id="cv-day" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option></select></label>
               </div>
               <p id="cv-format-hint" class="text-xs text-[var(--muted-foreground)]"></p>
               <div class="flex flex-wrap items-center gap-3">
                 <button type="submit" id="cv-write" class="px-4 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Write the draft</button>
-                <span id="cv-status" class="text-xs text-[var(--muted-foreground)]">You get three hooks checked against named techniques, plus an editable draft grounded in the source post.</span>
+                <span id="cv-status" class="text-xs text-[var(--muted-foreground)]">Generates 3 hooks + an editable draft grounded in the source post, ready to send to your Publishing Desk.</span>
               </div>
             </form>
           </div>
           <div id="cv-draft" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3"></div>
         </div>
       </div>
+
+      <!-- Collapsed Watchlist Scan & Optional VM Bridge Bar (Lives inside Idea Finder where scanning belongs) -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Watchlist scan</span>
+            <span id="harvest-key-status" class="text-[var(--muted-foreground)] font-medium">✓ Scan key stored in GitHub Secrets. Runs every 12 hours. Public facts only</span>
+          </div>
+          <button type="button" id="btn-toggle-bridge" class="text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border)]">Show Tools</button>
+        </div>
+        <div id="bridge-body" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1 border-t border-[var(--border)]">
+          <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5">
+            <div class="font-bold">Automated watchlist scan every 12 hours (GitHub Actions)</div>
+            <p class="text-[var(--muted-foreground)]">Runs <code class="font-mono">scout/scout.mjs</code> at 06:17 &amp; 18:17 UTC using your encrypted <code class="font-mono">HARVEST_API_KEY</code> repository secret—never exposed in client HTML.</p>
+            <a href="https://github.com/Afrinam19/signal50/actions/workflows/scout.yml" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Open GitHub Scout Workflow ↗</a>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] space-y-1.5">
+            <div class="font-bold">Optional Local VM Screenshot Bridge</div>
+            <p class="text-[var(--muted-foreground)]">When running against your local Antigravity VM server, drop or press <strong>Cmd+V / Ctrl+V</strong> to send screenshots straight to <code class="font-mono">/uploads</code>.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-bold cursor-pointer">
+                Pick Screenshot / PDF
+                <input id="vm-file-input" type="file" accept="image/*,.pdf" multiple class="hidden" />
+              </label>
+              <button type="button" id="btn-harvest-pull" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold">Refresh @afrina-m (VM)</button>
+            </div>
+          </div>
+        </div>
+        <div id="vm-bridge-status" class="hidden text-xs font-medium text-[var(--muted-foreground)]"></div>
+        <div id="vm-uploaded-thumbs" class="hidden flex flex-wrap gap-2"></div>
+      </section>
     </section>
 
     <!-- =================================================================== -->
@@ -2307,7 +2299,13 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         });
         document.querySelectorAll('.tab-btn').forEach(b => {
           const active = b.dataset.tab === tabId;
-          b.className = `tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+          b.className = `tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+          const pill = b.querySelector('span[id^="tab-badge-"]');
+          if (pill) {
+            pill.className = active
+              ? 'ml-1 px-1.5 py-0.5 rounded bg-white/20 text-white text-[10px] font-bold'
+              : 'ml-1 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] text-[10px] font-bold';
+          }
         });
       }
 
@@ -2459,6 +2457,31 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         if (finCnt) finCnt.textContent = String(finTotal);
         const progPill = document.getElementById('cal-progress-pill');
         if (progPill) progPill.textContent = `Finalized: ${finTotal}/${allPosts.length} · Buffer: ${bufTotal}/${allPosts.length}`;
+        const tabCal = document.getElementById('tab-badge-calendar');
+        if (tabCal) tabCal.textContent = `${finTotal}/${allPosts.length}`;
+      }
+
+      function syncIdeaTargetPreview(weekIdx, dayIdx) {
+        const wSel = document.getElementById('cv-week');
+        const dSel = document.getElementById('cv-day');
+        const wTop = document.getElementById('cv-week-top');
+        const dTop = document.getElementById('cv-day-top');
+        const w = weekIdx != null ? Number(weekIdx) : Number((wSel && wSel.value) || 0);
+        const d = dayIdx != null ? Number(dayIdx) : Number((dSel && dSel.value) || 0);
+        [wSel, wTop].forEach(el => { if (el && String(el.value) !== String(w)) el.value = String(w); });
+        [dSel, dTop].forEach(el => { if (el && String(el.value) !== String(d)) el.value = String(d); });
+        const slot = weeks[w] && weeks[w][d];
+        const prev = document.getElementById('cv-target-preview');
+        if (prev && slot) {
+          prev.textContent = `Replacing (${slot.funnel || 'POST'}): ${slot.title || slot.day}`;
+          prev.title = slot.title || slot.day;
+        }
+        const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const label = `Wk ${w + 1} · ${dayNames[d] || 'Monday'}`;
+        const loadBtn = document.getElementById('cv-load');
+        if (loadBtn) loadBtn.textContent = `Send to ${label} on Publishing Desk →`;
+        const slotMeta = document.getElementById('cv-draft-slot-meta');
+        if (slotMeta) slotMeta.textContent = slotMeta.textContent.replace(/Target:\s*Wk\s*\d+\s*·\s*[A-Za-z]+/, `Target: ${label}`);
       }
 
       function renderExecutionCalendar() {
@@ -2587,6 +2610,11 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         const p = posts[activeDayIdx];
         const fBadge = document.getElementById('post-funnel-badge');
         if (fBadge) fBadge.textContent = [`Wk ${activeWeekIdx + 1}`, p.funnel || 'POST', p.goal || ''].filter(Boolean).join(' · ');
+        const slotMetaEl = document.getElementById('post-slot-meta');
+        if (slotMetaEl) {
+          const dt = fmtCalDate(p.dueAt);
+          slotMetaEl.textContent = dt ? `${p.day.slice(0, 3)} · ${dt}` : p.day;
+        }
         document.getElementById('post-track-badge').textContent = p.track;
         document.getElementById('post-title').textContent = p.title;
         const archSel = document.getElementById('ai-archetype');
@@ -2596,6 +2624,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         syncVoiceModeUi(p.voiceMode || (p.isGrowth ? 'blend' : 'my_words'));
         syncBufferPanelUi(p);
         renderExecutionCalendar();
+        syncIdeaTargetPreview();
 
         const hList = document.getElementById('hook-list');
         hList.innerHTML = p.hooks.map((h, i) => `
@@ -3111,10 +3140,18 @@ Building AI products people actually adopt, or navigating your next move? Let's 
       function initApp() {
         document.getElementById('toast-close').onclick = () => document.getElementById('toast-bar').classList.add('hidden');
         document.querySelectorAll('.tab-btn').forEach(btn => {
-          btn.onclick = () => switchTab(btn.dataset.tab);
+          btn.onclick = () => {
+            if (btn.dataset.tab === 'outliers') syncIdeaTargetPreview(activeWeekIdx, activeDayIdx);
+            switchTab(btn.dataset.tab);
+          };
         });
         document.querySelectorAll('[data-overview-jump]').forEach(btn => {
-          btn.onclick = () => switchTab(btn.dataset.overviewJump);
+          btn.onclick = () => {
+            const dest = btn.dataset.overviewJump;
+            if (dest === 'outliers') syncIdeaTargetPreview(activeWeekIdx, activeDayIdx);
+            switchTab(dest);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
         });
         const voiceBadgeBtn = document.getElementById('header-voice-badge');
         if (voiceBadgeBtn) {
@@ -3778,6 +3815,8 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           const reusable = vaultItems.filter(o => o.type !== 'announcement').map(o => Number(o.mult)).filter(Boolean);
           const stat = document.getElementById('stat-outlier-range');
           if (stat && reusable.length) stat.textContent = `${reusable.length} breakout posts, ${Math.min(...reusable).toFixed(1)}x to ${Math.max(...reusable).toFixed(1)}x usual reach`;
+          const tabOut = document.getElementById('tab-badge-outliers');
+          if (tabOut && reusable.length) tabOut.textContent = String(reusable.length);
         }
 
         function applyServerVault(data) {
@@ -3816,6 +3855,36 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         document.getElementById('vault-replicable-only').onchange = renderVault;
         applyServerVaultHook = applyServerVault;
 
+        // Bidirectional sync between Idea Finder top target bar and Step 3 Week/Day pickers
+        const bindSlotSync = (id, isWeek) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.onchange = () => {
+            const w = isWeek ? Number(el.value) : Number((document.getElementById('cv-week') || {}).value || 0);
+            const d = !isWeek ? Number(el.value) : Number((document.getElementById('cv-day') || {}).value || 0);
+            syncIdeaTargetPreview(w, d);
+          };
+        };
+        bindSlotSync('cv-week', true);
+        bindSlotSync('cv-week-top', true);
+        bindSlotSync('cv-day', false);
+        bindSlotSync('cv-day-top', false);
+
+        const swapBtn = document.getElementById('btn-swap-from-breakout');
+        if (swapBtn) {
+          swapBtn.onclick = () => {
+            const cur = posts[activeDayIdx] || {};
+            syncIdeaTargetPreview(activeWeekIdx, activeDayIdx);
+            switchTab('outliers');
+            const goalTxt = `${cur.goal || ''} ${cur.funnel || ''}`.toLowerCase();
+            const wantedFilter = /smb/.test(goalTxt) ? 'smb' : /career|coach/.test(goalTxt) ? 'career' : /bofu/.test(goalTxt) ? 'bofu' : /tofu/.test(goalTxt) ? 'tofu' : 'all';
+            const chip = document.querySelector(`[data-cv-funnel="${wantedFilter}"]`);
+            if (chip) chip.click();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Pick a breakout post to replace Wk ${activeWeekIdx + 1} · ${cur.day || 'slot'}.`);
+          };
+        }
+
         if (window.Signal50Converter) {
           Signal50Converter.init({
             esc, toast: showToast, getKey: getSharedGeminiKey, resolveModel: resolveGeminiModel, callGemini: callGeminiJson,
@@ -3826,7 +3895,10 @@ Building AI products people actually adopt, or navigating your next move? Let's 
               if (inp) inp.focus();
             },
             dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-            onDraft: async (post, dayIdx) => {
+            onDraft: async (post, dayIdx, weekIdx) => {
+              const targetWeek = (weekIdx != null && weeks[weekIdx]) ? Number(weekIdx) : activeWeekIdx;
+              activeWeekIdx = targetWeek;
+              posts = weeks[activeWeekIdx];
               const prev = posts[dayIdx] || (DEFAULT_WEEKS[activeWeekIdx] && DEFAULT_WEEKS[activeWeekIdx][dayIdx]) || {};
               posts[dayIdx] = {
                 funnel: prev.funnel || 'TOFU',
@@ -3838,6 +3910,8 @@ Building AI products people actually adopt, or navigating your next move? Let's 
                 dueAt: prev.dueAt || '',
                 includeFirstComment: prev.includeFirstComment !== false,
                 finalized: false,
+                bufferPostId: null,
+                bufferStatus: null,
                 ...post
               };
               weeks[activeWeekIdx] = posts;
@@ -3845,7 +3919,9 @@ Building AI products people actually adopt, or navigating your next move? Let's 
               await persistAll();
               renderStudio();
               switchTab('calendar');
-              showToast(`Loaded into Wk ${activeWeekIdx + 1} ${post.day}. Add or edit your own words in the Co-Write box.`);
+              const editorTop = document.getElementById('week-pills');
+              if (editorTop) editorTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              showToast(`✓ Swapped Wk ${activeWeekIdx + 1} · ${post.day} on your Publishing Desk — ready to polish & schedule!`);
             }
           });
         }
@@ -4506,19 +4582,21 @@ ${curBody}`;
           showToast('✓ Applied Gemini rewrite to Hook & Body!');
         };
 
-        // In-App "How to Use Signal50" Guide Toggle & Interactive Jumps
+        // In-App "How to Use Signal50" Guide Toggle (collapsed by default so Publishing Desk is immediately visible)
         const guidePanel = document.getElementById('guide-panel');
-        if (safeGet('signal50_v7_guide_hidden', false)) {
+        if (safeGet('signal50_v9_guide_open', false)) {
+          guidePanel.classList.remove('hidden');
+        } else {
           guidePanel.classList.add('hidden');
         }
         document.getElementById('btn-toggle-guide').onclick = () => {
           const hidden = guidePanel.classList.toggle('hidden');
-          safeSet('signal50_v7_guide_hidden', hidden);
+          safeSet('signal50_v9_guide_open', !hidden);
           if (!hidden) guidePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
         document.getElementById('btn-close-guide').onclick = () => {
           guidePanel.classList.add('hidden');
-          safeSet('signal50_v7_guide_hidden', true);
+          safeSet('signal50_v9_guide_open', false);
         };
         document.querySelectorAll('[data-guide-jump]').forEach(btn => {
           btn.onclick = () => {
