@@ -295,10 +295,108 @@ window.Signal50Converter = (() => {
   }
 
   // ------------------------------------------------------------------ body + comment
+  const POINT_LENSES = [
+    { id: 'prd', re: /\b(prd|prds|spec|specs|documenting everything|requirements doc|20-page)\b/i, shift: 'AI-era move: trade 20-page specs for a clickable prototype and a 20-row pass/fail eval so teams react to something real.' },
+    { id: 'factory', re: /\b(feature factory|implement the requirements|don['’]t ask why|ticket|backlog|output over outcome)\b/i, shift: 'AI-era move: generating code is cheap now — PM value sits in picking the right problem, owning failure modes, and driving adoption.' },
+    { id: 'waterfall', re: /\b(waterfall|initial phase|upfront|locked plan|big bang)\b/i, shift: 'AI-era move: probabilistic models break static specs — ship to a small opt-in cohort, inspect real outputs, and iterate weekly.' },
+    { id: 'roadmap', re: /\b(gantt|roadmap|timeline|milestone|date-driven|quarter)\b/i, shift: 'AI-era move: commit to measurable workflow outcomes, latency budgets, and quality gates instead of rigid feature dates.' },
+    { id: 'discovery', re: /\b(discovery|validate|customer|user research|interview|problem framing)\b/i, shift: 'AI-era move: faster coding only builds the wrong thing faster — validate the painful workflow before automating a single step.' },
+    { id: 'eval', re: /\b(eval|evals|accuracy|hallucinat|benchmark|regression|quality|test set|vibes)\b/i, shift: 'AI-era move: grade 20–30 real user prompts pass/fail and place a human check on the highest-stakes step.' },
+    { id: 'cost', re: /\b(token|cost|spend|bill|budget|margin|cache|cheap|small model|latency|read)\b/i, shift: 'AI-era move: split heavy reading from reasoning — route bulk files to fast, low-cost models and enforce ceilings in code.' },
+    { id: 'agent', re: /\b(agent|workflow|automate|tool call|mcp|orchestrat|pipeline|multiplayer|single-player)\b/i, shift: 'AI-era move: turn one power user\'s private prompt into a shared team workflow with clear inputs, source traces, and human sign-off.' },
+    { id: 'career', re: /\b(resume|hiring|job|career|portfolio|github|degree|interview|callback|skill)\b/i, shift: 'AI-era move: hiring panels filter for visible proof — one live browser tool and a 20-row eval note beat buzzword-heavy resumes.' },
+    { id: 'learn', re: /\b(course|learn|tutorial|bootcamp|docs|academy|guide|study)\b/i, shift: 'AI-era move: skip passive lecture queues — pick one official lab guide and ship a working mini-workflow this weekend.' },
+    { id: 'context', re: /\b(prompt|context|memory|rag|citation|source|trace|grounding)\b/i, shift: 'AI-era move: most "model failures" are context failures — clean the inputs and trace every key figure back to a source line.' },
+    { id: 'prototype', re: /\b(prototype|demo|ship|build|mvp|vibe cod|experiment)\b/i, shift: 'AI-era move: demos take an afternoon; durable products need clear guardrails, fast feedback loops, and repeat weekly usage.' },
+    { id: 'org', re: /\b(leader|exec|strategy|org|culture|adopt|resist|stakeholder|alignment|direction)\b/i, shift: 'AI-era move: adoption starts when one team saves real hours on a weekly task they dread — not from a top-down AI manifesto.' }
+  ];
+  const FALLBACK_SHIFTS = {
+    pm: [
+      'AI-era move: write the 20-row pass/fail eval before writing the spec so quality is concrete from day one.',
+      'AI-era move: test a working prototype with real users before locking engineering time into a long roadmap.',
+      'AI-era move: measure repeat weekly adoption and time saved, not how many AI features shipped.',
+      'AI-era move: put human review gates only on irreversible decisions so speed and trust scale together.',
+      'AI-era move: make the trade-off explicit — speed, cost, and error tolerance are product calls, not just engineering details.'
+    ],
+    agents: [
+      'AI-era move: trace every tool call and input so failures can be fixed systematically instead of guessed at.',
+      'AI-era move: gate irreversible actions with human approval while letting low-risk drafting run automatically.',
+      'AI-era move: package the workflow with fixed inputs and a clean output template so the whole team can run it.',
+      'AI-era move: add a 20-case eval check before expanding an agent from one power user to the whole org.',
+      'AI-era move: pair fast reader models for intake with stronger models only where judgment actually matters.'
+    ],
+    cost: [
+      'AI-era move: measure reading tokens separately from reasoning tokens before touching a single prompt.',
+      'AI-era move: cache repeated system context and block oversized file reads in code rather than polite prompt rules.',
+      'AI-era move: set a per-task latency and cost ceiling so usage growth improves margin instead of eroding it.',
+      'AI-era move: route classification and extraction to smaller models and reserve frontier models for final synthesis.',
+      'AI-era move: rerun your pass/fail evals after every model downgrade so savings never quietly break quality.'
+    ],
+    career: [
+      'AI-era move: pair every resume claim with one live link that proves you can frame a problem and ship a working workflow.',
+      'AI-era move: translate prior non-AI ownership into AI-ready muscles — scoping ambiguity, quality checks, and customer adoption.',
+      'AI-era move: publish a plain-English 20-row eval sheet beside your side project so hiring managers see product judgment fast.',
+      'AI-era move: practice pricing error blast radius and model trade-offs out loud — that is what frontier loops actually test.',
+      'AI-era move: build in public with real users instead of collecting another passive certificate.'
+    ],
+    general: [
+      'AI-era move: start with one repeatable weekly bottleneck instead of a broad strategy deck.',
+      'AI-era move: turn subjective quality checks into a 20-row pass/fail eval table tested on real inputs.',
+      'AI-era move: trace key outputs back to source lines so reviewers catch mistakes in seconds.',
+      'AI-era move: put a human sign-off gate on high-stakes steps and automate the busywork around it.',
+      'AI-era move: track repeat weekly usage and hours saved so value is visible beyond the first demo.'
+    ]
+  };
+  function angleStartersFor(ex, item) {
+    const g = classifyGoal(item || {});
+    const th = (ex && ex.theme) ? ex.theme.id : 'general';
+    const reachByTheme = {
+      pm: 'Speed is no longer the bottleneck in AI product work — deciding what is worth building, how to grade outputs with evals, and driving real adoption is.',
+      agents: 'Most AI workflows stall between a slick solo demo and a system a whole team trusts every week.',
+      cost: 'Most runaway AI bills are not a model problem — they are unguarded file reads and bloated context loops.',
+      evals: 'Zero percent error does not exist for generative models — great AI teams design grounding UX and pass/fail evals around the blast radius.',
+      career: 'Titles are staying the same while the interview bar quietly shifted to working prototypes, plain-English evals, and model trade-offs.',
+      learning: 'Watching AI lectures feels productive; shipping one small working workflow with a pass/fail eval teaches ten times faster.'
+    };
+    return [
+      { id: 'reach', label: '🎯 100K Reach take', text: reachByTheme[th] || 'Shipping an AI demo takes an afternoon — turning it into a traced workflow people trust every week is the real product craft.' },
+      { id: 'smb', label: '🏢 SMB Consulting angle', text: 'I see this in growing businesses every week: two sharp operators save hours with private prompts while the rest of the team stalls until it becomes a shared workflow with human QA.' },
+      { id: 'career', label: '🧭 AI Career angle', text: 'This is exactly what separates callbacks from silence in AI PM interviews right now: panels look for shipped prototypes, clear evals, and sharp problem framing over buzzwords.' }
+    ].sort((a, b) => (g.track.includes('SMB') && a.id === 'smb' ? -1 : g.track.includes('Career') && a.id === 'career' ? -1 : 0));
+  }
+  function enrichPoint(rawPoint, idx, themeId, isAntiPattern, usedLenses) {
+    const cleanP = clean(stripEnd(rawPoint));
+    const split = cleanP.match(/^([^:—–-]{2,46})\s*(?::|—|–|\s-\s)\s*(.+)$/);
+    let title, detail;
+    if (split) {
+      title = cap(stripEnd(split[1]));
+      detail = endDot(cap(split[2]));
+    } else {
+      const ws = words(cleanP);
+      title = ws.length <= 7 ? cap(stripEnd(cleanP)) : cap(stripEnd(ws.slice(0, 6).join(' ')));
+      detail = ws.length <= 7 ? '' : endDot(cleanP);
+    }
+    let shift = '';
+    for (const lens of POINT_LENSES) {
+      if (!usedLenses.has(lens.id) && lens.re.test(cleanP)) {
+        shift = lens.shift;
+        usedLenses.add(lens.id);
+        break;
+      }
+    }
+    if (!shift) {
+      const pool = FALLBACK_SHIFTS[themeId] || FALLBACK_SHIFTS.general;
+      shift = pool[idx % pool.length];
+    }
+    const detailLine = detail
+      ? (isAntiPattern && split ? `Old pattern: ${lower1(detail)} ${shift}` : `${detail} ${shift}`)
+      : shift;
+    return { title, detail: detailLine };
+  }
   function buildBody({ format, ex, angle, proof, creator }) {
     const th = ex.theme; const name = creator || 'the author';
     const claim = endDot(ex.idea || th.gap); const ctx = ex.text || (ex.hook + ' ' + ex.points.join(' '));
-    const angleText = angle ? endDot(clean(angle)) : '[Your first-hand take: what you have seen building AI products that confirms or complicates this. One or two sentences.]';
+    const angleText = angle ? endDot(clean(angle)) : '[Optional: add 1 sentence from your own work — or click "Publish as-is" below to remove this line]';
     const proofText = proof ? endDot(clean(proof)) : '';
     const pts = (ex.points.length ? ex.points : [ex.idea]).map(p => endDot(p));
     const fresh = pts.filter(p => !claim.toLowerCase().includes(stripEnd(p).slice(0, 40).toLowerCase()));
@@ -306,22 +404,43 @@ window.Signal50Converter = (() => {
     const credit = `Credit to ${name} for the original post. Link in the first comment.`;
     const closer = `${th.couplet[0]}\n${th.couplet[1]}`;
     const claimText = ex.ideaFirstPerson ? `“${claim}”` : lower1(claim, ctx);
-    const opener = format === 'thesis' ? `${name} wrote something ${ex.when} that I have not stopped thinking about: ${claimText}` : `${name} made a point ${ex.when} that most ${th.audience} will scroll past: ${claimText}`;
+    const isAntiPattern = /\b(prd|feature factory|waterfall|gantt|no discovery|mistake|fail|avoid|stop|don['’]t|trap|red flag|project|wrong|broken)\b/i.test(`${ex.hook} ${pts.join(' ')}`);
+    const usedLenses = new Set();
+    const enriched = bullets.slice(0, 5).map((p, i) => enrichPoint(p, i, th.id, isAntiPattern, usedLenses));
+    const opener = format === 'thesis'
+      ? `${name} highlighted a shift ${ex.when} worth pausing on: ${claimText}`
+      : `${name} made a point ${ex.when} that hits even harder in the AI era: ${claimText}`;
+    const bridge = isAntiPattern
+      ? 'When AI makes building faster, outdated habits do not disappear — they just ship the wrong work at 5x speed.'
+      : 'Tools and models are moving fast, but durable results still come down to clean workflows, plain-English evals, and human judgment.';
     let parts;
     if (format === 'thesis') {
-      parts = [opener, angleText, `${possessive(name)} argument, in ${Math.min(3, bullets.length) === 1 ? 'one line' : Math.min(3, bullets.length) + ' lines'}:\n${bullets.slice(0, 3).map(p => `• ${p}`).join('\n')}`, proofText, `What changes if you take it seriously:\n• ${th.actions[0]}\n• ${th.actions[1]}\n• [One concrete change you would make in your own team this quarter]`, closer, credit, th.question];
+      const thesisBullets = enriched.slice(0, 3).map(it => `• ${it.title} — ${it.detail}`);
+      parts = [opener, angle ? angleText : `${bridge}\n\n${angleText}`, `Here is what actually changes in practice:\n${thesisBullets.join('\n')}`, proofText, `Two habits worth adopting this week:\n• ${th.actions[0]}\n• ${th.actions[1]}`, closer, credit, th.question];
     } else if (format === 'runbook') {
-      const steps = pts.slice(0, 5).map((p, i) => `${i + 1}. ${cap(p.replace(/^(you should|you need to|make sure to)\s+/i, ''))}\n↳ [How you would do this in practice, with a number if you have one]`);
-      parts = [`${name} laid out something most ${th.audience} learn the expensive way: ${claimText}`, angleText, `The runbook, as the post argues it, with what I would add from building AI products:\n\n${steps.join('\n\n')}`, proofText, closer, credit, th.question];
+      const steps = enriched.map((it, i) => `${i + 1}. ${it.title.replace(/^(you should|you need to|make sure to)\s+/i, '')}\n↳ ${it.detail}`);
+      parts = [`${name} laid out a practical lesson most ${th.audience} learn the expensive way: ${claimText}`, angle ? angleText : `${bridge}\n\n${angleText}`, `Save this playbook before your next rollout:\n\n${steps.join('\n\n')}`, proofText, closer, credit, th.question];
     } else if (format === 'story') {
-      parts = [angle ? endDot(clean(angle)) : '[Open with the moment: where you were, who said what, in two or three sentences.]', ex.personal ? `${name} used the same move ${ex.when}: open on one real line someone said, then say what it changed. The story was personal; the move is the lesson.` : `It is the same thing ${name} wrote about ${ex.when}: ${claimText}`, ex.personal ? '' : bullets.slice(0, 3).map(p => `• ${p}`).join('\n'), proofText, `What I took from it:\n${closer}`, credit, th.question];
+      const storyBullets = enriched.slice(0, 3).map(it => `• ${it.title} — ${it.detail}`);
+      parts = [angle ? angleText : '[Optional: open with 1–2 sentences from your own work — or click "Publish as-is" below to remove this line]', ex.personal ? `${name} shared a sharp reminder ${ex.when}: start with a concrete human moment, then name the principle underneath.` : `It connects straight to ${name}'s point ${ex.when}: ${claimText}`, ex.personal ? '' : storyBullets.join('\n'), proofText, closer, credit, th.question];
     } else {
-      const items = pts.slice(0, 5).map((p, i) => `${i + 1}. ${p}\n↳ [Why this matters in your experience, or delete the line]`);
-      parts = [opener, angleText, `What the post actually argues, and what I would add from building AI products:\n\n${items.join('\n\n')}`, proofText, closer, credit, th.question];
+      const items = enriched.map((it, i) => `${i + 1}. ${it.title}\n↳ ${it.detail}`);
+      const cue = isAntiPattern
+        ? 'Here is the shift from old habits to AI-era execution (save this for your team):'
+        : 'Here is the practical breakdown (save this for your team):';
+      parts = [opener, angle ? angleText : `${bridge}\n\n${angleText}`, `${cue}\n\n${items.join('\n\n')}`, proofText, closer, credit, th.question];
     }
     return scrub(parts.filter(Boolean).join('\n\n'));
   }
-  function buildComment({ creator, url }) { return `Credit to ${creator || 'the original author'} for the post that sparked this one${url ? `: ${url}` : ''}.\n\nEvery Saturday I write about how AI products actually get built: https://www.linkedin.com/in/afrina-m/`; }
+  function buildComment({ creator, url, goal }) {
+    const track = goal && goal.track ? goal.track : '';
+    const cta = /SMB/i.test(track)
+      ? 'Running a growing business and want to turn one manual bottleneck into a working AI workflow? Grab my 1-page SMB Workflow Audit checklist via my Featured section: https://www.linkedin.com/in/afrina-m/'
+      : /Career/i.test(track)
+        ? 'Pivoting into AI Product or prepping for AI PM interviews? Grab my AI PM Eval Rubric & 1:1 coaching slots via my Featured section: https://www.linkedin.com/in/afrina-m/'
+        : 'Every Saturday I break down one practical AI product workflow or career playbook in plain English: https://www.linkedin.com/in/afrina-m/';
+    return `Original post by ${creator || 'the author'}${url ? `: ${url}` : ''}.\n\n${cta}`;
+  }
   function scrub(text) {
     return String(text || '')
       .replace(/\s*\(\s*\d+(?:\.\d+)?x[^)]*\)/gi, '')
@@ -341,33 +460,33 @@ window.Signal50Converter = (() => {
   // ------------------------------------------------------------------ Gemini (optional, BYO key)
   function geminiPrompt({ ex, creator, url, format, techIds, angle, proof, exemplarMap }) {
     const techBlock = techIds.map(id => { const t = TECHNIQUES[id]; const exs = (exemplarMap[id] || []).map(e => `   - "${e.hook.replace(/\s+/g, ' ').slice(0, 170)}" (${e.creator})`).join('\n'); return `- ${t.name}: ${t.what}\n  Hooks that used it well (study the move, do not copy the words):\n${exs || '   - (no examples in corpus)'}`; }).join('\n');
-    return `You are co-writing a LinkedIn post for Afrina M, Senior PM at Google working on Gemini and AI agents, 15+ years building product. Plain English, specific, no hype. She credits the creator whose post sparked hers.
+    return `You are co-writing a publish-ready LinkedIn post for Afrina M (AI Product Manager building Gemini & AI agents, 15+ years in product, helping SMBs ship practical AI workflows and PMs pivot into AI roles). Plain English, crisp operator voice, zero hype, zero filler.
 
-SOURCE POST (by ${creator}${url ? ', ' + url : ''}). Use its argument, not its sentences:
+SOURCE POST (by ${creator}${url ? ', ' + url : ''}). Borrow the core argument, NEVER copy sentences verbatim:
 """
 ${String(ex.hook)}
 ${ex.points.map(p => '- ' + p).join('\n')}
 """
-What it argues in one line: ${ex.idea}
-Numbers it uses (only these may appear as facts about the source): ${ex.numbers.map(n => n.value + ' (' + n.context + ')').join('; ') || 'none'}
+Core argument: ${ex.idea}
+Public numbers in source (only these may appear as facts about the source): ${ex.numbers.map(n => n.value + ' (' + n.context + ')').join('; ') || 'none'}
 
-MY OWN WORDS (first-hand — weave these in verbatim, never invent beyond them):
-${[angle, proof].filter(Boolean).join('\n') || 'not provided. Do NOT invent first-hand experience; leave [bracketed prompts] where only she can fill it.'}
+MY OWN WORDS (weave these in verbatim if provided):
+${[angle, proof].filter(Boolean).join('\n') || 'None provided — write a complete, publish-ready operator synthesis grounded in public AI product principles (prototypes, pass/fail evals, human checks, adoption). Do NOT fill the post with repetitive [bracket] placeholders and do NOT invent private stories or metrics.'}
 
 HOOK TECHNIQUES TO USE, one per hook, in this order:
 ${techBlock}
 
-FORMAT: ${format === 'runbook' ? 'Builder runbook: 1 framing sentence, 3-5 numbered steps each with a "↳" line of how-to, a two-line closer, a credit line, one question.' : format === 'thesis' ? 'Sharp thesis: no numbered list. Two short paragraphs (the claim, why it matters now), 3 bullets on what changes, a two-line closer, a credit line, one question.' : format === 'story' ? 'Story: open inside the moment from her angle, connect to the source\'s point, 3 bullets, a two-line closer, a credit line, one question.' : 'Teardown: 1 framing sentence naming the source\'s point, 3-5 numbered points of what it argues each with a "↳" line adding her perspective, a two-line closer, a credit line, one question.'}
+FORMAT: ${format === 'runbook' ? 'Builder runbook: 1 crisp framing sentence, 3-5 numbered steps ("1. Short title" + "↳ Concrete action and AI-era check"), a two-line closer, a credit line, one question.' : format === 'thesis' ? 'Sharp thesis: no numbered list. Two short paragraphs (the claim, why it matters now), 3 bullets on what changes in practice, a two-line closer, a credit line, one question.' : format === 'story' ? 'Story: crisp opening scene or principle, connection to the source\'s point, 3 concrete bullets, a two-line closer, a credit line, one question.' : 'Teardown: 1 crisp framing sentence, 3-5 numbered points ("1. Short title" + "↳ Concrete contrast between the old habit and the AI-era product move"), a two-line closer, a credit line, one question.'}
 
 HARD RULES:
 1. Each hook: exactly 2 lines, total <= 200 characters, follows its technique, contains a concrete name or number when the technique calls for one.
-2. Never use these words: outlier, multiplier, baseline, HarvestAPI, z-score, rarity, delve, tapestry, testament, game-changer, unlock, leverage, seamless, cutting-edge, thrilled to announce. Never mention engagement multiples or how the post was found.
-3. Never invent Afrina's experiences, customers, metrics or quotes. Anything only she can supply goes in [square brackets] as a prompt.
-4. No revenue, ARR, usage metrics, quotas, CSAT or internal Google information. Public facts only.
-5. Credit line in the body: "Credit to ${creator} for the original post. Link in the first comment." No numbers in it.
+2. NEVER output repetitive [bracket] placeholders under bullet points. The post must read as ready to publish immediately.
+3. Never use these words: outlier, multiplier, baseline, HarvestAPI, z-score, rarity, delve, tapestry, testament, game-changer, unlock, leverage, seamless, cutting-edge, thrilled to announce. Never mention engagement multiples or how the post was found.
+4. Never invent private customer quotes, revenue/ARR, usage metrics (MAU/DAU), quotas, CSAT, or internal Google information. Public facts and general AI product principles only.
+5. Credit line in the body: "Credit to ${creator} for the original post. Link in the first comment."
 6. End with one specific question. No emoji footer, no hashtags wall.
 
-Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 2"}],"body":"...","comment":"first comment: credit + link + one-line newsletter invite"}`;
+Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 2"}],"body":"...","comment":"first comment: credit + link + one-line CTA"}`;
   }
   function parseJsonLoose(raw) {
     const cleaned = String(raw || '').replace(/```json\s*|```/gi, '').trim();
@@ -395,20 +514,62 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
   }
 
   // ------------------------------------------------------------------ UI
-  let cfg = { esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), toast: () => {}, getKey: () => '', resolveModel: null, callGemini: null, openKeyBar: null, onDraft: null, dayNames: ['Monday', 'Tuesday', 'Wednesday'] };
-  let selected = null, extracted = null, lastDraft = null, allItems = [];
+  let cfg = { esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), toast: () => {}, getKey: () => '', resolveModel: null, callGemini: null, openKeyBar: null, onDraft: null, dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
+  let selected = null, extracted = null, lastDraft = null, allItems = [], activeFunnelFilter = 'all';
   const $ = id => document.getElementById(id);
-  function init(options) { cfg = Object.assign(cfg, options || {}); const f = $('cv-form'); if (f) { f.addEventListener('submit', e => { e.preventDefault(); runDraft(); }); } const s = $('cv-search'); if (s) s.addEventListener('input', () => renderCards(allItems)); const re = $('cv-regen'); if (re) re.onclick = () => { if (lastDraft) { lastDraft.hooks = regenHooks(); renderDraft(lastDraft); } }; }
+  function classifyGoal(o) {
+    const txt = `${o.topic || ''} ${o.hook || ''} ${o.text || ''} ${o.insight || ''}`.toLowerCase();
+    const isCareer = /\b(pm\b|pms\b|product manag|resume|interview|hiring|job market|jobs\b|career|salary|\$305|\$460|bootcamp|course|degree|github.*pm|exec.*communicat|be brief|playing product|non-technical)\b/i.test(txt);
+    const isSmb = /\b(forward deployed|fde\b|multiplayer|100 companies|deployment layer|knowledge factory|b2b gtm|workflow|organization|company|companies|enterprise|client|agency|prd|html tools|adoption|resistance|2-3 people|teams?)\b/i.test(txt);
+    const highReach = Number(o.reposts || 0) >= 80 || Number(o.mult || 0) >= 5.5 || Number(o.likes || 0) >= 2000;
+    const isBofuPrompt = /\b(interview question|hallucinat|resume|career-ops|forward deployed|deployment layer|interactive page|html tools|github.*pm|workflow|audit|sprint)\b/i.test(txt);
+    const tags = [];
+    if (highReach) tags.push('tofu');
+    if (isSmb) tags.push('smb');
+    if (isCareer) tags.push('career');
+    if (isBofuPrompt && (isSmb || isCareer)) tags.push('bofu');
+    if (!tags.length) tags.push(Number(o.mult || 0) >= 4 ? 'tofu' : 'mofu');
+    const stage = tags.includes('bofu') ? 'BOFU' : (isSmb || isCareer) && !highReach ? 'MOFU' : 'TOFU';
+    const track = isSmb && isCareer ? 'SMB + Career' : isSmb ? 'SMB Consulting' : isCareer ? 'Career Coaching' : '1M Reach';
+    return { stage, track, tags };
+  }
+  function setFunnelFilter(filter) {
+    activeFunnelFilter = filter || 'all';
+    document.querySelectorAll('[data-cv-funnel]').forEach(btn => {
+      const on = btn.dataset.cvFunnel === activeFunnelFilter;
+      btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}`;
+    });
+    renderCards(allItems);
+  }
+  function init(options) {
+    cfg = Object.assign(cfg, options || {});
+    const f = $('cv-form'); if (f) { f.addEventListener('submit', e => { e.preventDefault(); runDraft(); }); }
+    const s = $('cv-search'); if (s) s.addEventListener('input', () => renderCards(allItems));
+    const re = $('cv-regen'); if (re) re.onclick = () => { if (lastDraft) { lastDraft.hooks = regenHooks(); renderDraft(lastDraft); } };
+    document.querySelectorAll('[data-cv-funnel]').forEach(btn => { btn.onclick = () => setFunnelFilter(btn.dataset.cvFunnel); });
+  }
   function humanX(m) { m = Number(m || 0); if (!(m > 0)) return 'pasted by you'; return m >= 10 ? `${Math.round(m)}x their usual reach` : `${m.toFixed(1)}x their usual reach`; }
   function renderCards(items) {
     allItems = items || []; const box = $('outlier-cards'); if (!box) return; const esc = cfg.esc;
     const q = ($('cv-search') ? $('cv-search').value : '').trim().toLowerCase();
-    const list = allItems.filter(o => { if (!q) return true; const d = detect(o.topic || o.hook || ''); return `${o.creator} ${o.role} ${o.topic} ${o.insight} ${d.top ? d.top.name : ''}`.toLowerCase().includes(q); });
-    box.innerHTML = list.length ? list.map(o => { const d = detect(o.topic || o.hook || ''); const tech = d.announcement ? null : d.top; const thin = words(String(o.topic || '')).filter(x => /[a-z]{2,}/i.test(x)).length < 4; return `
+    const list = allItems.filter(o => {
+      const g = classifyGoal(o);
+      if (activeFunnelFilter !== 'all') {
+        if (activeFunnelFilter === 'tofu' && !g.tags.includes('tofu')) return false;
+        if (activeFunnelFilter === 'smb' && !g.tags.includes('smb')) return false;
+        if (activeFunnelFilter === 'career' && !g.tags.includes('career')) return false;
+        if (activeFunnelFilter === 'bofu' && !g.tags.includes('bofu')) return false;
+      }
+      if (!q) return true;
+      const d = detect(o.topic || o.hook || '');
+      return `${o.creator} ${o.role} ${o.topic} ${o.insight} ${g.stage} ${g.track} ${d.top ? d.top.name : ''}`.toLowerCase().includes(q);
+    });
+    box.innerHTML = list.length ? list.map(o => { const d = detect(o.topic || o.hook || ''); const g = classifyGoal(o); const tech = d.announcement ? null : d.top; const thin = words(String(o.topic || '')).filter(x => /[a-z]{2,}/i.test(x)).length < 4; return `
       <article class="p-3 rounded-xl border ${selected && selected.id === o.id ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)]'} space-y-1.5 text-xs">
         <div class="flex flex-wrap justify-between gap-2">
           <span class="font-bold">${esc(o.creator)} <span class="text-[var(--muted-foreground)] font-normal">${esc((o.role || '').split('(')[0].trim())}</span></span>
-          <span class="flex items-center gap-1.5">
+          <span class="flex flex-wrap items-center gap-1">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border border-[var(--border)] bg-[var(--background)]">${esc(g.stage)} · ${esc(g.track)}</span>
             ${o.type === 'announcement' || d.announcement ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">Personal news, not reusable</span>' : thin ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">Image post, no text hook</span>' : tech ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(tech.name)}</span>` : '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--secondary)]">Technique unclear</span>'}
             <span class="px-2 py-0.5 rounded bg-[var(--secondary)] font-semibold">${esc(humanX(o.mult))}</span>
           </span>
@@ -419,7 +580,7 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
           <button type="button" data-cv-id="${esc(o.id)}" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">${selected && selected.id === o.id ? 'Selected' : 'Use this post'}</button>
           ${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold">Read the original</a>` : ''}
         </div>
-      </article>`; }).join('') : `<div class="p-3 rounded-xl border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)]">No posts match. Clear the search or run a new scan.</div>`;
+      </article>`; }).join('') : `<div class="p-3 rounded-xl border border-dashed border-[var(--border)] text-xs text-[var(--muted-foreground)]">No posts match. Clear the search or filter, or run a new scan.</div>`;
     box.querySelectorAll('[data-cv-id]').forEach(b => { b.onclick = () => { const o = allItems.find(v => v.id === b.dataset.cvId); if (o) select(o); }; });
   }
   function select(item) {
@@ -456,6 +617,19 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
       ${exs.length ? `<div class="text-xs"><div class="font-semibold mb-1">Other hooks that used the same technique</div><ul class="space-y-1">${exs.map(e => `<li class="flex gap-2"><span class="shrink-0 px-1.5 rounded bg-[var(--secondary)] font-semibold">${esc(humanX(e.mult))}</span><span>${esc(e.hook.split('\n')[0].slice(0, 150))} <span class="text-[var(--muted-foreground)]">(${esc(e.creator)})</span></span></li>`).join('')}</ul></div>` : ''}`;
     const sel = $('cv-technique'); if (sel) { sel.innerHTML = `<option value="source">Same as the source${top ? ` (${esc(top.name)})` : ''}</option>` + ORDER.map(id => `<option value="${id}">${esc(TECHNIQUES[id].name)}</option>`).join(''); }
     const fmtHint = $('cv-format-hint'); if (fmtHint) fmtHint.textContent = `Auto picks ${({ teardown: 'a teardown', runbook: 'a runbook', thesis: 'a thesis', story: 'a story' })[suggestFormat(ex)]} because the source reads as ${ex.structure === 'list' ? 'a list' : ex.structure === 'story' ? 'a story' : 'prose'}.`;
+    const startersHost = $('cv-angle-starters');
+    if (startersHost) {
+      const starters = angleStartersFor(ex, selected);
+      startersHost.innerHTML = `<span class="text-[11px] font-semibold text-[var(--muted-foreground)] self-center">1-tap angle starters (0 brackets):</span>` + starters.map((st, idx) => `<button type="button" data-angle-starter="${idx}" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] hover:border-[var(--primary)] text-[11px] font-semibold">${esc(st.label)}</button>`).join('');
+      startersHost.querySelectorAll('[data-angle-starter]').forEach(btn => {
+        btn.onclick = () => {
+          const st = starters[Number(btn.dataset.angleStarter)];
+          const angleEl = $('cv-angle');
+          if (angleEl && st) { angleEl.value = st.text; angleEl.focus(); }
+          cfg.toast(`Inserted ${st.label} — click "Write the draft" for a zero-bracket post.`);
+        };
+      });
+    }
   }
   function chosenTechniques() {
     const d = extracted.detection; const pick = ($('cv-technique') || {}).value || 'source'; const angle = ($('cv-angle') || {}).value || '';
@@ -472,6 +646,7 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
     const angle = ($('cv-angle') || {}).value.trim(); const proof = ($('cv-proof') || {}).value.trim();
     const fmtPick = ($('cv-format') || {}).value || 'auto'; const format = fmtPick === 'auto' ? suggestFormat(extracted) : fmtPick;
     const dayIdx = Number(($('cv-day') || {}).value || 0);
+    const weekIdx = Number(($('cv-week') || {}).value || 0);
     const key = cfg.getKey ? cfg.getKey() : '';
     if (requireGemini && !key) {
       if (cfg.openKeyBar) cfg.openKeyBar();
@@ -482,7 +657,7 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
     let hooks = generateHooks({ techniques: chosenTechniques(), ex: extracted, angle, proof, creator: selected.creator });
     const techs = hooks.map(h => h.technique);
     let body = buildBody({ format, ex: extracted, angle, proof, creator: selected.creator });
-    let comment = buildComment({ creator: selected.creator, url: selected.url });
+    let comment = buildComment({ creator: selected.creator, url: selected.url, goal: classifyGoal(selected) });
     let mode = 'local', gemErr = '';
     if (key && (cfg.callGemini || cfg.resolveModel)) {
       try {
@@ -502,12 +677,12 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
       }
     }
     const myWords = [angle, proof].filter(Boolean).join(' — ');
-    lastDraft = { hooks, body, comment, format, dayIdx, mode, technique: techs[0], selectedHook: 0, myWords };
+    lastDraft = { hooks, body, comment, format, dayIdx, weekIdx, mode, technique: techs[0], selectedHook: 0, myWords };
     renderDraft(lastDraft);
     if (status) {
       if (mode !== 'local') status.textContent = `Drafted with ${mode}. Every hook was checked against its technique, and you can edit any line directly below.`;
-      else if (gemErr) status.textContent = `Gemini error (${gemErr}) — showing the editable local draft below.`;
-      else status.textContent = 'Drafted locally from the source post and your angle. Edit any line directly below, or connect your Gemini key above for a full AI rewrite.';
+      else if (gemErr) status.textContent = `Gemini error (${gemErr}) — showing the publish-ready local draft below.`;
+      else status.textContent = 'Drafted in your AI-era operator voice (zero per-bullet brackets). Tweak or send straight to your Publishing Desk.';
     }
   }
   function renderQaStripHtml(d) {
@@ -516,16 +691,22 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
     const qa = qaPost(post);
     const hasBr = /\[[^\]]+\]/.test(d.body);
     return qa.map(c => `<span class="px-2 py-1 rounded border border-[var(--border)] ${c.ok ? 'bg-[var(--secondary)]' : ''}">${c.ok ? '✓' : '!'} ${esc(c.label)}</span>`).join('') +
-      `<span class="px-2 py-1 rounded border border-[var(--border)] ${hasBr ? '' : 'bg-[var(--secondary)]'}">${hasBr ? '! Brackets to fill: type your own words in the box below' : '✓ Nothing left to fill'}</span>`;
+      `<span class="px-2 py-1 rounded border border-[var(--border)] ${hasBr ? '' : 'bg-[var(--secondary)]'}">${hasBr ? '! 1 optional personal-take prompt (fill or click "Publish as-is")' : '✓ Ready to publish (0 brackets)'}</span>`;
   }
   function renderDraft(d) {
     const box = $('cv-draft'); if (!box) return; const esc = cfg.esc; box.classList.remove('hidden');
     const selIdx = Number(d.selectedHook || 0);
     const activeHookObj = d.hooks[selIdx] || d.hooks[0] || { text: '', technique: d.technique };
+    const slotLabel = () => {
+      const w = Number(($('cv-week') || {}).value ?? d.weekIdx ?? 0);
+      const day = Number(($('cv-day') || {}).value ?? d.dayIdx ?? 0);
+      return `Wk ${w + 1} · ${cfg.dayNames[day] || 'Monday'}`;
+    };
+    const hasOptionalBracket = /\[[^\]]+\]/.test(d.body);
     box.innerHTML = `
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 class="text-base font-bold">4. Your draft <span class="text-xs font-normal text-[var(--muted-foreground)]">(editable — add or tweak your own words right here)</span></h3>
-        <span class="text-xs text-[var(--muted-foreground)]">${esc(({ teardown: 'Teardown', runbook: 'Runbook', thesis: 'Thesis', story: 'Story' })[d.format])}, for ${esc(cfg.dayNames[d.dayIdx])}${d.mode && d.mode !== 'local' ? ` · via ${esc(d.mode)}` : ''}</span>
+        <h3 class="text-base font-bold">4. Preview &amp; send to Publishing Desk <span class="text-xs font-normal text-[var(--muted-foreground)]">(tweak here or finish in Tab 1)</span></h3>
+        <span id="cv-draft-slot-meta" class="text-xs text-[var(--muted-foreground)]">${esc(({ teardown: 'Teardown', runbook: 'Runbook', thesis: 'Thesis', story: 'Story' })[d.format])} · Target: ${esc(slotLabel())}${d.mode && d.mode !== 'local' ? ` · via ${esc(d.mode)}` : ''}</span>
       </div>
       <div class="space-y-2">${d.hooks.map((h, i) => `
         <label data-cv-hook-card="${i}" class="block p-2.5 rounded-lg border ${i === selIdx ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)]'} text-xs cursor-pointer">
@@ -538,16 +719,17 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
         <textarea id="cv-draft-hook" data-cv-hook-edit rows="3" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-sm">${esc(activeHookObj.text)}</textarea>
       </label>
       <label class="block text-xs">
-        <span class="block font-semibold mb-1">Edit post body (replace any [brackets] with your own words)</span>
-        <textarea id="cv-draft-body" data-cv-body rows="10" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm leading-relaxed">${esc(d.body)}</textarea>
+        <span class="block font-semibold mb-1">Edit post body</span>
+        <textarea id="cv-draft-body" data-cv-body rows="12" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm leading-relaxed">${esc(d.body)}</textarea>
       </label>
       <label class="block text-xs">
-        <span class="block font-semibold mb-1">Edit first comment (creator credit + newsletter invite)</span>
+        <span class="block font-semibold mb-1">Edit first comment (creator credit + goal CTA)</span>
         <textarea id="cv-draft-comment" rows="2" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs leading-relaxed">${esc(d.comment)}</textarea>
       </label>
       <div id="cv-draft-qa" class="flex flex-wrap gap-2 text-xs">${renderQaStripHtml(d)}</div>
       <div class="flex flex-wrap gap-2">
-        <button type="button" id="cv-load" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Open in the ${esc(cfg.dayNames[d.dayIdx])} editor</button>
+        <button type="button" id="cv-load" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Send to ${esc(slotLabel())} on Publishing Desk →</button>
+        ${hasOptionalBracket ? '<button type="button" id="cv-strip-brackets" class="px-3 py-2 rounded-lg border border-[#1F5E46] bg-[#E8F5EE] text-[#1F5E46] text-xs font-bold">Publish as-is (remove optional bracket)</button>' : ''}
         <button type="button" id="cv-rewrite-gemini" class="px-3.5 py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] text-xs font-bold">Rewrite with Gemini</button>
         <button type="button" id="cv-regen" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold">New hooks</button>
         <button type="button" id="cv-copy" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold">Copy the post</button>
@@ -557,6 +739,16 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
     const commentInput = $('cv-draft-comment');
     const qaBox = $('cv-draft-qa');
     const refreshQa = () => { if (qaBox) qaBox.innerHTML = renderQaStripHtml(d); };
+    const stripBtn = $('cv-strip-brackets');
+    if (stripBtn) {
+      stripBtn.onclick = () => {
+        d.body = d.body.replace(/(?<!["'“])\[[^\]\n]{3,160}\](?!["'”])/g, '').replace(/\n{3,}/g, '\n\n').trim();
+        if (bodyInput) bodyInput.value = d.body;
+        stripBtn.remove();
+        refreshQa();
+        cfg.toast('✓ Removed optional prompt — draft is ready to publish!');
+      };
+    }
     box.querySelectorAll('input[name="cv-hook"]').forEach(r => r.onchange = () => {
       d.selectedHook = Number(r.value);
       const cur = d.hooks[d.selectedHook] || d.hooks[0];
@@ -579,7 +771,14 @@ Return JSON only: {"hooks":[{"technique":"<technique id>","text":"line 1\\nline 
     });
     if (bodyInput) bodyInput.addEventListener('input', () => { d.body = bodyInput.value; refreshQa(); });
     if (commentInput) commentInput.addEventListener('input', () => { d.comment = commentInput.value; refreshQa(); });
-    $('cv-load').onclick = () => { const p = toPost(d, d.selectedHook || 0); if (cfg.onDraft) cfg.onDraft(p, d.dayIdx); };
+    $('cv-load').onclick = () => {
+      const liveDay = Number(($('cv-day') || {}).value ?? d.dayIdx ?? 0);
+      const liveWeek = Number(($('cv-week') || {}).value ?? d.weekIdx ?? 0);
+      d.dayIdx = liveDay;
+      d.weekIdx = liveWeek;
+      const p = toPost(d, d.selectedHook || 0);
+      if (cfg.onDraft) cfg.onDraft(p, liveDay, liveWeek);
+    };
     $('cv-rewrite-gemini').onclick = () => runDraft(true);
     $('cv-regen').onclick = () => { d.hooks = regenHooks(); d.selectedHook = 0; renderDraft(d); };
     $('cv-copy').onclick = async () => { const p = toPost(d, d.selectedHook || 0); try { await navigator.clipboard.writeText(`${p.hooks[p.selectedHook]}\n\n${p.body}`); cfg.toast('Copied the post.'); } catch { cfg.toast('Copy failed. Select the text and copy it.'); } };
