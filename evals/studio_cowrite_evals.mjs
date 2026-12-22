@@ -268,12 +268,18 @@ try {
   record('E3', 'Tab 1 Co-Writer has a dedicated "My own words / my take" field (#ai-my-words)', myWordsField.exists && myWordsField.visible, JSON.stringify(myWordsField));
 
   const bracketHelper = await ev(`(() => {
-    const body = document.getElementById('body-editor').value;
-    const hasBrackets = /\\[[^\\]]+\\]/.test(body);
+    const ed = document.getElementById('body-editor');
+    const orig = ed.value;
+    const hasNoBracketsByDefault = !/\\[[^\\]]+\\]/.test(orig);
+    ed.value = orig + '\\n\\n[My test stat]';
+    ed.dispatchEvent(new Event('input', { bubbles: true }));
     const slotUi = document.getElementById('bracket-slots') || document.querySelector('[data-bracket-slot]');
-    return { hasBrackets, hasSlotUi: Boolean(slotUi && slotUi.offsetParent !== null) };
+    const hasSlotUiWhenPresent = Boolean(slotUi && slotUi.offsetParent !== null);
+    ed.value = orig;
+    ed.dispatchEvent(new Event('input', { bubbles: true }));
+    return { hasNoBracketsByDefault, hasSlotUiWhenPresent };
   })()`);
-  record('E4', 'Unfilled [brackets] surface inline fill-in inputs so user can type her own words', bracketHelper.hasBrackets && bracketHelper.hasSlotUi, JSON.stringify(bracketHelper));
+  record('E4', 'Generated draft has 0 [brackets] by default; adding a [bracket] still surfaces inline fill-in slots', bracketHelper.hasNoBracketsByDefault && bracketHelper.hasSlotUiWhenPresent, JSON.stringify(bracketHelper));
 
   // =========================================================================
   // GROUP B: Selectable Voice / Signal Mix & interactive QA chips
