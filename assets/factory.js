@@ -261,11 +261,15 @@ window.Signal50Factory = (() => {
   }
 
   function drawFooter(ctx, w, h, spec) {
+    const authorText = String(spec.author || 'Afrina M').trim() || 'Afrina M';
+    const authorLineText = String(spec.authorLine || 'AI Product Leader | https://www.linkedin.com/in/afrina-m/').trim();
     const ctaRaw = String(spec.cta != null ? spec.cta : 'https://www.linkedin.com/in/afrina-m/').trim();
+    const normUrl = u => u.toLowerCase().replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/+$/, '');
+    const showCta = Boolean(ctaRaw && !(normUrl(ctaRaw) && normUrl(authorLineText).includes(normUrl(ctaRaw))));
     const py = h - 55, ph = 38;
     let pillRightLeftEdge = w - 24;
 
-    if (ctaRaw) {
+    if (showCta) {
       const m = /^([^"“]*?)["“]([^"”]+)["”](.*)$/.exec(ctaRaw);
       if (m) {
         const pre = m[1].trim(), key = m[2].trim(), post = m[3].trim();
@@ -306,11 +310,11 @@ window.Signal50Factory = (() => {
     }
 
     const avatarX = 41, avatarY = h - 36, textX = 67;
-    const maxLeftW = Math.max(180, pillRightLeftEdge - textX - 14);
+    const maxLeftW = Math.max(220, pillRightLeftEdge - textX - 14);
     ctx.beginPath(); ctx.arc(avatarX, avatarY, 18, 0, Math.PI * 2); ctx.fillStyle = P.avatar; ctx.fill();
     font(ctx, 12.5, 800); txt(ctx, spec.initials || 'AM', avatarX, avatarY + 4.5, P.onAvatar, 'center');
-    font(ctx, 13.5, 800); txt(ctx, clip(ctx, spec.author || 'Afrina M - AI PM @ Google', maxLeftW), textX, h - 39, P.ink);
-    font(ctx, 11, 600); txt(ctx, clip(ctx, spec.authorLine || 'Follow along for Build with Antigravity Series', maxLeftW), textX, h - 23, P.mute);
+    font(ctx, 13.5, 800); txt(ctx, clip(ctx, authorText, maxLeftW), textX, h - 39, P.ink);
+    font(ctx, 11.5, 600); txt(ctx, clip(ctx, authorLineText, maxLeftW), textX, h - 22, P.mute);
   }
 
   const LAYOUT = {

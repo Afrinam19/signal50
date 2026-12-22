@@ -279,17 +279,26 @@ window.Signal50Matrix = (() => {
       by2 += bannerH + 12;
     }
 
-    // footer — link pill (right) first, so the author + sources lines can use whatever width is left
+    // footer — two-line author signature (left), optional non-duplicate CTA pill (right)
     const fy = H - bottomPad;
-    const cta = spec.cta || 'https://www.linkedin.com/in/afrina-m/';
-    const [pillText, rest] = cta.includes('·') ? cta.split('·').map(s => s.trim()) : [cta, ''];
-    font(ctx, 14, 500); const restW = rest ? ctx.measureText(rest).width : 0;
-    font(ctx, 14, 800); const pw = ctx.measureText(pillText).width + 26; const px = W - M - restW - (rest ? 10 : 0) - pw;
-    fillRR(ctx, px, fy - 34, pw, 32, 16, '#DCEEFF'); txt(ctx, pillText, px + pw / 2, fy - 17.5, INK, 'center', 'middle');
-    if (rest) { font(ctx, 14, 500); txt(ctx, rest, W - M, fy - 17.5, INK, 'right', 'middle'); }
-    const authFit = fitLine(ctx, spec.authorLine || 'Afrina M - AI PM @ Google | Follow along for Build with Antigravity Series', px - M - 16, 16, 11.5, 800);
-    txt(ctx, authFit.text, M, fy - 26, INK);
-    font(ctx, 11.5, 500); txt(ctx, clip1(ctx, spec.sources || 'Sources: company help centers, launch posts, press coverage. Product images: official brand assets, © their owners.', px - M - 16), M, fy - 7, '#7A889E');
+    const authorName = String(spec.author || 'Afrina M').trim() || 'Afrina M';
+    const authorSub = String(spec.authorLine || 'AI Product Leader | https://www.linkedin.com/in/afrina-m/').trim();
+    const cta = String(spec.cta || '').trim();
+    const normUrl = u => u.toLowerCase().replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/+$/, '');
+    const showPill = Boolean(cta && !(normUrl(cta) && normUrl(authorSub).includes(normUrl(cta))));
+    let leftLimit = W - M * 2;
+    if (showPill) {
+      const [pillText, rest] = cta.includes('·') ? cta.split('·').map(s => s.trim()) : [cta, ''];
+      font(ctx, 14, 500); const restW = rest ? ctx.measureText(rest).width : 0;
+      font(ctx, 14, 800); const pw = ctx.measureText(pillText).width + 26; const px = W - M - restW - (rest ? 10 : 0) - pw;
+      fillRR(ctx, px, fy - 34, pw, 32, 16, '#DCEEFF'); txt(ctx, pillText, px + pw / 2, fy - 17.5, INK, 'center', 'middle');
+      if (rest) { font(ctx, 14, 500); txt(ctx, rest, W - M, fy - 17.5, INK, 'right', 'middle'); }
+      leftLimit = Math.max(260, px - M - 16);
+    }
+    const nameFit = fitLine(ctx, authorName, leftLimit, 17, 13, 800);
+    txt(ctx, nameFit.text, M, fy - 24, INK);
+    const subFit = fitLine(ctx, authorSub, leftLimit, 13.5, 10.5, 600);
+    txt(ctx, subFit.text, M, fy - 4, MUTED);
     ctx.restore();
   }
 

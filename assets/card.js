@@ -401,10 +401,13 @@ window.Signal50Card = (() => {
   function draw(ctx, post, opts = {}) {
     const theme = THEMES[opts.theme] || THEMES.editorial;
     const data = parsePostForCard(post, opts.bodyText, opts.hookText);
-    const authorName = opts.authorName || 'Afrina M';
-    const authorRole = opts.authorRole || 'AI Product Leader · Gemini & Agents';
-    const authorInitials = opts.authorInitials || 'AM';
-    const footerRight = opts.footerRight || (data.ctaPill ? `Save for later · ${data.ctaPill}` : 'Save for later · linkedin.com/in/afrina-m');
+    const authorName = String(opts.authorName != null ? opts.authorName : 'Afrina M').trim() || 'Afrina M';
+    const authorRole = String(opts.authorRole != null ? opts.authorRole : 'AI Product Leader').trim();
+    const derivedInitials = authorName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AM';
+    const authorInitials = opts.authorInitials || derivedInitials;
+    const rawUrl = String(opts.authorUrl != null ? opts.authorUrl : 'https://www.linkedin.com/in/afrina-m/').trim();
+    const authorUrl = rawUrl ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : `https://www.${rawUrl.replace(/^www\./i, '').replace(/\/?$/, '/')}`) : '';
+    const footerRight = opts.footerRight != null ? String(opts.footerRight) : '';
 
     const PAD_X = 68;
     const CW = W - PAD_X * 2; // 944
@@ -757,21 +760,44 @@ window.Signal50Card = (() => {
     ctx.textBaseline = 'middle';
     ctx.fillText(authorInitials, avCx, avCy + 0.5);
 
+    // Right footer cue (computed first so left subtitle knows its exact available width)
+    const rightCue = footerRight || (data.ctaPill ? `SAVE FOR LATER · ${data.ctaPill.toUpperCase()}` : 'SAVE FOR LATER');
+    let rightCueW = 0;
+    if (rightCue) {
+      setFont(ctx, 12.5, 800, MONO);
+      rightCueW = measureTracked(ctx, rightCue, 1.2);
+      ctx.fillStyle = data.ctaPill && !footerRight ? theme.accent : theme.muted;
+      ctx.textBaseline = 'middle';
+      drawTrackedText(ctx, rightCue, W - PAD_X, avCy + 0.5, 1.2, 'right');
+    }
+
+    // Left footer: exact two-line signature beside avatar
+    const leftX = PAD_X + avR * 2 + 16;
+    const maxLeftW = Math.max(300, W - PAD_X - rightCueW - (rightCueW ? 24 : 0) - leftX);
+    const subParts = [authorRole, authorUrl].filter(Boolean);
+    const subLine = subParts.join(' | ');
+
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    setFont(ctx, 19, 800);
-    ctx.fillStyle = theme.ink;
-    ctx.fillText(authorName, PAD_X + avR * 2 + 16, avCy - 19);
+    if (subLine) {
+      ctx.textBaseline = 'top';
+      setFont(ctx, 19, 800);
+      ctx.fillStyle = theme.ink;
+      ctx.fillText(ellipsizeWords(ctx, authorName, maxLeftW), leftX, avCy - 19);
 
-    setFont(ctx, 15, 500);
-    ctx.fillStyle = theme.muted;
-    ctx.fillText(authorRole, PAD_X + avR * 2 + 16, avCy + 4);
-
-    // Right footer cue
-    setFont(ctx, 14.5, 600, MONO);
-    ctx.fillStyle = theme.muted;
-    ctx.textBaseline = 'middle';
-    drawTrackedText(ctx, footerRight, W - PAD_X, avCy, 0.3, 'right');
+      let subPx = 15;
+      setFont(ctx, subPx, 500);
+      while (subPx > 11.5 && ctx.measureText(subLine).width > maxLeftW) {
+        subPx -= 0.5;
+        setFont(ctx, subPx, 500);
+      }
+      ctx.fillStyle = theme.muted;
+      ctx.fillText(subLine, leftX, avCy + 4 + (15 - subPx) * 0.35);
+    } else {
+      ctx.textBaseline = 'middle';
+      setFont(ctx, 20, 800);
+      ctx.fillStyle = theme.ink;
+      ctx.fillText(ellipsizeWords(ctx, authorName, maxLeftW), leftX, avCy + 0.5);
+    }
 
     ctx.restore();
     return data;
