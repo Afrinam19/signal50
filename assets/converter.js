@@ -254,26 +254,376 @@ window.Signal50Converter = (() => {
   function firstSentence(s, max = 120) { const x = sentences(s)[0] || clean(s); return x ? fit(x, max) : ''; }
   function bestFact(ex, needEntity) { const f = ex.factLines.find(f => (!needEntity || f.entity) && !/^(i|we|my|our|before you|if you|read this)\b/i.test(f.text)); return f ? f.text : ''; }
 
-  function generateHooks({ techniques, ex, angle, proof, creator, creditMode = 'credit', max = 3 }) {
-    const th = ex.theme;
-    const allowCreator = creditMode === 'credit' && Boolean(creator);
+  function hashStr(s) {
+    let h = 2166136261 >>> 0;
+    const str = String(s || '');
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function postSeedFor(item, ex) {
+    return hashStr([
+      (item && item.id) || '',
+      (ex && ex.hook) || '',
+      (ex && ex.topic) || '',
+      ((ex && ex.text) || '').slice(0, 140)
+    ].join('|'));
+  }
+  function normTokens(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/([a-z0-9])['’]([a-z0-9])/g, '$1$2')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+  function checkSourceOverlap(draftText, sourceText, minRun = 6) {
+    const dToks = normTokens(draftText);
+    const sToks = normTokens(sourceText);
+    if (dToks.length < minRun || sToks.length < minRun) {
+      return { matchedPhrases: [], overlapPct: 0, maxRun: 0 };
+    }
+    const ngrams = new Set();
+    for (let i = 0; i <= sToks.length - minRun; i++) {
+      ngrams.add(sToks.slice(i, i + minRun).join(' '));
+    }
+    const srcPad = ` ${sToks.join(' ')} `;
+    const matchedIdx = new Set();
+    const matchedPhrases = [];
+    const seenPhrases = new Set();
+    let maxRun = 0;
+    let lastEnd = -1;
+    let i = 0;
+    while (i <= dToks.length - minRun) {
+      const seedGram = dToks.slice(i, i + minRun).join(' ');
+      if (!ngrams.has(seedGram)) { i++; continue; }
+      let len = minRun;
+      while (i + len < dToks.length && srcPad.includes(` ${dToks.slice(i, i + len + 1).join(' ')} `)) {
+        len++;
+      }
+      if (len > maxRun) maxRun = len;
+      for (let k = i; k < i + len; k++) matchedIdx.add(k);
+      if (i + len > lastEnd) {
+        const phrase = dToks.slice(i, i + len).join(' ');
+        if (!seenPhrases.has(phrase)) {
+          seenPhrases.add(phrase);
+          matchedPhrases.push(phrase);
+        }
+        lastEnd = i + len;
+      }
+      i += Math.max(1, len - minRun + 1);
+    }
+    const overlapPct = dToks.length ? Math.round((matchedIdx.size / dToks.length) * 100) : 0;
+    return { matchedPhrases, overlapPct, maxRun };
+  }
+
+  // Original, concept-specific [technique, line1, line2] hook banks (zero clichés, zero source-copying).
+  const CONCEPT_HOOKS = {
+    security: [
+      ['stakes_first', 'Before granting an agent write access, audit every key it can touch', 'The fastest way to trigger an all-hands code red is skipping permission boundaries'],
+      ['shift_observation', 'Every engineering org that sprinted on AI is now opening the security bill', 'Unreviewed tool scopes and shared tokens are becoming the top rollout blocker'],
+      ['contrarian_reveal', 'Most teams treat AI security as a legal checkbox before launch', 'In practice, least-privilege sandboxing is what lets you ship autonomously at all'],
+      ['stakes_first', 'Speed without permission boundaries is not velocity', 'It is a vulnerability backlog waiting for your first real customer incident'],
+      ['contrarian_reveal', 'Prompt rules will not stop a compromised tool call', 'Only hard allowlists, short-lived credentials, and isolated runtimes hold up']
+    ],
+    harness: [
+      ['contrarian_reveal', 'Most teams blame the model checkpoint when a workflow feels brittle', 'Nine times out of ten, the missing piece is the harness wrapped around it'],
+      ['shift_observation', 'Raw model intelligence jumped ahead while daily reliability lagged behind', 'The teams winning now invest in state machines, clean context, and retry loops'],
+      ['stakes_first', 'Before swapping to a newer model, inspect the scaffolding around your current one', 'Tight inputs and deterministic checks between steps usually beat a checkpoint upgrade'],
+      ['contrarian_reveal', 'A frontier model dropped into a messy workflow still makes messy mistakes', 'Wrapping an ordinary model in crisp guardrails beats raw intelligence every week'],
+      ['shift_observation', 'The real moat quietly moved from the prompt to the control loop', 'How you constrain tools, catch drift, and recover from errors decides everything']
+    ],
+    reflection: [
+      ['shift_observation', 'Twelve months of shipping AI products taught one humbling lesson', 'Almost none of the lasting wins came from chasing launch-day headlines'],
+      ['contrarian_reveal', 'Most year-end AI recaps obsess over which model topped the chart', 'The real story sits in the quiet habits that kept workflows alive past week one'],
+      ['shift_observation', 'Half the AI tools people hyped in January have already been replaced', 'Three operating instincts stayed undefeated across every single quarter'],
+      ['stakes_first', 'Strip away the launch noise from the past year and check your retention', 'Only workflows a team opens unprompted every Monday actually moved the needle'],
+      ['contrarian_reveal', 'The hardest lessons of the past year were not about prompts at all', 'They were about eval discipline, security cleanup, and saying no to noisy demos']
+    ],
+    coding: [
+      ['contrarian_reveal', 'Writing code got ten times faster, yet shipping safely did not', 'Review rigor, test coverage, and system boundaries are the new bottleneck'],
+      ['shift_observation', 'AI coding tools changed what senior engineering judgment looks like', 'Drafting lines is cheap; knowing which abstraction survives six months is priceless'],
+      ['stakes_first', 'Hand a coding agent a fuzzy ticket and an untested repo at your own risk', 'It will turn unclear requirements into subtle production debt in minutes'],
+      ['contrarian_reveal', 'Most teams measure coding tools by lines generated per developer', 'The metric that matters is how many changes survive review without rework']
+    ],
+    pricing: [
+      ['contrarian_reveal', 'Per-seat pricing quietly punishes your best AI features', 'When one workflow saves five logins, flat seat math shrinks your own upside'],
+      ['shift_observation', 'CFOs stopped approving AI renewals on excitement alone', 'Every renewal now comes down to verifiable hours saved and clean unit economics'],
+      ['stakes_first', 'Check your gross margin per completed task before celebrating usage spikes', 'Heavy adoption should strengthen your economics, not squeeze them'],
+      ['contrarian_reveal', 'Most AI pricing debates start with what competitors charge', 'They should start with the measurable outcome the customer refuses to lose']
+    ],
+    ux: [
+      ['contrarian_reveal', 'A blank chat box is the laziest interface you can ship', 'Users want a tedious step finished cleanly inside the screen they already open'],
+      ['shift_observation', 'The best AI products stopped looking like chatbots', 'They put smart defaults, inline edits, and clear confidence cues right where work happens'],
+      ['stakes_first', 'Make users write a four-paragraph prompt and adoption dies on day two', 'Collapse the friction into one structured click with a fast way to correct mistakes'],
+      ['contrarian_reveal', 'Hiding how an AI reached an answer does not make it feel magical', 'Showing sources and quick undo controls is what earns repeat daily trust']
+    ],
+    trust: [
+      ['stakes_first', 'One silent wrong action erases ten hours of saved time', 'Put human sign-off on irreversible calls and instant undo on everything else'],
+      ['contrarian_reveal', 'Users do not need an AI system to be right 100% of the time', 'They need clear boundaries, inspectable steps, and a painless override when it slips'],
+      ['shift_observation', 'Trust calibration became a first-class product design problem', 'Great teams match autonomy directly to the blast radius of a mistake'],
+      ['stakes_first', 'Before letting a workflow send an email or mutate data, ask one question', 'How many seconds does it take a human to spot and reverse a bad run?']
+    ],
+    prd: [
+      ['contrarian_reveal', 'A 20-page PRD cannot specify a probabilistic product', 'A clickable prototype and 20 graded pass/fail examples align a team in one afternoon'],
+      ['shift_observation', 'Static requirement docs are giving way to living eval sheets', 'Teams get sharper feedback reacting to real model outputs than reading prose'],
+      ['stakes_first', 'Stop spending three weeks polishing a spec nobody has tested against real inputs', 'Build the smallest working slice first and let edge cases write the document']
+    ],
+    factory: [
+      ['contrarian_reveal', 'Shipping twice as many AI features is not a product strategy', 'When building is cheap, picking the wrong problem just burns trust faster'],
+      ['shift_observation', 'The feature factory model broke the moment output stopped being scarce', 'Product teams now win on problem selection, failure ownership, and weekly retention'],
+      ['stakes_first', 'Count how many features shipped last quarter are still used every week', 'That ratio tells you more about product health than any sprint velocity chart']
+    ],
+    waterfall: [
+      ['contrarian_reveal', 'Locked upfront plans break on the first messy customer prompt', 'Ship to a small opt-in cohort, grade real runs, and tighten weekly'],
+      ['shift_observation', 'Big-bang AI launches quietly turned into the riskiest bet on the roadmap', 'Short learning loops with real traffic catch failure modes while stakes are small']
+    ],
+    roadmap: [
+      ['contrarian_reveal', 'Rigid feature-date roadmaps assume the model behaves predictably upfront', 'Anchor quarters on pass-rate targets, latency budgets, and repeat adoption instead'],
+      ['stakes_first', 'Keep the customer problem fixed and the technical path flexible', 'Underlying capabilities shift too fast to lock implementation details six months out']
+    ],
+    discovery: [
+      ['stakes_first', 'Automating a broken workflow only creates bad output faster', 'Watch five real users do the task manually before wiring up a single model call'],
+      ['contrarian_reveal', 'Faster prototyping did not make customer discovery optional', 'It made skipping discovery the fastest way to ship polished noise']
+    ],
+    eval: [
+      ['contrarian_reveal', 'Public benchmarks tell you what a model does in a lab, not in your product', 'Twenty messy rows from your own users tell you if a change is safe to ship'],
+      ['stakes_first', 'Tweaking prompts without a regression suite is guesswork in disguise', 'You fix one headline case and quietly break three workflows users depend on'],
+      ['shift_observation', 'Serious AI teams moved evals straight into the pull request', 'Every production bug now becomes a permanent pass/fail check that never returns'],
+      ['contrarian_reveal', 'Most teams delay evals until after launch, calling them polish', 'In reality, evals are the cheapest spec you will ever write']
+    ],
+    cost: [
+      ['contrarian_reveal', 'When an AI bill spikes, the culprit is rarely the price per token', 'Nine times out of ten, unguarded loops are re-reading massive files repeatedly'],
+      ['stakes_first', 'Enforce file-size and token ceilings in code, not polite prompt notes', 'Models ignore gentle suggestions under load; deterministic guards never do'],
+      ['shift_observation', 'Smart teams stopped running one expensive model for every single step', 'Route routine reading cheaply and save frontier reasoning for the final call'],
+      ['contrarian_reveal', 'Downgrading to a smaller model without rerunning evals is false economy', 'You trim the invoice today and pay for it in churn next quarter']
+    ],
+    context: [
+      ['contrarian_reveal', 'Most apparent model hallucinations are actually messy context bugs', 'Trim noisy history, tighten retrieval, and accuracy jumps without changing models'],
+      ['stakes_first', 'Dumping an entire folder into the prompt rarely helps the answer', 'Fewer, cleaner facts with inline source traces cut latency and raise quality'],
+      ['shift_observation', 'Context engineering quietly passed prompt wording in daily impact', 'What you leave out of the window often matters more than what you put in']
+    ],
+    career: [
+      ['contrarian_reveal', 'A polished resume no longer clears the AI PM interview bar alone', 'One live weekend tool paired with a crisp eval note beats ten lines of buzzwords'],
+      ['shift_observation', 'Hiring panels got sharp at separating AI talkers from builders', 'They now ask how you scoped ambiguity, graded failures, and capped blast radius'],
+      ['stakes_first', 'Do not collect another passive certificate before applying to AI roles', 'Put one working workflow in front of five real users and document what broke'],
+      ['contrarian_reveal', 'Your non-AI product track record is not obsolete', 'It just needs to be translated into quality bars, trade-offs, and shipped proof']
+    ],
+    learn: [
+      ['contrarian_reveal', 'The best AI curriculum is free and published by the teams building the models', 'Yet people still drop thousands on repackaged slide decks that age in a month'],
+      ['stakes_first', 'Stop queuing up another ten hours of AI explainer videos', 'Ship one messy workflow against real files this weekend and grade twenty runs'],
+      ['shift_observation', 'Passive learning falls behind faster than ever in AI', 'Keeping a short build log of real experiments compounds across every tool shift']
+    ],
+    org: [
+      ['contrarian_reveal', 'Top-down AI manifestos rarely change what a team does on Monday', 'Saving one group three hours on a task they dread spreads ten times faster'],
+      ['shift_observation', 'Real adoption happens when a solo prompt becomes a shared team habit', 'Fixed inputs, clean output templates, and clear ownership close the gap'],
+      ['stakes_first', 'Stop tracking AI adoption by seat activations and login counts', 'Measure repeat weekly usage and actual rework eliminated instead']
+    ],
+    prototype: [
+      ['contrarian_reveal', 'An AI demo takes an afternoon; a dependable product takes months of restraint', 'The last 10% is handling ugly inputs, partial failures, and graceful fallbacks'],
+      ['stakes_first', 'Judge a prototype on day fourteen, not during the launch-day applause', 'If nobody opens it unprompted twice in a row, it is still a toy'],
+      ['shift_observation', 'The barrier to building an impressive demo dropped to almost zero', 'The barrier to earning repeat weekly trust barely moved at all']
+    ],
+    agent: [
+      ['contrarian_reveal', 'Adding more tools to a flaky agent rarely fixes it', 'Narrower scope, replayable logs, and crisp exit conditions do'],
+      ['shift_observation', 'An agent that passes once on a clean prompt is a party trick', 'An agent a team trusts every Monday morning is a disciplined product'],
+      ['stakes_first', 'Log every tool call and input before expanding an agent to the whole team', 'If you cannot replay a failure, you cannot fix it systematically'],
+      ['contrarian_reveal', 'Full autonomy is usually the wrong first milestone for an AI workflow', 'Automate the noisy prep work and keep a human at the single irreversible step']
+    ],
+    launch: [
+      ['contrarian_reveal', 'Every new model launch moves the leaderboard; few move your product', 'Run it on your own pass/fail set before spending a week migrating traffic'],
+      ['shift_observation', 'Model releases arrive too fast for rewrite-heavy architectures', 'Keep routing swappable behind one clean layer and upgrade only when evals agree'],
+      ['stakes_first', 'Before chasing the newest headline release, fix your top five user failures', 'Workflow discipline almost always outperforms a rushed model swap']
+    ],
+    writing: [
+      ['contrarian_reveal', 'Polished generic prose is now the fastest way to get scrolled past', 'Readers stop for earned specifics, sharp trade-offs, and your real voice'],
+      ['stakes_first', 'If someone can predict your next sentence, cut it', 'Rebuild every takeaway from your own operating lens instead of summarizing others']
+    ]
+  };
+
+  function generateHooks({ techniques, ex, angle, proof, creator, creditMode = 'credit', max = 3, seed = null, variant = 'mirror', excludeL1 = null, excludeL2 = null }) {
+    const th = (ex && ex.theme) || THEMES[THEMES.length - 1];
+    const s = seed != null ? Number(seed) : postSeedFor(null, ex);
+    const srcText = String((ex && ex.text) || (ex && ex.hook) || '');
+    const concepts = extractConcepts(ex, 4);
     const whole = (txt, lim) => { const x = sentences(clean(txt))[0] || clean(txt); return x && x.length <= lim ? x : ''; };
-    const take = angle ? whole(angle, 150) : ''; const proofLine = proof ? whole(proof, 150) : '';
-    const claimFor = (lim) => { if (ex.ideaFirstPerson) return th.gap; const c = clean(ex.idea || th.gap); if (c.length <= lim) return c; const f = sentences(c)[0] || c; return f.length <= lim ? f : th.gap; };
-    const claimTail = (lim) => { if (ex.ideaFirstPerson) return th.gap; const ss = sentences(clean(ex.idea || '')); const last = ss[ss.length - 1] || ''; return (!last || PRONOUN_START.test(last) || last.length > lim) ? th.gap : last; };
-    const gapLine = th.gap;
-    const build = {
-      specific_surprise: () => { const f = bestFact(ex, true) || bestFact(ex, false); return f ? twoLines(f, take || gapLine, gapLine) : null; },
-      scale_vs_gap: () => { const f = bestFact(ex, false); if (!f) return null; const g = /^(and yet|yet|but|still|most|nobody|no one)\b/i.test(take) ? take : gapLine; return twoLines(f, /^(and yet|yet|but|still)\b/i.test(g) ? g : 'And yet ' + lower1(g)); },
-      stakes_first: () => twoLines(`Before you ${th.decision}, pause and read this`, proofLine || claimFor(150), gapLine),
-      contrarian_reveal: () => twoLines(`Most ${th.audience} still think ${th.belief}`, take || `${allowCreator ? creator + ' makes the opposite case' : 'In production, the opposite holds'}: ${lower1(claimTail(110))}`, `${allowCreator ? creator + ' makes the opposite case' : 'In production, the opposite holds'}: ${lower1(gapLine)}`),
-      shift_observation: () => twoLines(`Something shifted in ${th.shift} this year`, take || claimFor(140), gapLine),
-      news_take: () => { if (!applicable('news_take', ex, angle)) return null; return twoLines(ex.hookLines[0], take || `What most teams miss underneath: ${lower1(claimFor(120))}`, `What most teams miss underneath: ${lower1(gapLine)}`); },
-      insider_access: () => twoLines(take || `Building AI products up close changed how I look at ${th.shift}`, claimFor(120), gapLine),
-      story_open: () => { const q = (angle || '').match(/["“]([^"”]{8,140})["”]/); return twoLines(q ? `"${stripEnd(q[1])}"` : (take || `The fastest way to break trust in an AI product is to ship the demo as-is`), claimFor(120), gapLine); }
+    const take = angle ? whole(angle, 130) : '';
+    const proofLine = proof ? whole(proof, 120) : '';
+    const ent = (ex && ex.entities && ex.entities[0]) ? String(ex.entities[0]).trim() : '';
+    const numObj = (ex && ex.numbers || []).find(n => {
+      const v = String(n && n.value || '').trim();
+      if (!v || v.length > 12) return false;
+      if (!/^(?:[$€£]\d[\d.,]*(?:k|m|bn|b|\+)?|\d[\d.,]*(?:%|x|k|m|bn|b|\+)|\d{2,})$/i.test(v)) return false;
+      if (/^(?:19|20)\d\d$/.test(v)) return false;
+      const ctx = String(n && n.context || '');
+      if (new RegExp(`\\b(?:gpt|claude|gemini|llama|qwen|deepseek|mistral|grok|v)\\s*-?\\s*${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(ctx)) return false;
+      return true;
+    });
+    const cleanEnt = ent && ent.length >= 2 && ent.length <= 28 && !findJargon(ent) ? ent : '';
+    const cleanNum = numObj ? String(numObj.value).trim() : '';
+
+    const rawCands = [];
+    const pushCand = (tech, a, b, priority = 1) => {
+      if (!a || !b) return;
+      rawCands.push({ tech, a: clean(a), b: clean(b), priority });
     };
-    const out = []; const seen = new Set();
-    for (const id of techniques) { if (!build[id] || out.length >= max) continue; const text = build[id](); if (!text || seen.has(text)) continue; seen.add(text); out.push({ technique: id, text, score: scoreHook(text, id) }); }
+
+    // 1. User-authored take/proof (at most 2 fresh framings so user words anchor without duplicating all hooks)
+    if (take) {
+      pushCand('contrarian_reveal', take, proofLine || 'Most teams only discover that once real users hit edge cases', 4);
+      pushCand('story_open', `One pattern keeps repeating in production: ${lower1(stripEnd(take))}`, 'The fix starts with workflow discipline, not a bigger prompt', 3.4);
+    } else if (proofLine) {
+      pushCand('stakes_first', proofLine, 'Here is the operating lesson worth locking in before your next release', 3.6);
+    }
+
+    // 2. Concept-specific hooks matched to this exact post (highest topical specificity)
+    concepts.forEach((c, ci) => {
+      const bank = CONCEPT_HOOKS[c.id];
+      if (!bank || !bank.length) return;
+      const prio = 3.2 - ci * 0.35;
+      bank.forEach(([tech, a, b]) => pushCand(tech, a, b, prio));
+    });
+    if (CONCEPT_HOOKS[th.id] && !concepts.some(c => c.id === th.id)) {
+      CONCEPT_HOOKS[th.id].forEach(([tech, a, b]) => pushCand(tech, a, b, 2.2));
+    }
+
+    // 3. Entity / number anchored original hooks (rephrased, never verbatim source sentence)
+    if (cleanEnt && cleanNum) {
+      pushCand('specific_surprise', `${cleanEnt} just put a striking number on the board: ${cleanNum}`, 'The real lesson sits in the workflow discipline behind the headline', 2.9);
+      pushCand('scale_vs_gap', `${cleanNum} around ${cleanEnt} grabs every feed`, 'Yet most teams still skip the guardrails needed to replicate that outcome', 2.7);
+      pushCand('specific_surprise', `Everyone is quoting ${cleanNum} from ${cleanEnt} this week`, 'Very few teams are copying the operating habits that actually produced it', 2.6);
+    } else if (cleanEnt) {
+      pushCand('news_take', `${cleanEnt} just raised the bar again`, 'The smart move is testing one bounded workflow, not ripping out your stack', 2.5);
+      pushCand('news_take', `Look past the latest ${cleanEnt} headline for a second`, 'The durable product shift sits in how teams measure reliability, not the press release', 2.3);
+      pushCand('contrarian_reveal', `Every ${cleanEnt} update sparks a wave of rushed migrations`, 'Stronger teams run their own eval set first and keep calm', 2.2);
+    } else if (cleanNum) {
+      pushCand('scale_vs_gap', `${cleanNum} is the number grabbing attention right now`, 'The quiet gap is how few teams have the evals to hold that line at scale', 2.4);
+      pushCand('specific_surprise', `Forget the hype around ${cleanNum} for a moment`, 'Ask what actually breaks the week real users rely on it every day', 2.2);
+    }
+
+    // 4. Broad theme-aware technique pool (6+ distinct hooks per theme/technique, zero stale clichés)
+    const techBanks = {
+      contrarian_reveal: [
+        [`Most ${th.audience} still assume ${th.belief}`, 'In production, the opposite shows up by week two'],
+        [`The consensus among ${th.audience} is that ${th.belief}`, 'Real-world reliability usually comes from fixing the workflow around it'],
+        ['Buying better models rarely solves an operating problem', th.gap],
+        ['Teams keep tuning prompts for a problem that lives in the product design', 'Clear constraints, grounded inputs, and human review carry far more weight'],
+        ['The loudest AI debates miss the bottleneck sitting right in front of them', 'Execution fails on missing feedback loops, not missing ambition'],
+        ['Chasing novelty feels like momentum until renewal season arrives', 'Steady weekly habits beat flashy prototypes every single quarter']
+      ],
+      shift_observation: [
+        ['A quiet line just separated teams experimenting with AI from teams shipping it', 'One side talks capabilities; the other owns evals, latency, and trust'],
+        [`The standard for ${th.audience} moved faster than most playbooks`, 'Habits that worked in a demo barely survive real Monday traffic'],
+        ['Watch how seasoned AI teams spend their week compared to a year ago', 'Less time chasing launches, far more time hardening inputs and guards'],
+        ['The gap between solo AI power users and full-team adoption is widening', 'Turning one private shortcut into a shared workflow is the real craft'],
+        ['Capability stopped being the scarce resource on AI product teams', 'Sharp judgment on what to automate and where to pause took its place'],
+        ['Most teams learned the hard way that demos are not milestones', 'Repeat unprompted usage is the only scoreboard that holds up']
+      ],
+      stakes_first: [
+        [`Before you ${th.decision}, pressure-test the failure path first`, 'Happy-path screenshots never tell you how a product behaves under stress'],
+        ['One avoidable regression costs more trust than five features can earn back', 'Build your pass/fail checks before widening traffic past a small cohort'],
+        ['Speed magnifies whatever operating discipline you already have', 'With weak scoping and loose guards, AI only scales rework'],
+        ['Every unguarded shortcut you ship today becomes next quarter\'s cleanup', 'Tight boundaries take an hour now and save an entire sprint later'],
+        ['Ask one question before greenlighting the next AI initiative', 'How will a reviewer catch a wrong answer in under ten seconds?'],
+        ['Do not scale a workflow from one champion to fifty people on gut feel', 'Run twenty messy real inputs through it and grade every single result']
+      ],
+      scale_vs_gap: [
+        ['1 afternoon builds a flashy demo; 20 real test cases build a product', 'Almost every stalled rollout skipped the second half'],
+        ['90% of teams spend their energy picking the model', 'The other 10% win by designing the context, checks, and fallback UX'],
+        ['10 private prompts help 10 individuals move slightly faster', '1 shared, source-traced workflow transforms how an entire team ships'],
+        ['5 minutes on a bad failure log beats 5 hours debating strategy slides', 'Real user friction is always the clearest roadmap'],
+        ['100% accuracy is a myth with generative models', '100% clear recovery paths are completely within your control'],
+        ['3 clear guardrails outperform a 30-page policy document', 'Put rules in code and UX where people actually work']
+      ],
+      specific_surprise: [
+        ['20 graded rows of real customer data beat a 50-slide launch deck', 'Yet most teams still ship changes without a single regression check'],
+        ['14 days of repeat usage is the only launch metric I trust', 'Day-one applause fades fast the moment edge cases appear'],
+        ['1 irreversible mistake can undo 100 smooth automated runs', 'Always tie human approval directly to the blast radius'],
+        ['5 real user interviews prevent 5 weeks of automating the wrong step', 'Faster building never rescues fuzzy problem framing'],
+        ['2 minutes inspecting raw traces reveals more than 2 hours of guessing', 'Treat observability as part of the core product, not an afterthought'],
+        ['30 days after launch, most AI features quietly lose half their users', 'The ones that stick cut a recurring task inside an existing workflow']
+      ],
+      news_take: [
+        ['A fresh headline drops every week, yet the winning playbook barely budges', 'Tight scope, clean context, and measurable outcomes still decide who keeps users'],
+        ['Everyone reacts to the announcement; few stop to check their own constraints', 'Test what actually improves your core workflow before changing direction'],
+        ['Ignore the launch-day victory laps and inspect the day-thirty metrics', 'Durability under messy real traffic is the only verdict that counts'],
+        ['When the whole feed debates a single release, zoom back out to the user', 'Did the underlying workflow actually get faster, safer, or easier to trust?'],
+        ['New capabilities arrive fast; team habits adjust slowly', 'The advantage goes to leaders who turn noise into one repeatable experiment'],
+        ['Most breaking AI updates change the ceiling, not the floor', 'Your real risk still lives in unhandled edge cases and weak onboarding']
+      ],
+      story_open: [
+        ['"It worked great in the demo, so why did the team stop using it?"', 'That single question uncovers almost every real gap in AI product work'],
+        ['"Can we just put a stricter sentence in the system prompt?"', 'No — put the guardrail in code and show the user what happened'],
+        ['"Wait — how do we know the update did not break last week\'s wins?"', 'Silence in that room is the fastest case for a 20-row eval sheet'],
+        ['"Who approved sending that output straight to a customer?"', 'If nobody can answer in five seconds, the workflow needs a gate'],
+        ['"Two people love this tool; the other forty will not touch it."', 'That is not a model gap — that is a missing shared workflow'],
+        ['"We saved two hours drafting, then spent three checking for errors."', 'Inline source traces turn that equation around immediately']
+      ],
+      insider_access: [
+        ['Sitting through dozens of AI product reviews changed how I judge readiness', 'I skip the slick recording and ask to see the five ugliest failures'],
+        ['Across real teams shipping AI, one contrast jumps out within ten minutes', 'Builders measure failure rates; tourists collect benchmark screenshots'],
+        ['The sharpest product reviews I have joined this year lasted fifteen minutes', 'One live flow, twenty real inputs, and a blunt pass/fail scorecard'],
+        ['Watching operators adopt new AI workflows up close reveals a simple truth', 'People keep tools that feel predictable, not tools that try to sound clever'],
+        ['Every mature AI team I have seen eventually builds the same three habits', 'Clean input specs, replayable traces, and explicit human approval gates'],
+        ['Inside high-trust teams, AI launches look surprisingly calm', 'They roll out to ten users, fix what breaks, and only then invite everyone']
+      ]
+    };
+    Object.entries(techBanks).forEach(([tech, pairs]) => {
+      pairs.forEach(([a, b]) => pushCand(tech, a, b, 1.0));
+    });
+
+    const wantedOrder = (Array.isArray(techniques) && techniques.length ? techniques : ORDER);
+    const wantedRank = new Map(wantedOrder.map((id, i) => [id, wantedOrder.length - i]));
+    const variantBoost = variant === 'contrarian' ? { contrarian_reveal: 1.1, stakes_first: 0.5 }
+      : variant === 'playbook' ? { stakes_first: 0.9, scale_vs_gap: 0.8, specific_surprise: 0.7 }
+      : {};
+
+    // Deterministic jitter keyed by seed + variant + candidate index so posts & variants & regens rotate cleanly
+    const scored = rawCands.map((c, idx) => {
+      const jitter = (hashStr(`${s}|${variant}|${idx}|${c.a}`) % 1000) / 1000;
+      const tBoost = (wantedRank.get(c.tech) || 0) * 0.25 + (variantBoost[c.tech] || 0);
+      return { ...c, rank: c.priority + tBoost + jitter * 1.4 };
+    }).sort((a, b) => b.rank - a.rank);
+
+    // Format and apply hard quality + zero-overlap filter (NEVER relaxed)
+    const valid = [];
+    for (const c of scored) {
+      const text = twoLines(c.a, c.b);
+      if (text.length < 40 || text.length > 210) continue;
+      const ls = text.split('\n');
+      if (ls.length !== 2 || ls[0].length > 150 || ls[1].length > 150) continue;
+      if (findJargon(text) || findBanned(text)) continue;
+      if (srcText && checkSourceOverlap(text, srcText, 5).matchedPhrases.length > 0) continue;
+      valid.push({ tech: c.tech, text, l1: ls[0].trim().toLowerCase(), l2: ls[1].trim().toLowerCase() });
+    }
+
+    const out = [];
+    const extL1 = excludeL1 instanceof Set ? excludeL1 : new Set();
+    const extL2 = excludeL2 instanceof Set ? excludeL2 : new Set();
+    const localL1 = new Set();
+    const localL2 = new Set();
+    const usedTech = new Set();
+
+    const tryPick = (allowSameTech, allowExternal) => {
+      for (const c of valid) {
+        if (out.length >= max) break;
+        if (localL1.has(c.l1) || localL2.has(c.l2)) continue;
+        if (!allowExternal && (extL1.has(c.l1) || extL2.has(c.l2))) continue;
+        if (!allowSameTech && usedTech.has(c.tech)) continue;
+        localL1.add(c.l1);
+        localL2.add(c.l2);
+        usedTech.add(c.tech);
+        out.push({ technique: c.tech, text: c.text, score: scoreHook(c.text, c.tech) });
+      }
+    };
+    tryPick(false, false);
+    if (out.length < max) tryPick(true, false);
+    if (out.length < max) tryPick(false, true);
+    if (out.length < max) tryPick(true, true);
     return out;
   }
 
@@ -297,57 +647,292 @@ window.Signal50Converter = (() => {
 
   // ------------------------------------------------------------------ body + comment
   const POINT_LENSES = [
-    { id: 'prd', re: /\b(prd|prds|spec|specs|documenting everything|requirements doc|20-page)\b/i, shift: 'AI-era move: trade 20-page specs for a clickable prototype and a 20-row pass/fail eval so teams react to something real.' },
-    { id: 'factory', re: /\b(feature factory|implement the requirements|don['’]t ask why|ticket|backlog|output over outcome)\b/i, shift: 'AI-era move: generating code is cheap now — PM value sits in picking the right problem, owning failure modes, and driving adoption.' },
-    { id: 'waterfall', re: /\b(waterfall|initial phase|upfront|locked plan|big bang)\b/i, shift: 'AI-era move: probabilistic models break static specs — ship to a small opt-in cohort, inspect real outputs, and iterate weekly.' },
-    { id: 'roadmap', re: /\b(gantt|roadmap|timeline|milestone|date-driven|quarter)\b/i, shift: 'AI-era move: commit to measurable workflow outcomes, latency budgets, and quality gates instead of rigid feature dates.' },
-    { id: 'discovery', re: /\b(discovery|validate|customer|user research|interview|problem framing)\b/i, shift: 'AI-era move: faster coding only builds the wrong thing faster — validate the painful workflow before automating a single step.' },
-    { id: 'eval', re: /\b(eval|evals|accuracy|hallucinat|benchmark|regression|quality|test set|vibes)\b/i, shift: 'AI-era move: grade 20–30 real user prompts pass/fail and place a human check on the highest-stakes step.' },
-    { id: 'cost', re: /\b(token|cost|spend|bill|budget|margin|cache|cheap|small model|latency|read)\b/i, shift: 'AI-era move: split heavy reading from reasoning — route bulk files to fast, low-cost models and enforce ceilings in code.' },
-    { id: 'agent', re: /\b(agent|workflow|automate|tool call|mcp|orchestrat|pipeline|multiplayer|single-player)\b/i, shift: 'AI-era move: turn one power user\'s private prompt into a shared team workflow with clear inputs, source traces, and human sign-off.' },
-    { id: 'career', re: /\b(resume|hiring|job|career|portfolio|github|degree|interview|callback|skill)\b/i, shift: 'AI-era move: hiring panels filter for visible proof — one live browser tool and a 20-row eval note beat buzzword-heavy resumes.' },
-    { id: 'learn', re: /\b(course|learn|tutorial|bootcamp|docs|academy|guide|study)\b/i, shift: 'AI-era move: skip passive lecture queues — pick one official lab guide and ship a working mini-workflow this weekend.' },
-    { id: 'context', re: /\b(prompt|context|memory|rag|citation|source|trace|grounding)\b/i, shift: 'AI-era move: most "model failures" are context failures — clean the inputs and trace every key figure back to a source line.' },
-    { id: 'prototype', re: /\b(prototype|demo|ship|build|mvp|vibe cod|experiment)\b/i, shift: 'AI-era move: demos take an afternoon; durable products need clear guardrails, fast feedback loops, and repeat weekly usage.' },
-    { id: 'org', re: /\b(leader|exec|strategy|org|culture|adopt|resist|stakeholder|alignment|direction)\b/i, shift: 'AI-era move: adoption starts when one team saves real hours on a weekly task they dread — not from a top-down AI manifesto.' }
+    {
+      id: 'security', weight: 1.35,
+      re: /\b(cyber|security|vuln(?:erabilit(?:y|ies))?|code red|permission|sandbox|least privilege|authz?|prompt injection|attack surface|breach|soc ?2|compliance|secret|credential|exfiltrat|exploit|lock ?down|shut down|patch)\b/i,
+      label: 'Security debt comes due',
+      shifts: [
+        'Fast AI adoption multiplies unreviewed permissions and tool scopes — lock down least-privilege access, sandbox execution, and audit every write path.',
+        'Treat every model tool call like an untrusted client: enforce strict allowlists, short-lived credentials, and explicit approval before touching production data.',
+        'Teams that bolted agents onto shared API keys are hitting code-red cleanup now. Ship permission boundaries alongside the first prototype, not six months later.'
+      ]
+    },
+    {
+      id: 'harness', weight: 1.35,
+      re: /\b(harness|scaffold(?:ing)?|wrapper|still so dumb|orchestrat\w*|tool[- ]use|retry loop|state machine|eval loop|runtime|guardrail|steering|control plane|control loop)\b/i,
+      label: 'The harness beats the checkpoint',
+      shifts: [
+        'Raw model intelligence keeps climbing while unguided runs still stumble — tight state management, tool constraints, and recovery loops do the real heavy lifting.',
+        'Before swapping to a newer model, tighten the wrapper around it: clean context windows, deterministic checks between steps, and clear failure exits.',
+        'Strong teams stop asking how smart the model looks on a benchmark and start investing in the scaffolding that makes it predictable at 9 a.m. Monday.'
+      ]
+    },
+    {
+      id: 'reflection', weight: 1.25,
+      re: /\b(reflections?|year in review|comes to an end|coming to an end|end of (?:the )?year|looking back|lessons? from|what i learned|hindsight|2025|2026|2027|over the past year|this past year)\b/i,
+      label: 'Compounding lessons over hype',
+      shifts: [
+        'Strip away the headline launches from the past twelve months and the durable edge stayed boring: clear problem framing, tight evals, and repeatable team habits.',
+        'The tools we celebrated six months ago have already rotated; the operating instincts that survived are workflow clarity, failure ownership, and user trust.',
+        'End-of-year scorecards look very different from launch-day excitement — only workflows people open every single week actually moved the business.'
+      ]
+    },
+    {
+      id: 'coding', weight: 1.25,
+      re: /\b(coding agent|staff eng|senior eng|pull request|code review|repo(?:sitor(?:y|ies))?|vibe cod\w*|cursor|claude code|codex|copilot|ide|refactor|codebase|compiler|typescript|python|git\b)\b/i,
+      label: 'Code generation shifts review',
+      shifts: [
+        'When writing code gets near-instant, review discipline, architecture judgment, and automated test coverage become the real engineering bottleneck.',
+        'AI coding tools boost throughput fastest on well-scoped changes with clear specs and tight tests — hand them a messy repo and they multiply subtle debt.',
+        'The winning workflow is not blind autopilot; it is crisp task slicing, deterministic CI checks, and senior eyes on system boundaries.'
+      ]
+    },
+    {
+      id: 'pricing', weight: 1.25,
+      re: /\b(pricing|per[- ]seat|seats?\b|usage[- ]based|outcome[- ]based|gross margin|unit economics|saas|renewal|churn|arr\b|acv\b|roi\b|payback|monetiz)\b/i,
+      label: 'Pricing must match value',
+      shifts: [
+        'When one automated workflow does the work of five logins, per-seat pricing erodes your own upside — tie billing to completed work or measurable throughput.',
+        'Healthy AI unit economics require pairing transparent usage caps with clear customer ROI so heavier adoption strengthens both retention and margin.',
+        'Finance teams now scrutinize AI renewals against real hours saved; surface concrete outcome receipts inside the product instead of relying on novelty.'
+      ]
+    },
+    {
+      id: 'ux', weight: 1.2,
+      re: /\b(ux\b|user experience|interface|design(?:er|ing)?|chat box|chatbot|friction|invisible|onboarding|blank page|inline|latency feels|streaming|canvas)\b/i,
+      label: 'Design past the chat box',
+      shifts: [
+        'A blank text box pushes all the cognitive load onto the user — embed AI directly inside the decision surface with smart defaults and one-click edits.',
+        'Great AI interfaces hide model complexity and surface confidence clearly: show what ran, highlight uncertain fields, and make correcting a mistake effortless.',
+        'Users rarely want another conversation tab; they want the tedious twenty-minute step collapsed into a reviewable result inside the tool they already open.'
+      ]
+    },
+    {
+      id: 'trust', weight: 1.2,
+      re: /\b(trust|human[- ]in[- ]the[- ]loop|undo|override|audit(?:abilit|able| trail)?|rollback|blast radius|irreversible|reliab(?:le|ility)|calibrat|accountab|sign[- ]off|approval gate)\b/i,
+      label: 'Calibrate trust by blast radius',
+      shifts: [
+        'Put human approval gates only on irreversible actions — auto-draft the low-risk work and offer instant undo so speed and confidence grow together.',
+        'One silent wrong action erases ten saved hours. Make every assumption inspectable, keep an audit trail, and let users override cleanly without starting over.',
+        'Trust is earned through predictability, not perfection: show clear boundaries on what the system can handle and hand off cleanly when certainty drops.'
+      ]
+    },
+    {
+      id: 'prd', weight: 1.2,
+      re: /\b(prd|prds|spec|specs|documenting everything|requirements doc|20-page|design doc)\b/i,
+      label: 'Prototypes over heavy specs',
+      shifts: [
+        'Trade 20-page static specs for a clickable prototype and a 20-row pass/fail eval so stakeholders react to real behavior instead of abstract prose.',
+        'A short problem memo paired with a working demo surfaces edge cases in one hour that a month of document comments will miss.',
+        'For probabilistic products, the clearest spec you can write is twenty concrete inputs with explicit pass/fail grading rules.'
+      ]
+    },
+    {
+      id: 'factory', weight: 1.2,
+      re: /\b(feature factory|implement the requirements|don['’]t ask why|ticket|backlog|output over outcome|story points|velocity)\b/i,
+      label: 'Outcomes over raw output',
+      shifts: [
+        'Generating features is cheap now — PM value sits in choosing the right problem, owning failure modes, and proving repeat customer adoption.',
+        'Shipping twice as many tickets with AI only accelerates waste unless every release is tied to a measurable workflow outcome.',
+        'Measure your team by friction removed and weekly retention, not the length of the sprint changelog.'
+      ]
+    },
+    {
+      id: 'waterfall', weight: 1.15,
+      re: /\b(waterfall|initial phase|upfront|locked plan|big bang|six[- ]month plan)\b/i,
+      label: 'Tight loops over locked plans',
+      shifts: [
+        'Probabilistic models break rigid upfront plans — ship to a small opt-in cohort, inspect real outputs, and refine prompts and guards weekly.',
+        'Big-bang launches hide edge cases until reputation is on the line; short learning cycles with real customer inputs compound much faster.',
+        'Treat the first release as a controlled field study: capture failures, turn them into eval cases, and widen rollout only as quality climbs.'
+      ]
+    },
+    {
+      id: 'roadmap', weight: 1.15,
+      re: /\b(gantt|roadmap|timeline|milestone|date[- ]driven|quarter|annual plan)\b/i,
+      label: 'Outcome-led roadmaps',
+      shifts: [
+        'Commit to measurable workflow outcomes, latency budgets, and quality gates instead of rigid feature dates written before testing the model.',
+        'When underlying capabilities shift every quarter, keep the customer problem fixed and leave the exact technical path flexible.',
+        'Anchor quarterly reviews on pass-rate targets and repeat adoption rather than checking off boxes for features users ignore.'
+      ]
+    },
+    {
+      id: 'discovery', weight: 1.15,
+      re: /\b(discovery|validate|customer interview|user research|problem framing|pain point|jobs to be done)\b/i,
+      label: 'Validate before automating',
+      shifts: [
+        'Faster building only delivers the wrong product faster — validate the painful weekly workflow before automating a single step.',
+        'Shadow five real users completing the task manually first; the weird workarounds they skip mentioning in surveys are where AI fails.',
+        'Automating a broken process just produces messy outputs at higher speed. Simplify the step, then decide what the model should own.'
+      ]
+    },
+    {
+      id: 'eval', weight: 1.25,
+      re: /\b(eval|evals|accuracy|hallucinat\w*|benchmark|regression|quality gate|test set|golden set|vibes|grading|rubric)\b/i,
+      label: 'Evals beat shipping on vibes',
+      shifts: [
+        'Grade 20 to 30 real user prompts pass/fail before every release, and rerun them automatically whenever a prompt or model changes.',
+        'Public benchmarks tell you what a model can do in a lab; a small spreadsheet of your own ugly customer edge cases tells you if it is safe to ship.',
+        'Every production bug should become a permanent regression case so the exact same failure never slips past twice.'
+      ]
+    },
+    {
+      id: 'cost', weight: 1.25,
+      re: /\b(token|tokens|cost|spend|bill|budget|cache|caching|cheap|small model|latency|p95|inference|rate limit|expensive)\b/i,
+      label: 'Guard tokens in code',
+      shifts: [
+        'Split heavy reading from deep reasoning — route bulk intake to fast, low-cost models and enforce payload ceilings in code rather than polite prompt notes.',
+        'Cache repeated system instructions, trim bloated history loops, and measure cost per completed task before assuming you need a smaller model.',
+        'Rerun your pass/fail evals after every model downgrade so lower inference bills never quietly erode customer quality.'
+      ]
+    },
+    {
+      id: 'context', weight: 1.15,
+      re: /\b(prompt|context|memory|rag\b|citation|source|trace|grounding|retrieval|chunk|hallucinat)\b/i,
+      label: 'Context drives accuracy',
+      shifts: [
+        'Most apparent model errors are actually missing or noisy context — tighten retrieval, prune stale notes, and trace every key figure back to a source line.',
+        'Give the model fewer, sharper facts rather than dumping an entire folder; clean input boundaries lift accuracy and cut latency at the same time.',
+        'Inline citations let reviewers verify an answer in seconds instead of re-reading forty pages to decide whether to believe it.'
+      ]
+    },
+    {
+      id: 'career', weight: 1.2,
+      re: /\b(resume|resumes|hiring|get hired|got hired|job (?:search|market|title|hunt|offer|interview|application)|career|careers|portfolio|interview(?:s|ing)?|callback|callbacks|promotion|layoff|layoffs|salary|recruiter|recruiters|cs degree|ai pm role)\b/i,
+      label: 'Proof of work over titles',
+      shifts: [
+        'Hiring panels filter for visible proof — one live browser tool paired with a 20-row eval note travels farther than a buzzword-heavy resume.',
+        'Translate prior ownership into AI-ready signals: scoping fuzzy problems, setting quality bars, pricing error risk, and driving real team adoption.',
+        'In frontier PM loops, panels test how you reason through trade-offs between quality, speed, cost, and user trust under ambiguity.'
+      ]
+    },
+    {
+      id: 'learn', weight: 1.15,
+      re: /\b(course|courses|learn|tutorial|bootcamp|docs|documentation|academy|guide|study|certificate|curriculum|free)\b/i,
+      label: 'Build instead of binge-watching',
+      shifts: [
+        'Skip passive lecture queues — open one primary lab guide and ship a tiny working workflow against a real task this weekend.',
+        'One afternoon debugging real inputs teaches more about context, latency, and failure modes than ten hours of polished explainer slides.',
+        'Keep a short build log of what you shipped and what broke; that record doubles as both your study notes and your portfolio.'
+      ]
+    },
+    {
+      id: 'org', weight: 1.05,
+      re: /\b(leader|exec|strategy|org\b|culture|adopt|adoption|resist|stakeholder|alignment|direction|rollout|multiplayer|single[- ]player)\b/i,
+      label: 'Turn solo tricks into team habits',
+      shifts: [
+        'Real adoption starts when one team saves hours on a weekly task they dread — never from a top-down manifesto slide.',
+        'Package a power user\'s private prompt into a shared workflow with fixed inputs, a clean output template, and clear ownership.',
+        'Celebrate reduced rework and faster turnaround, not raw tool sign-ups; login counts tell you nothing about durable behavior change.'
+      ]
+    },
+    {
+      id: 'prototype', weight: 0.95,
+      re: /\b(prototype|demo|demos|ship|mvp|experiment|hackathon|weekend)\b/i,
+      label: 'Close the demo-to-prod gap',
+      shifts: [
+        'Impressive demos take an afternoon; dependable products need clear guardrails, fast feedback loops, and repeat weekly usage.',
+        'The hardest ten percent of any AI feature is handling weird inputs, partial failures, and graceful fallbacks when confidence is low.',
+        'Judge a prototype by whether someone returns to use it unprompted on day fourteen, not by the applause on day one.'
+      ]
+    },
+    {
+      id: 'agent', weight: 0.9,
+      re: /\b(agent|agents|agentic|workflow|workflows|automate|automation|tool call|mcp\b|pipeline|autonom\w*)\b/i,
+      label: 'Scope autonomy narrowly',
+      shifts: [
+        'Start agents on narrow, repeatable steps with clear inputs and replayable logs before granting them open-ended multi-step authority.',
+        'Log every tool call, input, and decision so failures can be reproduced and fixed systematically instead of guessed at.',
+        'Reliable workflows keep deterministic code in charge of rules and permissions, using the model only where judgment actually adds value.'
+      ]
+    }
   ];
-  const FALLBACK_SHIFTS = {
+
+  function extractConcepts(ex, max = 6) {
+    if (!ex) return [];
+    const hookTxt = String(ex.hook || '');
+    const bodyTxt = `${(ex.points || []).join(' ')} ${ex.text || ''}`;
+    const scored = [];
+    for (const lens of POINT_LENSES) {
+      const re = new RegExp(lens.re.source, 'gi');
+      const hHits = (hookTxt.match(re) || []).length;
+      const bHits = (bodyTxt.match(re) || []).length;
+      if (hHits === 0 && bHits === 0) continue;
+      const score = (hHits * 2.5 + Math.min(bHits, 6)) * (lens.weight || 1);
+      scored.push({ lens, score });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, max).map(x => x.lens);
+  }
+
+  const FALLBACK_ITEMS = {
     pm: [
-      'AI-era move: write the 20-row pass/fail eval before writing the spec so quality is concrete from day one.',
-      'AI-era move: test a working prototype with real users before locking engineering time into a long roadmap.',
-      'AI-era move: measure repeat weekly adoption and time saved, not how many AI features shipped.',
-      'AI-era move: put human review gates only on irreversible decisions so speed and trust scale together.',
-      'AI-era move: make the trade-off explicit — speed, cost, and error tolerance are product calls, not just engineering details.'
+      { title: 'Eval before spec', detail: 'Write a 20-row pass/fail check before drafting the spec so quality is concrete from day one.' },
+      { title: 'Prototype with real users', detail: 'Put a clickable version in front of customers before locking engineering time into a quarter-long roadmap.' },
+      { title: 'Track repeat weekly usage', detail: 'Measure sustained adoption and hours saved rather than counting how many AI features shipped.' },
+      { title: 'Gate irreversible calls', detail: 'Place human review only on high-stakes steps so speed and user confidence scale together.' },
+      { title: 'Own the product trade-off', detail: 'Speed, cost, and error tolerance are explicit product decisions — never leave them buried in defaults.' }
     ],
     agents: [
-      'AI-era move: trace every tool call and input so failures can be fixed systematically instead of guessed at.',
-      'AI-era move: gate irreversible actions with human approval while letting low-risk drafting run automatically.',
-      'AI-era move: package the workflow with fixed inputs and a clean output template so the whole team can run it.',
-      'AI-era move: add a 20-case eval check before expanding an agent from one power user to the whole org.',
-      'AI-era move: pair fast reader models for intake with stronger models only where judgment actually matters.'
+      { title: 'Trace every tool call', detail: 'Record inputs, actions, and outputs so every failure can be replayed and fixed instead of guessed at.' },
+      { title: 'Gate high-stakes actions', detail: 'Require human approval before writes or external sends while letting low-risk drafting run automatically.' },
+      { title: 'Standardize team inputs', detail: 'Wrap a working flow in fixed inputs and a predictable output format so anyone on the team can trust it.' },
+      { title: 'Test before scaling out', detail: 'Run a 20-case pass/fail check before moving an agent from one champion to the full org.' },
+      { title: 'Route work by difficulty', detail: 'Use fast reader models for intake and reserve stronger models strictly for final judgment.' }
     ],
     cost: [
-      'AI-era move: measure reading tokens separately from reasoning tokens before touching a single prompt.',
-      'AI-era move: cache repeated system context and block oversized file reads in code rather than polite prompt rules.',
-      'AI-era move: set a per-task latency and cost ceiling so usage growth improves margin instead of eroding it.',
-      'AI-era move: route classification and extraction to smaller models and reserve frontier models for final synthesis.',
-      'AI-era move: rerun your pass/fail evals after every model downgrade so savings never quietly break quality.'
+      { title: 'Separate read from reason', detail: 'Measure intake tokens apart from synthesis tokens before editing a single line of the prompt.' },
+      { title: 'Cap payload sizes in code', detail: 'Block oversized file reads and trim retry loops programmatically instead of asking the model politely.' },
+      { title: 'Set per-task budgets', detail: 'Define clear latency and spend ceilings so rising adoption improves margin instead of eroding it.' },
+      { title: 'Tier your model routing', detail: 'Send extraction and classification to smaller models and keep frontier models for complex synthesis.' },
+      { title: 'Guard every downgrade', detail: 'Rerun pass/fail evals after swapping to a cheaper model so savings never quietly break quality.' }
+    ],
+    evals: [
+      { title: 'Start with 20 real cases', detail: 'Pull twenty messy examples from actual users and score each pass/fail before tuning prompts.' },
+      { title: 'Run checks on every PR', detail: 'Automate regression tests inside the release loop instead of running manual audits once a quarter.' },
+      { title: 'Capture every field failure', detail: 'Turn each real user bug into a permanent test row so fixed errors stay fixed.' },
+      { title: 'Grade behavior, not prose', detail: 'Check accuracy, formatting, and tool-call safety rather than whether the reply sounds polished.' },
+      { title: 'Pair metrics with review', detail: 'Automated judges catch drift fast, while weekly human inspection spots subtle blind spots.' }
     ],
     career: [
-      'AI-era move: pair every resume claim with one live link that proves you can frame a problem and ship a working workflow.',
-      'AI-era move: translate prior non-AI ownership into AI-ready muscles — scoping ambiguity, quality checks, and customer adoption.',
-      'AI-era move: publish a plain-English 20-row eval sheet beside your side project so hiring managers see product judgment fast.',
-      'AI-era move: practice pricing error blast radius and model trade-offs out loud — that is what frontier loops actually test.',
-      'AI-era move: build in public with real users instead of collecting another passive certificate.'
+      { title: 'Link one shipped build', detail: 'Pair resume claims with a live tool that proves you can frame a problem and deliver a working workflow.' },
+      { title: 'Reframe prior ownership', detail: 'Show how past scoping, quality bars, and rollout wins translate directly to AI product judgment.' },
+      { title: 'Attach a plain eval sheet', detail: 'Include a short 20-row pass/fail rubric beside your project so hiring managers see rigor fast.' },
+      { title: 'Practice explicit trade-offs', detail: 'Rehearse explaining blast radius, cost ceilings, and latency calls out loud — that is what loops test.' },
+      { title: 'Ship for real feedback', detail: 'Put a small workflow in front of five real users instead of collecting another passive certificate.' }
+    ],
+    learning: [
+      { title: 'Start with primary docs', detail: 'Read official guides from the teams shipping the models before buying a repackaged overview.' },
+      { title: 'Ship one weekend flow', detail: 'Build against one real recurring task so you hit actual context, latency, and edge-case lessons.' },
+      { title: 'Debug your own outputs', detail: 'Grading twenty runs of your own mini-tool teaches faster than watching five hours of tutorials.' },
+      { title: 'Keep a crisp build log', detail: 'Write three lines after each experiment: what you tried, what broke, and what changed next.' },
+      { title: 'Focus on durable habits', detail: 'Frameworks rotate quickly; problem framing, evals, and grounding carry across every stack.' }
+    ],
+    launch: [
+      { title: 'Test on your own data', detail: 'Run any new release against your internal pass/fail suite before trusting a launch-day chart.' },
+      { title: 'Check latency and spend', detail: 'Measure real-world response time and cost per task alongside accuracy before switching traffic.' },
+      { title: 'Keep routing swappable', detail: 'Abstract model calls behind a clean interface so upgrades take hours instead of a rewrite.' },
+      { title: 'Move one workflow first', detail: 'Migrate a single bounded task, observe it for a week, and expand only after results hold up.' },
+      { title: 'Fix workflows before models', detail: 'Often a cleaner input or sharper guardrail beats jumping to the newest checkpoint.' }
+    ],
+    writing: [
+      { title: 'Lead with earned tension', detail: 'Open on a real decision or concrete mistake readers recognize immediately, not a warm-up line.' },
+      { title: 'Write in your own words', detail: 'Keep only the core takeaway from your research and rebuild every sentence from your own experience.' },
+      { title: 'Cut predictable phrasing', detail: 'If a reader can finish a sentence before reading it, trim it or replace it with a sharper example.' },
+      { title: 'Favor airy mobile beats', detail: 'Break dense paragraphs into crisp one- and two-line thoughts so readers stay to the closing line.' },
+      { title: 'End with one real question', detail: 'Close with a crisp synthesis and a specific question that invites peers to share how they operate.' }
     ],
     general: [
-      'AI-era move: start with one repeatable weekly bottleneck instead of a broad strategy deck.',
-      'AI-era move: turn subjective quality checks into a 20-row pass/fail eval table tested on real inputs.',
-      'AI-era move: trace key outputs back to source lines so reviewers catch mistakes in seconds.',
-      'AI-era move: put a human sign-off gate on high-stakes steps and automate the busywork around it.',
-      'AI-era move: track repeat weekly usage and hours saved so value is visible beyond the first demo.'
+      { title: 'Pick one weekly bottleneck', detail: 'Start with a single repeatable task your team dreads instead of a broad strategy deck.' },
+      { title: 'Define pass/fail quality', detail: 'Turn vague quality debates into a 20-row grading table tested against real customer inputs.' },
+      { title: 'Trace outputs to sources', detail: 'Link key claims back to primary source lines so reviewers can verify accuracy in seconds.' },
+      { title: 'Protect high-stakes steps', detail: 'Put a human approval gate on irreversible actions and automate the routine prep work around it.' },
+      { title: 'Measure repeat adoption', detail: 'Track weekly return usage and hours saved so real impact stays visible well past the first demo.' }
     ]
   };
+  const FALLBACK_SHIFTS = Object.fromEntries(Object.entries(FALLBACK_ITEMS).map(([k, arr]) => [k, arr.map(x => `AI-era move: ${lower1(x.detail)}`)]));
+
   function angleStartersFor(ex, item) {
     const g = classifyGoal(item || {});
     const th = (ex && ex.theme) ? ex.theme.id : 'general';
@@ -365,34 +950,39 @@ window.Signal50Converter = (() => {
       { id: 'career', label: '🧭 AI Career angle', text: 'This is exactly what separates callbacks from silence in AI PM interviews right now: panels look for shipped prototypes, clear evals, and sharp problem framing over buzzwords.' }
     ].sort((a, b) => (g.track.includes('SMB') && a.id === 'smb' ? -1 : g.track.includes('Career') && a.id === 'career' ? -1 : 0));
   }
-  function enrichPoint(rawPoint, idx, themeId, isAntiPattern, usedLenses) {
+  function enrichPoint(rawPoint, idx, themeId, isAntiPattern, usedLenses, seed = 0) {
     const cleanP = clean(stripEnd(rawPoint));
-    const split = cleanP.match(/^([^:—–-]{2,46})\s*(?::|—|–|\s-\s)\s*(.+)$/);
-    let title, detail;
-    if (split) {
-      title = cap(stripEnd(split[1]));
-      detail = endDot(cap(split[2]));
-    } else {
-      const ws = words(cleanP);
-      title = ws.length <= 7 ? cap(stripEnd(cleanP)) : cap(stripEnd(ws.slice(0, 6).join(' ')));
-      detail = ws.length <= 7 ? '' : endDot(cleanP);
-    }
-    let shift = '';
+    const used = usedLenses || new Set();
+    let bestLens = null;
+    let bestWeight = -1;
     for (const lens of POINT_LENSES) {
-      if (!usedLenses.has(lens.id) && lens.re.test(cleanP)) {
-        shift = lens.shift;
-        usedLenses.add(lens.id);
-        break;
+      if (used.has(lens.id)) continue;
+      const hits = (cleanP.match(new RegExp(lens.re.source, 'gi')) || []).length;
+      if (hits > 0) {
+        const w = hits * (lens.weight || 1);
+        if (w > bestWeight) { bestWeight = w; bestLens = lens; }
       }
     }
-    if (!shift) {
-      const pool = FALLBACK_SHIFTS[themeId] || FALLBACK_SHIFTS.general;
-      shift = pool[idx % pool.length];
+    if (bestLens) {
+      used.add(bestLens.id);
+      return {
+        title: bestLens.label,
+        detail: pickBy(bestLens.shifts, seed, idx)
+      };
     }
-    const detailLine = detail
-      ? (isAntiPattern && split ? `Old pattern: ${lower1(detail)} ${shift}` : `${detail} ${shift}`)
-      : shift;
-    return { title, detail: detailLine };
+    const primaryPool = FALLBACK_ITEMS[themeId] || FALLBACK_ITEMS.general;
+    const combined = primaryPool.concat(FALLBACK_ITEMS.general);
+    const start = Math.abs(Math.floor(seed + idx)) % primaryPool.length;
+    for (let step = 0; step < combined.length; step++) {
+      const cand = combined[(start + step) % combined.length];
+      const key = 'fb:' + cand.title;
+      if (!used.has(key)) {
+        used.add(key);
+        return { title: cand.title, detail: cand.detail };
+      }
+    }
+    const fb = pickBy(FALLBACK_ITEMS.general, seed, idx);
+    return { title: fb.title, detail: fb.detail };
   }
   // ------------------------------------------------------------------ originality, structure & AI Product Leader lens
   const AI_LEADER_PROMPT_BLOCK = `AI PRODUCT LEADER OPERATING LENS (THINK & WRITE LIKE A PEER, NEVER A SUMMARIZER):
@@ -466,74 +1056,191 @@ window.Signal50Converter = (() => {
     return out.replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  function leaderOpenersFor(thId, claim, isAntiPattern) {
-    const cleanClaim = endDot(cap(claim));
+  function pickBy(arr, seed, offset = 0) {
+    if (!arr || !arr.length) return '';
+    return arr[Math.abs(Math.floor(seed + offset)) % arr.length];
+  }
+
+  function leaderOpenersFor(thId, concepts, isAntiPattern, seed = 0) {
     const mirror = {
-      pm: isAntiPattern
-        ? `AI did not eliminate the product mindset — it removed the buffer that hid weak product habits.`
-        : `Building AI products forces a faster, sharper version of product management than traditional software ever did.`,
-      agents: `Most teams can wire up an impressive agent demo in an afternoon. Turning it into a system people trust every week is a completely different discipline.`,
-      cost: `When an AI bill jumps unexpectedly, teams reach for a cheaper model. Usually the model is not the leak — the workflow feeding it is.`,
-      evals: `Shipping an AI feature without an eval suite is like pushing production code without tests — the happy path always looks great right up until real users arrive.`,
-      career: `The job title says AI Product Manager, yet the hiring bar has quietly moved far past slide decks and buzzwords.`,
-      learning: `The best AI education right now is not sitting behind an expensive course paywall. It is sitting in primary docs and small shipped workflows.`,
-      launch: `Every week brings a headline-grabbing model launch. Very few of those launches actually change what breaks inside real products.`,
-      writing: `AI made it effortless to generate fluent paragraphs. That raised the premium on actually knowing what you are arguing.`
+      security: [
+        'Fast AI adoption just handed every engineering org a massive security bill — and most teams are only opening the envelope now.',
+        'When code and workflows ship ten times faster, unreviewed vulnerability debt multiplies at the exact same rate.',
+        'The quietest bottleneck in AI products this year was not model quality. It was locking down permissions, tool scopes, and exposed attack surfaces.'
+      ],
+      harness: [
+        'Frontier models are already smart enough to surprise senior engineers. Without a solid harness around them, they still fail on basic tasks.',
+        'Raw model capability keeps climbing while real-world reliability lags behind — because the harness, not the checkpoint, does the heavy lifting.',
+        'Handing a strong model a messy workflow produces confident mistakes. Wrap that same model in tight scaffolding and everything changes.'
+      ],
+      reflection: [
+        'Looking back on a full year of shipping AI products, the biggest surprises were never the benchmark announcements — they were the habits that broke in production.',
+        'After watching teams ship, stall, and rebuild AI workflows all year, a handful of hard operational lessons stand out clearly.',
+        'The year started with debates over which model would win. It ended with teams realizing discipline around workflows and evals decides everything.'
+      ],
+      pm: [
+        isAntiPattern ? 'AI did not eliminate the product mindset — it stripped away the slow cycles that used to hide weak product habits.' : 'Shipping AI products demands tighter product judgment than deterministic software ever did.',
+        'When generating output gets nearly free, the scarce skill on a product team is deciding what never deserves to be built.',
+        'Faster execution exposes fuzzy thinking almost immediately. The strongest PMs now spend less time writing specs and more time defining pass/fail quality.',
+        'AI compressed the time from idea to clickable prototype into hours — which makes problem framing and customer adoption the real differentiators.'
+      ],
+      agents: [
+        'An agent that succeeds once on a clean prompt is a party trick. An agent a team depends on every Monday morning is a product.',
+        'Teams keep adding more tools to their agents when the real failure is missing boundaries, unclear state, and zero replayability.',
+        'The gap between an autonomous agent pitch and a dependable daily workflow almost always comes down to how it handles edge cases.',
+        'Every agent team eventually learns the same lesson: users will forgive a slower flow long before they forgive a silent wrong action.'
+      ],
+      cost: [
+        'When an AI bill spikes unexpectedly, instinct says swap to a cheaper model. Usually the leak sits inside the workflow feeding it.',
+        'Inference spend rarely blows up because of final answers. It blows up because unguarded loops keep re-reading massive files.',
+        'Healthy AI margins come from architecture, not wishful thinking: route routine reading cheaply and guard every retry in code.'
+      ],
+      evals: [
+        'Shipping an AI change without an eval suite feels fast for about a week — right until a silent regression breaks a workflow users rely on.',
+        'Prompt tweaks without pass/fail test cases are guesswork dressed up as iteration.',
+        'Every serious AI team reaches the same turning point: replacing "looks good to me" with twenty concrete inputs graded pass or fail.'
+      ],
+      career: [
+        'The job title still reads Product Manager, yet the interview bar quietly shifted to working prototypes, plain-English evals, and real trade-offs.',
+        'Hiring panels have gotten much better at spotting candidates who talk about AI versus operators who have actually shipped with it.',
+        'A polished resume used to carry PM candidates to the final round. Today, one working weekend tool with clear failure analysis travels much farther.'
+      ],
+      learning: [
+        'The strongest AI education right now is not locked inside a pricey bootcamp. It sits inside primary documentation and small shipped builds.',
+        'Watching ten hours of AI explainers feels productive. Shipping one messy workflow against real files teaches you far more in an afternoon.',
+        'Most people collect AI tutorials when they actually need one concrete problem, a strict rubric, and twenty real test cases.'
+      ],
+      launch: [
+        'Every week brings another loud model release. Only a tiny fraction actually change what succeeds or breaks inside your product.',
+        'Benchmark leaderboards move fast; the messy workflow constraints inside customer organizations move slowly.',
+        'The sharpest product teams treat a new model launch as an input to their own eval suite — never as a reason to rewrite the roadmap.'
+      ],
+      writing: [
+        'AI made fluent prose nearly free. That immediately raised the value of a point of view you actually tested yourself.',
+        'The easier it gets to produce ten clean paragraphs, the faster readers abandon writing that says nothing surprising.',
+        'Clear writing is still a proxy for clear product thinking — especially when anyone can ask a model to pad a weak memo.'
+      ],
+      general: [
+        'Moving from an exciting AI experiment to a dependable product is less about clever prompts and more about boring operational rigor.',
+        'Every team can show an impressive AI demo in a meeting. Very few have wired one into a weekly workflow people refuse to give up.',
+        'The loudest debates in AI are about model weights. The real wins are happening in workflow design, verification, and user trust.'
+      ]
     };
     const contrarian = {
-      pm: `Unpopular product take: AI does not lower the bar for PMs — it makes average "ticket-taker" PM work obsolete twice as fast.`,
-      agents: `Unpopular take from shipping agent workflows: autonomy is rarely the first feature users want. Predictability and auditability are.`,
-      cost: `Stop cutting intelligence to fix your inference bill. Fix the bloated context and unguarded reads first — you will save more without degrading quality.`,
-      evals: `Chasing zero hallucinations is a trap. Great AI product leaders design around the exact blast radius of the 3% that will still be wrong.`,
-      career: `Hot take: another AI certificate will not get you hired into an AI PM role. One working weekend prototype with a 20-row eval sheet will.`,
-      learning: `Passive learning is the easiest way to feel busy while falling behind in AI. Ten hours of videos cannot beat one workflow tested on real inputs.`,
-      launch: `Switching models every time a leaderboard moves is not strategy — it is thrash. Your real moat is your eval set and adoption loop.`,
-      writing: `If a reader can predict your next sentence, AI could have written the whole post — and nobody is going to finish it.`
+      security: [
+        'Unpopular view: slowing down for a security pause after a year of AI-assisted shipping is not bureaucracy — it is the price of staying trustworthy.',
+        'Hot take: shipping agentic workflows without strict permission boundaries is technical debt you pay back in public.'
+      ],
+      harness: [
+        'Stop waiting for the next model release to rescue a shaky workflow. Ninety percent of the time, the missing piece is the harness around the model you already have.',
+        'Hot take: a strong engineer with a disciplined harness beats a bigger model bolted onto a sloppy prompt every single week.'
+      ],
+      reflection: [
+        'Everyone writes tidy year-end AI predictions. The far more useful exercise is naming the assumptions that quietly fell apart in production.',
+        'Hot take: the biggest AI story of the year was not intelligence — it was how few teams knew how to operationalize what already existed.'
+      ],
+      pm: [
+        'Unpopular product take: AI does not lower the bar for PMs — it makes passive ticket-taking obsolete twice as fast.',
+        'Hot take: teams that still write twenty-page specs before testing a working prototype are optimizing for the wrong era.',
+        'Unpopular view: speeding up delivery with AI is useless if nobody changed how the team validates which problem matters.'
+      ],
+      agents: [
+        'Unpopular take: full autonomy is rarely the first feature users want. Predictability, visibility, and an easy undo button are.',
+        'Hot take: most teams calling their product an "agent" would get double the retention from a tight, predictable 3-step workflow.',
+        'Stop optimizing for an agent that looks clever in a demo. Optimize for one an operator can audit in thirty seconds.'
+      ],
+      cost: [
+        'Stop cutting intelligence to shrink your inference bill. Cut bloated context and unguarded file reads first.',
+        'Hot take: a cheaper model wrapped in a sloppy loop still costs more than a sharp model running a disciplined workflow.'
+      ],
+      evals: [
+        'Chasing zero hallucinations is a trap. Strong AI product leaders design around the exact blast radius of the small slice that will still be wrong.',
+        'Hot take: if your team cannot replay a failure from last week in two minutes, you do not have an AI product yet — you have a prototype.'
+      ],
+      career: [
+        'Hot take: another AI certificate will not separate you in a hiring loop. One working browser prototype with a 20-row eval sheet will.',
+        'Unpopular view: you do not need a computer science degree to break into AI product roles — you need visible proof of judgment and execution.'
+      ],
+      learning: [
+        'Passive learning is the easiest way to feel busy while falling behind. Ten hours of videos cannot beat one workflow tested on real inputs.',
+        'Hot take: bookmarking one hundred AI prompts is procrastination dressed up as upskilling.'
+      ],
+      launch: [
+        'Switching models every time a leaderboard shifts is not strategy — it is thrash. Your real edge is your eval set and adoption loop.',
+        'Hot take: most teams would gain more this quarter by fixing five broken edge cases than by migrating to the newest model.'
+      ],
+      writing: [
+        'If a reader can finish your next sentence before reading it, AI could have written the whole post — and nobody will save it.',
+        'Hot take: polished generic prose is now the fastest way to signal you have nothing original to say.'
+      ],
+      general: [
+        'Unpopular take: most AI initiatives do not fail because the model is weak. They fail because nobody redesigned the workflow around it.',
+        'Hot take: shipping faster only widens the gap between teams with crisp judgment and teams shipping noise.'
+      ]
     };
+    const topConcept = (concepts || [])[0];
+    const key = (topConcept && mirror[topConcept.id]) ? topConcept.id : (mirror[thId] ? thId : 'general');
     return {
-      mirror: mirror[thId] || cleanClaim,
-      contrarian: contrarian[thId] || `Unpopular take: ${lower1(cleanClaim)}`
+      mirror: pickBy(mirror[key], seed, 0),
+      contrarian: pickBy(contrarian[key] || contrarian.general, seed, 3)
     };
   }
 
-  function buildBody({ format, ex, angle, proof, creator, creditMode = 'none', variant = 'mirror', dna = null, goal = null }) {
+  function buildBody({ format, ex, angle, proof, creator, creditMode = 'none', variant = 'mirror', dna = null, goal = null, seed = 0 }) {
     const th = ex.theme;
     const name = creator || 'the author';
     const allowCredit = creditMode === 'credit' && Boolean(creator);
-    const claim = endDot(ex.idea || th.gap);
-    const ctx = ex.text || (ex.hook + ' ' + ex.points.join(' '));
-    const claimText = ex.ideaFirstPerson ? `“${claim}”` : lower1(claim, ctx);
     const angleText = angle ? endDot(clean(angle)) : '';
     const proofText = proof ? endDot(clean(proof)) : '';
-    const pts = (ex.points.length ? ex.points : [ex.idea]).map(p => endDot(p));
-    const fresh = pts.filter(p => !claim.toLowerCase().includes(stripEnd(p).slice(0, 40).toLowerCase()));
-    const bullets = fresh.length ? fresh : pts;
+    const pts = (ex.points.length ? ex.points : [ex.idea]).filter(Boolean).map(p => endDot(p));
+    const bullets = pts.length ? pts : [th.gap];
     const credit = allowCredit ? `Credit to ${name} for the primary work. Link in the first comment.` : '';
-    const isAntiPattern = /\b(prd|feature factory|waterfall|gantt|no discovery|mistake|fail|avoid|stop|don['’]t|trap|red flag|project|wrong|broken)\b/i.test(`${ex.hook} ${pts.join(' ')}`);
+    const isAntiPattern = /\b(prd|feature factory|waterfall|gantt|no discovery|mistake|fail|avoid|stop|don['’]t|trap|red flag|project|wrong|broken|vuln|hangover|dumb)\b/i.test(`${ex.hook} ${pts.join(' ')}`);
+    const concepts = extractConcepts(ex, 6);
     const usedLenses = new Set();
-    const enriched = bullets.slice(0, 5).map((p, i) => enrichPoint(p, i, th.id, isAntiPattern, usedLenses));
-    const openers = leaderOpenersFor(th.id, claim, isAntiPattern);
+    const enriched = bullets.slice(0, 5).map((p, i) => enrichPoint(p, i, th.id, isAntiPattern, usedLenses, seed + (variant === 'contrarian' ? 5 : variant === 'playbook' ? 11 : 0)));
+    // Fill remaining unique detected concepts if the post was prose or had repeated bullets
+    for (const c of concepts) {
+      if (enriched.length >= 4) break;
+      if (!usedLenses.has(c.id)) {
+        usedLenses.add(c.id);
+        enriched.push({ title: c.label, detail: pickBy(c.shifts, seed, enriched.length + 2) });
+      }
+    }
+    const openers = leaderOpenersFor(th.id, concepts, isAntiPattern, seed);
     const track = (goal && goal.track) || '';
     const subPrefix = (dna && dna.arrowPct >= 20) ? '→' : '↳';
 
     let parts;
     if (variant === 'contrarian') {
-      const debateBullets = enriched.slice(0, 4).map(it => {
-        const core = it.detail.replace(/^AI-era move:\s*/i, '');
-        return `• ${it.title} — ${core}`;
-      });
-      const lensLine = angleText || (isAntiPattern
-        ? 'When AI speeds up execution by 5x, outdated product habits do not disappear. They simply ship the wrong thing five times faster.'
-        : 'The headline always goes to the model. The durable advantage goes to the team that owns the evals, latency ceiling, and human review gate.');
+      const debateBullets = enriched.slice(0, 4).map(it => `• ${it.title} — ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
+      const lensPool = isAntiPattern
+        ? [
+            'When AI speeds up execution, outdated product habits do not vanish — they just ship the wrong outcome faster.',
+            'Speed only amplifies whatever operating discipline a team already has. Without clear quality gates, it multiplies rework.'
+          ]
+        : [
+            'The headline always goes to the model. The durable advantage goes to the team that owns the evals, latency ceiling, and human review gate.',
+            'Capability is increasingly rented. Reliability, workflow fit, and user trust still have to be earned inside the product.'
+          ];
+      const debateCues = [
+        'Here is what actually separates durable execution from noise:',
+        'Four shifts I keep seeing on teams that make this work:',
+        'Look underneath the hype and the real constraints are clear:'
+      ];
       const debateQ = /SMB/i.test(track)
-        ? 'For founders and operators: is your bigger bottleneck picking the right AI workflow, or getting your team to trust and run it every week?'
+        ? 'For founders and operators: is your bigger blocker picking the right AI workflow, or getting your team to trust and run it every week?'
         : /Career/i.test(track)
           ? 'Which signal carries more weight when you evaluate an AI PM today — a live shipped prototype, or a crisp pass/fail eval rubric?'
-          : 'Which side are you seeing more of right now: teams shipping faster demos, or teams struggling to turn one into a weekly habit?';
+          : pickBy([
+              'Where are you seeing the biggest gap right now: capability of the model, or discipline of the workflow around it?',
+              'Which of these four shifts is proving hardest inside your own org this quarter?',
+              'Are teams around you still optimizing demos, or tightening the rails for production?'
+            ], seed, 1);
       parts = [
         openers.contrarian,
-        lensLine,
-        `Here is the product reality underneath the hype:\n${debateBullets.join('\n')}`,
+        angleText || pickBy(lensPool, seed, 2),
+        `${pickBy(debateCues, seed, 4)}\n${debateBullets.join('\n')}`,
         proofText,
         `${th.couplet[0]}\n${th.couplet[1]}`,
         credit,
@@ -541,28 +1248,33 @@ window.Signal50Converter = (() => {
       ];
     } else if (variant === 'playbook') {
       const goalLead = /SMB/i.test(track)
-        ? 'In growing teams, AI wins do not start with a 6-month strategy deck. They start by picking one repeatable weekly bottleneck and wiring a shared workflow everyone trusts.'
+        ? pickBy([
+            'In growing teams, AI wins rarely start with a six-month strategy deck. They start with one repeatable weekly bottleneck and a shared workflow everyone trusts.',
+            'Smaller teams beat larger competitors by picking one painful recurring task and turning it into a dependable, source-traced habit.'
+          ], seed, 0)
         : /Career/i.test(track)
-          ? 'If you want to stand out in AI product roles right now, stop talking in abstractions and build concrete proof of judgment you can walk through in 5 minutes.'
-          : 'If you want to turn this from an interesting idea into something that actually survives production, run this exact sequence before scaling traffic.';
+          ? pickBy([
+              'If you want to stand out in AI product roles right now, trade abstract buzzwords for concrete proof of judgment you can walk through in five minutes.',
+              'The fastest way to signal readiness for an AI PM loop is showing how you frame a problem, test failures, and decide what is safe to ship.'
+            ], seed, 0)
+          : pickBy([
+              'To move an AI initiative from an interesting experiment into something that holds up under real traffic, run this exact sequence first.',
+              'A practical operating sequence I use whenever a team wants an AI workflow to survive past week one:'
+            ], seed, 0);
       const cue = /SMB/i.test(track)
-        ? 'The 4-part field playbook (save this before your next team rollout):'
+        ? 'The 4-step field playbook (save before your next team rollout):'
         : /Career/i.test(track)
-          ? 'The 4-part proof-of-work checklist (save this before your next AI PM loop):'
-          : 'The field playbook (save this before your next AI build):';
-      const pbPool = FALLBACK_SHIFTS[th.id] || FALLBACK_SHIFTS.general;
-      const pbItems = (enriched.length >= 3 ? enriched.slice(0, 4) : [
-        ...enriched,
-        ...pbPool.slice(enriched.length, 4).map((s, idx) => ({ title: ['Define the bottleneck', 'Write pass/fail evals', 'Gate the risky step', 'Measure weekly habit'][idx] || `Step ${idx + 1}`, detail: s }))
-      ]).map((it, i) => `${i + 1}. ${it.title.replace(/^(you should|you need to|make sure to)\s+/i, '')}\n${subPrefix} ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
+          ? 'The 4-step proof-of-work checklist (save before your next AI PM loop):'
+          : 'Four concrete moves to put in place first:';
+      const pbItems = enriched.slice(0, 4).map((it, i) => `${i + 1}. ${it.title}\n${subPrefix} ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
       const pbClose = /SMB/i.test(track)
-        ? 'What is the #1 manual weekly workflow your team is trying to turn into a shared AI habit right now?'
+        ? 'Which manual weekly workflow are you trying to turn into a shared AI habit right now?'
         : /Career/i.test(track)
-          ? 'Which of these four proof-of-work steps feels hardest to show on a resume or interview loop?'
-          : 'Which step in this list gets skipped most often on your team?';
+          ? 'Which of these four proof-of-work steps feels hardest to demonstrate in an interview loop?'
+          : 'Which of these four steps gets skipped most often on your team?';
       parts = [
         angleText || goalLead,
-        allowCredit ? `Building directly on ${name}'s findings: ${claimText}` : 'One sharp workflow run every week beats ten demos sitting in a folder.',
+        allowCredit ? `Building on the primary release shared by ${name}, here is how I translate this into weekly execution.` : 'One reliable workflow used every week beats ten impressive demos left in a folder.',
         `${cue}\n\n${pbItems.join('\n\n')}`,
         proofText,
         `Two habits to lock in this week:\n• ${th.actions[0]}\n• ${th.actions[1]}`,
@@ -570,51 +1282,62 @@ window.Signal50Converter = (() => {
         pbClose
       ];
     } else {
-      // Closest structural mirror of the outlier — rebuilt in peer AI Product Leader voice (0 brackets)
-      const bridge = isAntiPattern
-        ? 'When AI makes building faster, the constraint shifts from writing code to choosing the right problem, grading quality, and earning user trust.'
-        : 'Models move fast, yet durable products still come down to tight workflows, plain-English evals, and clear human ownership.';
+      const bridgePool = isAntiPattern
+        ? [
+            'When building speeds up, the constraint shifts from writing code to picking the right problem, grading quality, and earning user trust.',
+            'Faster output does not rescue unclear priorities. It puts an even brighter spotlight on judgment, evals, and accountability.'
+          ]
+        : [
+            'Models move quickly, yet lasting products still depend on tight workflows, plain-English evals, and explicit human ownership.',
+            'The teams compounding fastest right now are not chasing every new release — they are hardening the loop between inputs, verification, and adoption.'
+          ];
       const lead = allowCredit
-        ? `${name} just shared primary work worth studying closely: ${claimText}`
+        ? `${name} just published primary work worth studying closely. Here are the operational takeaways through a product-leadership lens.`
         : openers.mirror;
       const closer = `${th.couplet[0]}\n${th.couplet[1]}`;
       if (format === 'thesis') {
         const thesisBullets = enriched.slice(0, 3).map(it => `• ${it.title} — ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
-        parts = [lead, angleText || bridge, `What actually changes in practice:\n${thesisBullets.join('\n')}`, proofText, closer, credit, th.question];
+        parts = [lead, angleText || pickBy(bridgePool, seed, 1), `What changes in practice:\n${thesisBullets.join('\n')}`, proofText, closer, credit, th.question];
       } else if (format === 'runbook') {
-        const steps = enriched.map((it, i) => `${i + 1}. ${it.title.replace(/^(you should|you need to|make sure to)\s+/i, '')}\n${subPrefix} ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
-        parts = [lead, angleText || bridge, `Save this before your next launch:\n\n${steps.join('\n\n')}`, proofText, closer, credit, th.question];
+        const steps = enriched.map((it, i) => `${i + 1}. ${it.title}\n${subPrefix} ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
+        parts = [lead, angleText || pickBy(bridgePool, seed, 1), `Run through this before your next release:\n\n${steps.join('\n\n')}`, proofText, closer, credit, th.question];
       } else if (format === 'story') {
         const storyBullets = enriched.slice(0, 3).map(it => `• ${it.title} — ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
-        parts = [angleText || lead, bridge, ex.personal ? '' : storyBullets.join('\n'), proofText, closer, credit, th.question];
+        parts = [angleText || lead, pickBy(bridgePool, seed, 1), ex.personal ? '' : storyBullets.join('\n'), proofText, closer, credit, th.question];
       } else {
         const items = enriched.map((it, i) => `${i + 1}. ${it.title}\n${subPrefix} ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
         const cue = isAntiPattern
-          ? 'The shift from legacy habits to AI-era product execution (save this for your team):'
-          : 'What separates a clean demo from a real AI product (save this for your team):';
-        parts = [lead, angleText || bridge, `${cue}\n\n${items.join('\n\n')}`, proofText, closer, credit, th.question];
+          ? 'The habits worth replacing right now:'
+          : 'What actually holds up once real users rely on it:';
+        parts = [lead, angleText || pickBy(bridgePool, seed, 1), `${cue}\n\n${items.join('\n\n')}`, proofText, closer, credit, th.question];
       }
     }
     return applyVoiceCadence(scrub(parts.filter(Boolean).join('\n\n')), dna);
   }
 
-  function buildAlternativeDrafts({ ex, item, format, angle, proof, creditMode = 'none', techIds, dna = null, goal = null }) {
+  function buildAlternativeDrafts({ ex, item, format, angle, proof, creditMode = 'none', techIds, dna = null, goal = null, seed = null }) {
     const creator = (item && item.creator) || '';
     const url = (item && item.url) || '';
     const g = goal || classifyGoal(item || {});
-    const mirrorHooks = generateHooks({ techniques: techIds, ex, angle, proof, creator, creditMode });
-    const contrarianOrder = ['contrarian_reveal', 'stakes_first', 'scale_vs_gap', 'shift_observation', 'specific_surprise', 'news_take'];
-    const contrarianHooks = generateHooks({ techniques: contrarianOrder.filter(t => applicable(t, ex, angle)), ex, angle, proof, creator, creditMode });
+    const baseSeed = seed != null ? seed : postSeedFor(item, ex);
+    const takenL1 = new Set();
+    const takenL2 = new Set();
+    const recordTaken = arr => (arr || []).forEach(h => {
+      const ls = String(h && h.text || '').split('\n');
+      if (ls[0]) takenL1.add(ls[0].trim().toLowerCase());
+      if (ls[1]) takenL2.add(ls[1].trim().toLowerCase());
+    });
+    const mirrorHooks = generateHooks({ techniques: techIds, ex, angle, proof, creator, creditMode, seed: baseSeed, variant: 'mirror', excludeL1: takenL1, excludeL2: takenL2 });
+    recordTaken(mirrorHooks);
+    const contrarianOrder = ['contrarian_reveal', 'shift_observation', 'stakes_first', 'scale_vs_gap', 'specific_surprise', 'news_take'];
+    const contrarianHooks = generateHooks({ techniques: contrarianOrder, ex, angle, proof, creator, creditMode, seed: baseSeed + 17, variant: 'contrarian', excludeL1: takenL1, excludeL2: takenL2 });
+    recordTaken(contrarianHooks);
     const playbookOrder = ['stakes_first', 'specific_surprise', 'scale_vs_gap', 'shift_observation', 'contrarian_reveal', 'news_take'];
-    const playbookHooks = generateHooks({ techniques: playbookOrder.filter(t => applicable(t, ex, angle)), ex, angle, proof, creator, creditMode });
+    const playbookHooks = generateHooks({ techniques: playbookOrder, ex, angle, proof, creator, creditMode, seed: baseSeed + 37, variant: 'playbook', excludeL1: takenL1, excludeL2: takenL2 });
     const comment = buildComment({ creator, url, goal: g, creditMode });
-    const h1 = mirrorHooks.length ? mirrorHooks : generateHooks({ techniques: ORDER, ex, angle, proof, creator, creditMode });
+    const h1 = mirrorHooks.length ? mirrorHooks : generateHooks({ techniques: ORDER, ex, angle, proof, creator, creditMode, seed: baseSeed });
     const h2 = contrarianHooks.length ? contrarianHooks : h1;
     const h3 = playbookHooks.length ? playbookHooks : h1;
-    const used = new Set([h1[0] ? h1[0].text : '']);
-    const pick2 = Math.max(0, h2.findIndex(h => h && !used.has(h.text)));
-    if (h2[pick2]) used.add(h2[pick2].text);
-    const pick3 = Math.max(0, h3.findIndex(h => h && !used.has(h.text)));
     return [
       {
         id: 'mirror',
@@ -623,7 +1346,7 @@ window.Signal50Converter = (() => {
         format,
         hooks: h1,
         selectedHook: 0,
-        body: buildBody({ format, ex, angle, proof, creator, creditMode, variant: 'mirror', dna, goal: g }),
+        body: buildBody({ format, ex, angle, proof, creator, creditMode, variant: 'mirror', dna, goal: g, seed: baseSeed }),
         comment
       },
       {
@@ -632,8 +1355,8 @@ window.Signal50Converter = (() => {
         tagline: 'Sharp debate · comments',
         format: 'thesis',
         hooks: h2,
-        selectedHook: pick2,
-        body: buildBody({ format: 'thesis', ex, angle, proof, creator, creditMode, variant: 'contrarian', dna, goal: g }),
+        selectedHook: 0,
+        body: buildBody({ format: 'thesis', ex, angle, proof, creator, creditMode, variant: 'contrarian', dna, goal: g, seed: baseSeed + 17 }),
         comment
       },
       {
@@ -642,8 +1365,8 @@ window.Signal50Converter = (() => {
         tagline: `Saveable angle (${g.track || '1M Reach'})`,
         format: 'runbook',
         hooks: h3,
-        selectedHook: pick3,
-        body: buildBody({ format: 'runbook', ex, angle, proof, creator, creditMode, variant: 'playbook', dna, goal: g }),
+        selectedHook: 0,
+        body: buildBody({ format: 'runbook', ex, angle, proof, creator, creditMode, variant: 'playbook', dna, goal: g, seed: baseSeed + 37 }),
         comment
       }
     ];
@@ -728,7 +1451,9 @@ HARD RULES:
 3. ZERO outbound URLs and ZERO hashtag spam in the main post body.
 4. Never use banned filler or internal words: outlier, multiplier, baseline, HarvestAPI, z-score, rarity, delve, tapestry, testament, game-changer, unlock, leverage, seamless, cutting-edge, thrilled to announce.
 5. Never invent private customer quotes, revenue/ARR, usage metrics (MAU/DAU), quotas, CSAT, or internal Google information.
-6. End each draft with a sharp, specific question. No emoji footer wall.
+6. ZERO PLAGIARISM: Never repeat 6 or more consecutive words from the reference snippet (except unavoidable proper nouns or exact public numbers). Rewrite every argument, analogy, bullet title, and sentence completely from scratch in Afrina's own words.
+7. UNIQUE HOOKS EVERY TIME: All 3 hooks inside each draft AND across Drafts 1, 2, and 3 must have completely distinct Line 1 AND completely distinct Line 2 tailored specifically to THIS post's topic. Never recycle stock templates like "Something shifted in ... this year", "Before you ship your next..., pause and read this", or "In production, the opposite holds".
+8. End each draft with a sharp, specific question. No emoji footer wall.
 
 Return JSON ONLY matching this exact schema:
 {
@@ -794,7 +1519,7 @@ Return JSON ONLY matching this exact schema:
 
   // ------------------------------------------------------------------ UI
   let cfg = { esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), toast: () => {}, getKey: () => '', resolveModel: null, callGemini: null, openKeyBar: null, getVoiceProfile: () => null, getVoicePrompt: () => '', openVoiceStudio: null, onDraft: null, dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
-  let selected = null, extracted = null, lastDraft = null, allItems = [], activeFunnelFilter = 'all';
+  let selected = null, extracted = null, lastDraft = null, allItems = [], activeFunnelFilter = 'all', regenSeed = 0;
   const $ = id => document.getElementById(id);
   function classifyGoal(o) {
     const txt = `${o.topic || ''} ${o.hook || ''} ${o.text || ''} ${o.insight || ''}`.toLowerCase();
@@ -947,6 +1672,7 @@ Return JSON ONLY matching this exact schema:
     box.querySelectorAll('[data-cv-id]').forEach(b => { b.onclick = () => { const o = allItems.find(v => v.id === b.dataset.cvId); if (o) select(o); }; });
   }
   function select(item) {
+    regenSeed = 0;
     selected = item; extracted = extract(item); lastDraft = null;
     renderCards(allItems); renderWhy();
     const form = $('cv-step3'); if (form) form.classList.toggle('hidden', !extracted.usable);
@@ -1038,7 +1764,20 @@ Return JSON ONLY matching this exact schema:
   function regenHooks() {
     const techs = chosenTechniques();
     const creditMode = ($('cv-credit-mode') || {}).value || (lastDraft && lastDraft.creditMode) || 'none';
-    return generateHooks({ techniques: techs, ex: extracted, angle: ($('cv-angle') || {}).value || '', proof: ($('cv-proof') || {}).value || '', creator: selected.creator, creditMode });
+    const vIdx = (lastDraft && lastDraft.activeVariant) || 0;
+    const baseSeed = postSeedFor(selected, extracted) + regenSeed * 13 + vIdx * 7;
+    const exL1 = new Set();
+    const exL2 = new Set();
+    const cur = lastDraft && activeVariantOf(lastDraft);
+    if (cur && Array.isArray(cur.hooks)) {
+      cur.hooks.forEach(h => {
+        const ls = String(h && h.text || '').split('\n');
+        if (ls[0]) exL1.add(ls[0].trim().toLowerCase());
+        if (ls[1]) exL2.add(ls[1].trim().toLowerCase());
+      });
+    }
+    const variantId = (cur && cur.id) || 'mirror';
+    return generateHooks({ techniques: techs, ex: extracted, angle: ($('cv-angle') || {}).value || '', proof: ($('cv-proof') || {}).value || '', creator: selected.creator, creditMode, seed: baseSeed, variant: variantId, excludeL1: exL1, excludeL2: exL2 });
   }
   async function runDraft(requireGemini = false) {
     if (!extracted) { cfg.toast('Pick a post first.'); return; }
@@ -1076,21 +1815,25 @@ Return JSON ONLY matching this exact schema:
         const g = await draftWithGemini({ ex: extracted, item: selected, creator: selected.creator, url: selected.url, format, techIds: techs, angle, proof, exemplarMap, creditMode, blueprint, voiceBlock, goal }, key, model, variants);
         if (Array.isArray(g.variants) && g.variants.length) variants = g.variants;
         mode = g.model || model;
-      } catch (e) { gemErr = String(e && e.message || e).slice(0, 140); }
+      } catch (e) { gemErr = String(e && e.message || e).slice(0, 400); }
       finally {
         if (btn) { btn.disabled = false; btn.textContent = '✨ Generate 3 Alternative Drafts'; }
         if (reBtn) { reBtn.disabled = false; reBtn.textContent = '✨ Regenerate 3 with Gemini'; }
       }
     }
+    const cleanGemErr = gemErr ? (() => {
+      const m = gemErr.match(/"message"\s*:\s*"([^"]+)"/);
+      return m ? m[1] : gemErr.replace(/\s+/g, ' ').slice(0, 110);
+    })() : '';
     const myWords = [angle, proof].filter(Boolean).join(' — ');
-    lastDraft = { variants, activeVariant: 0, creditMode, dayIdx, weekIdx, mode, technique: techs[0], myWords };
+    lastDraft = { variants, activeVariant: 0, creditMode, dayIdx, weekIdx, mode, gemErr: cleanGemErr, technique: techs[0], myWords };
     syncDraftAliases(lastDraft);
     renderDraft(lastDraft);
     if (status) {
       const voiceNote = dna && dna.sampleCount ? ` · matched to ${dna.sampleCount} Buffer/saved posts` : '';
       if (mode !== 'local') status.textContent = `Drafted with ${mode} (3 alternatives${voiceNote}). Switch tabs below, edit any line, and send your favorite to the Publishing Desk.`;
-      else if (gemErr) status.textContent = `Gemini error (${gemErr}) — showing 3 ready-to-publish local alternatives below.`;
-      else status.textContent = `Generated 3 creative local alternatives (0 brackets${voiceNote}). Connect a free Gemini key or click "Copy 3-Draft Prompt" for full LLM voice cloning.`;
+      else if (cleanGemErr) status.textContent = `Gemini error (${cleanGemErr}) — showing offline drafts below. Fix your key above or click "Copy 3-Draft Prompt" for custom AI writing.`;
+      else status.textContent = `Generated 3 offline original-wording drafts (0 brackets${voiceNote}). Connect a free Gemini key or click "Copy 3-Draft Prompt" for fully custom AI writing.`;
     }
   }
   function renderQaStripHtml(d) {
@@ -1104,7 +1847,14 @@ Return JSON ONLY matching this exact schema:
       : d.creditMode === 'comment'
         ? '✓ Standalone body (link in 1st comment)'
         : '✓ 100% original take (no forced credit)';
-    return qa.map(c => `<span class="px-2 py-1 rounded border border-[var(--border)] ${c.ok ? 'bg-[var(--secondary)]' : ''}">${c.ok ? '✓' : '!'} ${esc(c.label)}</span>`).join('') +
+    const draftText = `${(v.hooks[v.selectedHook || 0] || {}).text || ''}\n${v.body || ''}`;
+    const srcText = (selected && selected.text) || (extracted && extracted.text) || '';
+    const ov = srcText ? checkSourceOverlap(draftText, srcText, 6) : { matchedPhrases: [], overlapPct: 0 };
+    const origChip = ov.matchedPhrases.length === 0
+      ? `<span class="px-2 py-1 rounded border border-[#1F5E46]/40 bg-[#E8F5EE] text-[#1F5E46] font-semibold">✓ Original wording (0 copied phrases)</span>`
+      : `<span class="px-2 py-1 rounded border border-[#B42318]/40 bg-[#FEF2F2] text-[#B42318] font-semibold" title="Matched 6+ consecutive words from source: ${esc(ov.matchedPhrases.join(' | '))}">! Overlap (${ov.matchedPhrases.length}): "${esc(ov.matchedPhrases[0].slice(0, 48))}${ov.matchedPhrases[0].length > 48 ? '…' : ''}"</span>`;
+    return origChip +
+      qa.map(c => `<span class="px-2 py-1 rounded border border-[var(--border)] ${c.ok ? 'bg-[var(--secondary)]' : ''}">${c.ok ? '✓' : '!'} ${esc(c.label)}</span>`).join('') +
       `<span class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--secondary)]">${esc(creditChip)}</span>` +
       `<span class="px-2 py-1 rounded border border-[var(--border)] ${hasBr ? '' : 'bg-[var(--secondary)]'}">${hasBr ? '! Unfilled [bracket]' : '✓ Ready to publish (0 brackets)'}</span>`;
   }
@@ -1122,11 +1872,17 @@ Return JSON ONLY matching this exact schema:
     };
     const variants = Array.isArray(d.variants) && d.variants.length ? d.variants : [v];
     const hasBracket = /\[[^\]]+\]/.test(v.body || '');
+    const modeBanner = d.mode === 'local'
+      ? (d.gemErr
+        ? `<div class="rounded-lg border border-[#B42318]/40 bg-[#FEF2F2] text-[#7A271A] px-3 py-2 text-xs leading-snug"><strong>⚠️ Gemini didn't run (${esc(d.gemErr)}).</strong> Showing <strong>offline drafts</strong> (no LLM — structured from original AI Product Leader templates with 0 copied sentences). Replace your key via <strong>🔑 Gemini Key</strong> above, or click <strong>📋 Copy 3-Draft Prompt</strong> for Claude / ChatGPT / gemini.google.com.</div>`
+        : `<div class="rounded-lg border border-[#D97706]/40 bg-[#FEF3C7]/60 text-[#78350F] px-3 py-2 text-xs leading-snug"><strong>Offline draft mode (no Gemini key connected).</strong> Uses varied original wording (0 copied phrases from the source). For 100% custom writing tailored to every detail of this post, paste a free <strong>🔑 Gemini Key</strong> above or click <strong>📋 Copy 3-Draft Prompt</strong>.</div>`)
+      : '';
     box.innerHTML = `
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h3 class="text-base font-bold">4. Pick your favorite draft &amp; send to Publishing Desk</h3>
-        <span id="cv-draft-slot-meta" class="text-xs text-[var(--muted-foreground)]">${esc(({ teardown: 'Teardown', runbook: 'Runbook', thesis: 'Thesis', story: 'Story' })[v.format] || 'Post')} · Target: ${esc(slotLabel())}${d.mode && d.mode !== 'local' ? ` · via ${esc(d.mode)}` : ''}</span>
+        <span id="cv-draft-slot-meta" class="text-xs text-[var(--muted-foreground)]">${esc(({ teardown: 'Teardown', runbook: 'Runbook', thesis: 'Thesis', story: 'Story' })[v.format] || 'Post')} · Target: ${esc(slotLabel())}${d.mode && d.mode !== 'local' ? ` · via ${esc(d.mode)}` : ' · offline'}</span>
       </div>
+      ${modeBanner}
 
       <!-- 3 Alternative Draft Switcher -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="tablist" aria-label="Alternative generated drafts">
@@ -1229,7 +1985,7 @@ Return JSON ONLY matching this exact schema:
       if (cfg.onDraft) cfg.onDraft(p, liveDay, liveWeek);
     };
     $('cv-rewrite-gemini').onclick = () => runDraft(true);
-    $('cv-regen').onclick = () => { v.hooks = regenHooks(); v.selectedHook = 0; syncDraftAliases(d); renderDraft(d); };
+    $('cv-regen').onclick = () => { regenSeed += 1; v.hooks = regenHooks(); v.selectedHook = 0; syncDraftAliases(d); renderDraft(d); };
     $('cv-copy').onclick = async () => { const p = toPost(d, v.selectedHook || 0); const full = `${p.hooks[p.selectedHook]}\n\n${p.body}`; if (window.Signal50Copy) { await window.Signal50Copy(full, `✓ Copied Draft ${vIdx + 1} (LinkedIn line breaks preserved)!`, { rich: true }); return; } try { await navigator.clipboard.writeText(full); cfg.toast(`Copied Draft ${vIdx + 1}!`); } catch { cfg.toast('Copy failed. Select the text and copy it.'); } };
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1260,5 +2016,5 @@ Return JSON ONLY matching this exact schema:
     };
   }
 
-  return { TECHNIQUES, detect, setCorpus, stats, exemplars, extract, suggestFormat, applicable, generateHooks, scoreHook, buildBody, buildAlternativeDrafts, buildComment, assessOriginality, extractStructureBlueprint, scrub, findJargon, findBanned, qaPost, geminiPrompt, parseJsonLoose, init, renderCards, select, humanX };
+  return { TECHNIQUES, detect, setCorpus, stats, exemplars, extract, suggestFormat, applicable, generateHooks, scoreHook, buildBody, buildAlternativeDrafts, buildComment, assessOriginality, extractStructureBlueprint, checkSourceOverlap, scrub, findJargon, findBanned, qaPost, geminiPrompt, parseJsonLoose, init, renderCards, select, humanX };
 })();
