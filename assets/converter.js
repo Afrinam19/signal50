@@ -1230,7 +1230,7 @@ Return JSON ONLY matching this exact schema:
     };
     $('cv-rewrite-gemini').onclick = () => runDraft(true);
     $('cv-regen').onclick = () => { v.hooks = regenHooks(); v.selectedHook = 0; syncDraftAliases(d); renderDraft(d); };
-    $('cv-copy').onclick = async () => { const p = toPost(d, v.selectedHook || 0); try { await navigator.clipboard.writeText(`${p.hooks[p.selectedHook]}\n\n${p.body}`); cfg.toast(`Copied Draft ${vIdx + 1}!`); } catch { cfg.toast('Copy failed. Select the text and copy it.'); } };
+    $('cv-copy').onclick = async () => { const p = toPost(d, v.selectedHook || 0); const full = `${p.hooks[p.selectedHook]}\n\n${p.body}`; if (window.Signal50Copy) { await window.Signal50Copy(full, `✓ Copied Draft ${vIdx + 1} (LinkedIn line breaks preserved)!`, { rich: true }); return; } try { await navigator.clipboard.writeText(full); cfg.toast(`Copied Draft ${vIdx + 1}!`); } catch { cfg.toast('Copy failed. Select the text and copy it.'); } };
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function toPost(d, selectedHook) {

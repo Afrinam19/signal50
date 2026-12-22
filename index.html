@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Signal50 — Afrina M's AI Product Voice, GIF &amp; Newsletter Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     .hidden { display: none !important; }
@@ -363,12 +366,12 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-              <select id="buffer-mode" aria-label="Buffer scheduling mode" class="sm:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-semibold">
-                <option value="draft">Save as Buffer Draft (review first)</option>
+              <select id="buffer-mode" aria-label="Buffer scheduling mode" class="sm:col-span-5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-semibold">
+                <option value="draft">Save as Draft (review first)</option>
                 <option value="addToQueue">Add to Buffer Queue (next slot)</option>
                 <option value="customScheduled">Custom Date &amp; Time</option>
               </select>
-              <input id="buffer-due-at" type="datetime-local" aria-label="Custom publish date and time" class="sm:col-span-5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs" />
+              <input id="buffer-due-at" type="datetime-local" aria-label="Custom publish date and time" class="sm:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs" />
               <label class="sm:col-span-3 flex items-center gap-1.5 text-[11px] font-medium cursor-pointer">
                 <input id="buffer-include-comment" type="checkbox" checked class="accent-[var(--primary)]" />
                 <span>Include 1st comment</span>
@@ -447,6 +450,14 @@
               <a id="btn-launch-linkedin" href="https://www.linkedin.com/feed/?shareActive=true" target="_blank" rel="noopener" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-semibold text-left block">3. Open LinkedIn ↗</a>
               <button type="button" id="btn-launch-copy-comment" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-semibold text-left">4. Copy 1st Comment</button>
             </div>
+            <div class="flex flex-wrap items-center gap-1 text-[10px]">
+              <span class="font-semibold text-[var(--muted-foreground)] mr-0.5">Look:</span>
+              <button type="button" data-card-theme="editorial" class="px-2 py-0.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-bold">Warm</button>
+              <button type="button" data-card-theme="obsidian" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-[10px] font-semibold">Dark</button>
+              <button type="button" data-card-theme="cobalt" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-[10px] font-semibold">Blueprint</button>
+              <button type="button" data-card-theme="preset" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-[10px] font-semibold">Diagram</button>
+              <button type="button" id="btn-launch-preview-png" class="ml-auto underline font-semibold text-[var(--muted-foreground)] hover:text-[var(--primary)]">Preview</button>
+            </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <button type="button" id="btn-launch-customize-gif" class="underline font-semibold text-[var(--muted-foreground)] hover:text-[var(--primary)]">Customize visual / GIF in Lab →</button>
               <button type="button" id="btn-launch-buffer" class="underline font-bold text-[var(--primary)]">Or Schedule via Buffer API ↓</button>
@@ -454,10 +465,10 @@
 
             <div id="launch-png-wrap" class="hidden pt-2 border-t border-[var(--border)] space-y-1.5">
               <div class="flex items-center justify-between text-[11px] font-semibold text-[#1F5E46]">
-                <span>✓ 1080×1350 4:5 PNG ready (attach to LinkedIn or Buffer draft)</span>
+                <span id="launch-png-label">✓ 2160×2700 Retina 4:5 PNG ready</span>
                 <button type="button" id="btn-launch-hide-png" class="underline text-[var(--muted-foreground)]">Hide</button>
               </div>
-              <img id="launch-png-img" alt="4:5 LinkedIn Visual" class="w-full max-w-[220px] rounded-lg border border-[var(--border)]" />
+              <img id="launch-png-img" alt="4:5 LinkedIn Visual" class="w-full max-w-[300px] mx-auto rounded-xl border border-[var(--border)] shadow-md" />
             </div>
 
             <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
@@ -1052,11 +1063,12 @@
     </section>
   </main>
 
-  <canvas id="png-export-canvas" width="1080" height="1350" class="hidden"></canvas>
+  <canvas id="png-export-canvas" width="2160" height="2700" class="hidden"></canvas>
 
   <script src="assets/factory.js"></script>
   <script src="assets/matrix.js"></script>
-  <script src="assets/converter.js"></script>
+  <script src="assets/card.js?v=2"></script>
+  <script src="assets/converter.js?v=2"></script>
   <script>
     (function () {
       // =======================================================================
@@ -1142,29 +1154,76 @@
         window.__toastTimer = setTimeout(() => bar.classList.add('hidden'), 4200);
       }
 
-      async function safeCopy(text, successMsg) {
+      function formatClipboardPayload(raw) {
+        const plain = String(raw || '')
+          .replace(/\r\n?/g, '\n')
+          .split('\n')
+          .map(l => l.replace(/[ \t]+$/g, ''))
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        const escHtml = s => s
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+        const lines = plain.split('\n');
+        const html = lines.map(l => (l ? `<p>${escHtml(l)}</p>` : '<p><br></p>')).join('');
+        return { plain, html };
+      }
+      window.Signal50FormatClipboard = formatClipboardPayload;
+
+      async function safeCopy(text, successMsg, opts = {}) {
         if (!guardConfirm(text, 'text')) {
           showToast('Copy cancelled — rewrite the flagged phrases first.');
           return;
         }
+        const raw = String(text || '');
+        const looksJson = /^\s*[\[{]/.test(raw);
+        const useRich = opts.plain !== true && !looksJson && (opts.rich === true || /\n/.test(raw));
+        const { plain, html } = formatClipboardPayload(raw);
+        const outPlain = (opts.plain === true || looksJson) ? raw : plain;
+
         try {
+          if (useRich && navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== 'undefined') {
+            const item = new ClipboardItem({
+              'text/plain': new Blob([outPlain], { type: 'text/plain' }),
+              'text/html': new Blob([html], { type: 'text/html' })
+            });
+            await navigator.clipboard.write([item]);
+            showToast(successMsg);
+            return;
+          }
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
+            await navigator.clipboard.writeText(outPlain);
             showToast(successMsg);
             return;
           }
         } catch (err) { /* fallback below */ }
+
+        const onCopy = e => {
+          if (!e.clipboardData) return;
+          e.clipboardData.setData('text/plain', outPlain);
+          if (useRich) e.clipboardData.setData('text/html', html);
+          e.preventDefault();
+        };
+        document.addEventListener('copy', onCopy, { once: true });
         const ta = document.createElement('textarea');
-        ta.value = text;
+        ta.value = outPlain;
+        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
+        ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.removeEventListener('copy', onCopy);
         document.body.removeChild(ta);
-        showToast(successMsg);
+        showToast(ok ? successMsg : 'Copy failed — select the text manually and copy.');
       }
+      window.Signal50Copy = safeCopy;
 
       function uint8ToBase64(bytes) {
         let binary = '';
@@ -3075,88 +3134,72 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         });
       }
 
-      function exportActivePostPng() {
+      function exportActivePostPng(opts = {}) {
+        const { download = true, themeOverride = null } = opts || {};
         const p = posts[activeDayIdx];
         if (!p) return;
+        const hookText = (document.getElementById('hook-editor') || {}).value || (Array.isArray(p.hooks) ? p.hooks[p.selectedHook || 0] : '') || '';
         const bodyText = (document.getElementById('body-editor') || {}).value || p.body || '';
-        const defaultPost = DEFAULT_WEEKS[activeWeekIdx] && DEFAULT_WEEKS[activeWeekIdx][activeDayIdx];
-        const isUnmodified = Boolean(defaultPost && bodyText.trim() === defaultPost.body.trim());
         const presetKey = p.gifPreset || 'roles_shift';
-        const useLayout = (p.gifLayout === 'factory' && FACTORY && FACTORY.PRESETS[presetKey] && isUnmodified) ? 'factory' : (MATRIX ? 'matrix' : 'classic');
+        const chosenTheme = String(themeOverride || safeGet('signal50_card_theme', 'editorial') || 'editorial');
+        const CARD = window.Signal50Card || null;
+        const wantsPreset = chosenTheme === 'preset';
 
         const c = document.getElementById('png-export-canvas');
         if (!c) return;
+        if (c.width !== 2160 || c.height !== 2700) { c.width = 2160; c.height = 2700; }
         const ctx = c.getContext('2d');
-        let safetyText = `${p.title || ''}\n${bodyText}`;
-
         ctx.save();
-        ctx.scale(1.5, 1.5);
-        if (useLayout === 'factory' && FACTORY && FACTORY.PRESETS[presetKey]) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        let usedPreset = false;
+        let safetyText = `${p.title || ''}\n${hookText}\n${bodyText}`;
+        if (wantsPreset && p.gifLayout === 'factory' && FACTORY && FACTORY.PRESETS[presetKey]) {
           const fp = FACTORY.PRESETS[presetKey];
           safetyText = [fp.brand, fp.title, fp.subtitle, fp.spec].join('\n');
           if (!guardConfirm(safetyText, '4:5 PNG visual')) { ctx.restore(); return; }
+          ctx.scale(3, 3);
           const parsed = FACTORY.parseSpec(fp.spec);
           FACTORY.draw(ctx, 720, 900, FACTORY.FRAMES - 1, FACTORY.FRAMES, {
             brand: fp.brand, title: fp.title, subtitle: fp.subtitle, cta: fp.cta,
-            author: 'Afrina M - AI PM @ Google', initials: 'AM',
-            authorLine: 'Follow along for Build with Antigravity Series',
+            author: 'Afrina M', initials: 'AM',
+            authorLine: 'AI Product Leader · Gemini & Agents',
             hub: parsed.hub, stations: parsed.stations, theme: 'royal'
           });
-        } else if (MATRIX && isUnmodified && MATRIX.PRESETS[presetKey]) {
+          usedPreset = true;
+        } else if (wantsPreset && MATRIX && MATRIX.PRESETS[presetKey]) {
           const mp = MATRIX.PRESETS[presetKey];
           safetyText = [mp.brand, mp.title, mp.subtitle, mp.spec].join('\n');
           if (!guardConfirm(safetyText, '4:5 PNG visual')) { ctx.restore(); return; }
+          ctx.scale(3, 3);
           const parsed = MATRIX.parseSpec(mp.spec);
           MATRIX.draw(ctx, 720, 900, parsed.rows.length, parsed.rows.length + 1, {
             brand: mp.brand, title: mp.title, subtitle: mp.subtitle, cta: mp.cta,
-            authorLine: 'Afrina M - AI PM @ Google | Follow along for Build with Antigravity Series',
+            authorLine: 'Afrina M · AI Product Leader',
             ...parsed
           });
-        } else if (MATRIX) {
-          // Auto-generate a crisp 4:5 Matrix cheat sheet directly from any rewritten / custom post!
-          const lines = bodyText.split('\n').map(l => l.trim());
-          const rows = [];
-          for (let i = 0; i < lines.length && rows.length < 5; i++) {
-            const m = lines[i].match(/^(?:(?:Step|Station)\s*)?([1-6])[.):]\s*(.+)/i);
-            const bul = !m && lines[i].match(/^[•▪-]\s*([^—–:]{3,44})\s*[—–:]\s*(.+)/u);
-            if (m) {
-              let det = '';
-              for (let j = i + 1; j <= Math.min(i + 2, lines.length - 1); j++) {
-                const ar = lines[j] && lines[j].match(/^(?:↳|👉|[•-])\s*(.+)/u);
-                if (ar) { det = ar[1].trim(); break; }
-              }
-              rows.push(`0${rows.length + 1} · ${m[2].trim().slice(0, 34)} | ${(det || m[2]).slice(0, 88)}`);
-            } else if (bul) {
-              rows.push(`0${rows.length + 1} · ${bul[1].trim().slice(0, 34)} | ${bul[2].trim().slice(0, 88)}`);
-            }
-          }
-          if (!rows.length) {
-            const sents = bodyText.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).slice(0, 4);
-            sents.forEach((s, idx) => rows.push(`0${idx + 1} · Takeaway | ${s.slice(0, 88)}`));
-          }
-          const cleanHeadline = (p.title || p.day).replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
-          const hWords = cleanHeadline.split(' ');
-          let hLine1 = '', hLine2 = '';
-          for (const w of hWords) {
-            if (!hLine2 && (hLine1 ? hLine1.length + 1 + w.length : w.length) <= 29) {
-              hLine1 = hLine1 ? `${hLine1} ${w}` : w;
-            } else if ((hLine2 ? hLine2.length + 1 + w.length : w.length) <= 29) {
-              hLine2 = hLine2 ? `${hLine2} ${w}` : w;
-            }
-          }
-          const matrixTitle = hLine2 ? `${hLine1}||${'{' + hLine2 + '}'}` : (hLine1 || cleanHeadline.slice(0, 26));
-          const specText = [`COLS: ${cleanHeadline.slice(0, 30)} #0866FF`, 'CORNER: Key Move', ...rows].join('\n');
-          if (!guardConfirm(`${cleanHeadline}\n${specText}`, '4:5 PNG visual')) { ctx.restore(); return; }
-          const parsed = MATRIX.parseSpec(specText);
-          MATRIX.draw(ctx, 720, 900, parsed.rows.length, parsed.rows.length + 1, {
-            brand: `${p.funnel || 'AI PM'} CHEAT SHEET · SIGNAL50`,
-            title: matrixTitle,
-            subtitle: (p.goal || 'AI Product Playbook').slice(0, 80),
-            cta: 'https://www.linkedin.com/in/afrina-m/',
-            authorLine: 'Afrina M - AI PM @ Google | Saturday Dispatch',
-            ...parsed
+          usedPreset = true;
+        } else if (CARD) {
+          const previewData = CARD.parsePostForCard(p, bodyText, hookText);
+          safetyText = [
+            previewData.headline,
+            previewData.subtitle,
+            ...previewData.items.map(it => `${it.kicker} ${it.heading} ${it.detail}`),
+            previewData.takeaway
+          ].filter(Boolean).join('\n');
+          if (!guardConfirm(safetyText, '4:5 PNG visual')) { ctx.restore(); return; }
+          ctx.scale(2, 2);
+          CARD.draw(ctx, p, {
+            theme: CARD.THEMES[chosenTheme] ? chosenTheme : 'editorial',
+            bodyText,
+            hookText
           });
         } else {
+          if (!guardConfirm(safetyText, '4:5 PNG visual')) { ctx.restore(); return; }
+          ctx.scale(3, 3);
           drawClassicFrame(ctx, 720, 900, gifFrameCount() - 1);
         }
         ctx.restore();
@@ -3164,19 +3207,35 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         const dataUri = c.toDataURL('image/png');
         const wrap = document.getElementById('launch-png-wrap');
         const img = document.getElementById('launch-png-img');
-        if (img && wrap) { img.src = dataUri; wrap.dataset.slot = `${activeWeekIdx}:${activeDayIdx}`; wrap.classList.remove('hidden'); }
-        try {
-          const a = document.createElement('a');
-          a.href = dataUri;
-          a.download = `signal50-wk${activeWeekIdx + 1}-${String(p.day || 'post').toLowerCase()}.png`;
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        } catch (_) {}
-        p.visualExported = true;
-        if (!p.launchChecks) p.launchChecks = {};
-        p.launchChecks.visual = true;
-        scheduleAutoSave();
-        updateSimulator(false);
-        showToast(`✓ Downloaded 1080×1350 4:5 PNG for Wk ${activeWeekIdx + 1} ${p.day}! Attach it on LinkedIn or Buffer.`);
+        if (img && wrap) {
+          img.src = dataUri;
+          wrap.dataset.slot = `${activeWeekIdx}:${activeDayIdx}`;
+          wrap.classList.remove('hidden');
+          const lbl = document.getElementById('launch-png-label');
+          if (lbl) lbl.textContent = usedPreset ? '✓ 2160×2700 Diagram Preset ready' : '✓ 2160×2700 Retina 4:5 PNG ready';
+        }
+        if (download) {
+          try {
+            const a = document.createElement('a');
+            a.href = dataUri;
+            a.download = `signal50-wk${activeWeekIdx + 1}-${String(p.day || 'post').toLowerCase()}.png`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          } catch (_) {}
+          p.visualExported = true;
+          if (!p.launchChecks) p.launchChecks = {};
+          p.launchChecks.visual = true;
+          scheduleAutoSave();
+          updateSimulator(false);
+          showToast(`✓ Downloaded 2160×2700 Retina 4:5 PNG for Wk ${activeWeekIdx + 1} ${p.day}!`);
+        }
+        // If web fonts finish loading right after an initial preview, silently sharpen once.
+        if (!window.__signal50FontsReRendered && document.fonts && document.fonts.status !== 'loaded') {
+          window.__signal50FontsReRendered = true;
+          document.fonts.ready.then(() => {
+            const w = document.getElementById('launch-png-wrap');
+            if (w && !w.classList.contains('hidden')) exportActivePostPng({ download: false });
+          }).catch(() => {});
+        }
       }
 
       function updateSimulator(fromInput = false) {
@@ -4020,11 +4079,11 @@ Building AI products people actually adopt, or navigating your next move? Let's 
 
         document.getElementById('btn-copy-post').onclick = () => {
           const txt = `${document.getElementById('hook-editor').value}\n\n${document.getElementById('body-editor').value}`;
-          safeCopy(txt, `✓ Copied Wk ${activeWeekIdx + 1} ${posts[activeDayIdx].day} post to clipboard!`);
+          safeCopy(txt, `✓ Copied Wk ${activeWeekIdx + 1} ${posts[activeDayIdx].day} post (line breaks preserved)!`, { rich: true });
         };
 
         document.getElementById('btn-copy-comment').onclick = () => {
-          safeCopy(document.getElementById('comment-editor').value || '', '✓ Copied First Comment CTA to clipboard!');
+          safeCopy(document.getElementById('comment-editor').value || '', '✓ Copied First Comment CTA to clipboard!', { rich: true });
         };
 
         const DAY_TO_PRESET = { Monday: 'roles_shift', Tuesday: 'smb_multiplayer', Wednesday: 'aipm_2027', Thursday: 'deck', Friday: 'ship_rubric', Saturday: 'gtm' };
@@ -4270,9 +4329,14 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         document.getElementById('btn-export-png').onclick = () => {
           if (!guardConfirm(gifOutboundText(), 'PNG visual')) { showToast('PNG export cancelled — rewrite the flagged phrases first.'); return; }
           const c = document.getElementById('png-export-canvas');
+          if (c.width !== 2160 || c.height !== 2700) { c.width = 2160; c.height = 2700; }
           const ctx = c.getContext('2d');
           ctx.save();
-          ctx.scale(1.5, 1.5);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.scale(3, 3);
           drawGifFrame(ctx, 720, 900, gifFrameCount() - 1);
           ctx.restore();
           const dataUri = c.toDataURL('image/png');
@@ -4285,13 +4349,13 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           try {
             const a = document.createElement('a');
             a.href = dataUri;
-            a.download = `afrina-signal50-1080x1350${gifLayout() === 'factory' ? '-' + resolvedLook().theme : ''}.png`;
+            a.download = `afrina-signal50-2160x2700${gifLayout() === 'factory' ? '-' + resolvedLook().theme : ''}.png`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
           } catch (e) {}
           if (gifLayout() === 'factory') rememberLook(resolvedLook().theme);
-          showToast('1080×1350 .PNG cheat sheet generated!');
+          showToast('2160×2700 Retina .PNG cheat sheet generated!');
         };
 
         // Breakout posts: scanned cards, technique detector and the draft converter (assets/converter.js)
@@ -5331,20 +5395,53 @@ ${curBody}`;
         };
 
         // Wire 1-Screen Outlier Launch Pack controls
+        const CARD_THEME_STORE = 'signal50_card_theme';
+        function getLaunchCardTheme() { return String(safeGet(CARD_THEME_STORE, 'editorial') || 'editorial'); }
+        function syncCardThemePills() {
+          const cur = getLaunchCardTheme();
+          document.querySelectorAll('[data-card-theme]').forEach(btn => {
+            const on = btn.dataset.cardTheme === cur;
+            btn.className = on
+              ? 'px-2 py-0.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-bold transition'
+              : 'px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-[10px] font-semibold hover:border-[var(--primary)] transition';
+          });
+        }
+        syncCardThemePills();
+        document.querySelectorAll('[data-card-theme]').forEach(btn => {
+          btn.onclick = () => {
+            safeSet(CARD_THEME_STORE, btn.dataset.cardTheme);
+            syncCardThemePills();
+            exportActivePostPng({ download: false, themeOverride: btn.dataset.cardTheme });
+          };
+        });
         const btnLaunchPng = document.getElementById('btn-launch-png');
-        if (btnLaunchPng) btnLaunchPng.onclick = () => exportActivePostPng();
+        if (btnLaunchPng) btnLaunchPng.onclick = () => exportActivePostPng({ download: true });
+        const btnLaunchPreviewPng = document.getElementById('btn-launch-preview-png');
+        if (btnLaunchPreviewPng) btnLaunchPreviewPng.onclick = () => exportActivePostPng({ download: false });
         const btnLaunchHidePng = document.getElementById('btn-launch-hide-png');
         if (btnLaunchHidePng) btnLaunchHidePng.onclick = () => {
           const w = document.getElementById('launch-png-wrap');
           if (w) w.classList.add('hidden');
         };
+        ['sim-hook', 'sim-body', 'sim-comment'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('copy', e => {
+            const sel = window.getSelection ? String(window.getSelection()) : '';
+            if (!sel || !e.clipboardData || !window.Signal50FormatClipboard) return;
+            const { plain, html } = window.Signal50FormatClipboard(sel);
+            e.clipboardData.setData('text/plain', plain);
+            if (html) e.clipboardData.setData('text/html', html);
+            e.preventDefault();
+          });
+        });
         const btnLaunchCopyPost = document.getElementById('btn-launch-copy-post');
         if (btnLaunchCopyPost) {
           btnLaunchCopyPost.onclick = async () => {
             const hook = document.getElementById('hook-editor').value.trim();
             const body = document.getElementById('body-editor').value.trim();
             const fullPost = `${hook}\n\n${body}`;
-            await safeCopy(fullPost, '✓ Copied LinkedIn Post (Hook + Body)! Paste into LinkedIn and attach your 4:5 PNG.');
+            await safeCopy(fullPost, '✓ Copied LinkedIn Post (line breaks preserved)! Paste into LinkedIn and attach your 4:5 PNG.', { rich: true });
             const orig = btnLaunchCopyPost.textContent;
             btnLaunchCopyPost.textContent = '✓ 2. Post Text Copied';
             setTimeout(() => { btnLaunchCopyPost.textContent = orig; }, 1800);
