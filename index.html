@@ -239,20 +239,49 @@
               <div id="ai-voice-mode-hint" class="text-[11px] text-[var(--muted-foreground)]">Leads with your own words below, then backs them up with the source post's concrete mechanics and credit.</div>
             </div>
 
+            <!-- 1.5 Quick Stance & Goal Lens (Zero Blank-Page Friction) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Your Stance</div>
+                <div class="flex flex-wrap gap-1" role="group" aria-label="Stance on source topic">
+                  <button type="button" data-ai-stance="agree" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold">Agree + proof</button>
+                  <button type="button" data-ai-stance="twist" class="px-2 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-semibold">Agree + twist</button>
+                  <button type="button" data-ai-stance="pushback" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold">Pushback</button>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Target Goal</div>
+                <div class="flex flex-wrap gap-1" role="group" aria-label="Target conversion goal">
+                  <button type="button" data-ai-goal="reach" class="px-2 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-semibold">1M Reach</button>
+                  <button type="button" data-ai-goal="smb" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold">SMB (AUDIT)</button>
+                  <button type="button" data-ai-goal="career" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold">Career (COACH)</button>
+                </div>
+              </div>
+            </div>
+
             <!-- 2. Your Own Words & First-Hand Take -->
             <label class="block text-xs space-y-1">
               <span class="font-bold text-[var(--foreground)]">2. Your own words &amp; first-hand take <span class="font-normal text-[var(--muted-foreground)]">(woven directly into every rewrite — never invented)</span></span>
               <textarea id="ai-my-words" rows="2" placeholder="Type what YOU saw, built, or disagree with in plain words (e.g. 'On our Gemini agent evals, one unguarded repo read burned 4x more tokens than the planner')..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs leading-relaxed"></textarea>
             </label>
 
-            <!-- 3. Rewrite Actions -->
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <button type="button" data-ai-preset="outlier" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">Rewrite in chosen format</button>
-              <button type="button" data-ai-preset="hooks" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">3 stronger hooks (≤210c)</button>
-              <button type="button" data-ai-preset="tighten" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">Tighten &amp; cut filler</button>
-              <button type="button" data-ai-preset="exec" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">Sharpen PM / Exec lens</button>
-              <button type="button" id="btn-toggle-paste-gemini" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold">Paste Gemini reply</button>
-              <button type="button" id="btn-undo-ai" class="hidden px-2.5 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-bold">↩ Undo AI edit</button>
+            <!-- 3. Viral Outlier Rewrite Modes + Precision Polish -->
+            <div class="space-y-1.5 text-xs">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">3. Rewrite to go viral (1-click styles)</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-ai-preset="hottake" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">🔥 Hot Take (Comments)</button>
+                <button type="button" data-ai-preset="playbook" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">📌 Saveable Playbook (Reposts)</button>
+                <button type="button" data-ai-preset="story" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">📖 Operator Lesson (Inbound)</button>
+                <button type="button" id="btn-copy-master-prompt" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]" title="Copies a complete data-safe outlier rewrite prompt for Claude, ChatGPT, or Gemini">📋 Copy Master Prompt</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-ai-preset="outlier" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">Rewrite in chosen format</button>
+                <button type="button" data-ai-preset="hooks" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">3 stronger hooks (≤210c)</button>
+                <button type="button" data-ai-preset="tighten" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">Tighten &amp; cut filler</button>
+                <button type="button" data-ai-preset="exec" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">Sharpen PM / Exec lens</button>
+                <button type="button" id="btn-toggle-paste-gemini" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold">Paste AI reply</button>
+                <button type="button" id="btn-undo-ai" class="hidden px-2.5 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-bold">↩ Undo AI edit</button>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -261,14 +290,14 @@
             </div>
 
             <div id="gemini-paste-drawer" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-2 text-xs">
-              <label for="gemini-paste-input" class="block font-semibold">Paste your rewrite from <code>gemini.google.com</code> (auto-splits Hook ≤210c + Body &amp; checks Data-Safety):</label>
-              <textarea id="gemini-paste-input" rows="4" placeholder="Paste Gemini's response here..." class="w-full rounded border border-[var(--border)] bg-[var(--background)] p-2 text-xs"></textarea>
+              <label for="gemini-paste-input" class="block font-semibold">Paste your rewrite from <code>Gemini</code>, <code>Claude</code>, or <code>ChatGPT</code> (auto-splits Hook ≤210c + Body &amp; checks Data-Safety):</label>
+              <textarea id="gemini-paste-input" rows="4" placeholder="Paste AI response here..." class="w-full rounded border border-[var(--border)] bg-[var(--background)] p-2 text-xs"></textarea>
               <div class="flex justify-end gap-2">
                 <button type="button" id="btn-apply-gemini-paste" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Apply to Hook &amp; Body →</button>
               </div>
             </div>
 
-            <div id="ai-status" role="status" aria-live="polite" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs text-[var(--muted-foreground)] break-words">Add your own words above and click <strong>Rewrite Draft</strong> (uses Gemini when your key is connected, or instant local co-write anytime).</div>
+            <div id="ai-status" role="status" aria-live="polite" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs text-[var(--muted-foreground)] break-words">Pick a stance + viral style above (or paste a free Gemini key for full AI generation).</div>
           </div>
 
           <div>
@@ -289,7 +318,7 @@
           </div>
 
           <div>
-            <label for="comment-editor" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">First Comment CTA (Creator Source Link + Saturday Newsletter Link)</label>
+            <label for="comment-editor" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">First Comment CTA (Creator Source Link + Goal CTA — never put links in main post body)</label>
             <textarea id="comment-editor" rows="2" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] p-2.5 text-xs leading-relaxed"></textarea>
           </div>
 
@@ -354,7 +383,7 @@
           </div>
         </div>
 
-        <!-- Right Mobile Feed Simulator & QA Gate -->
+        <!-- Right Column: Mobile Feed Simulator, QA Gate, Outlier Coach & Launch Pack -->
         <div class="lg:col-span-5 min-w-0 space-y-4">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 overflow-hidden">
             <div class="flex items-center gap-3 mb-3">
@@ -373,7 +402,7 @@
             <div id="sim-body" class="text-xs md:text-sm whitespace-pre-wrap leading-relaxed max-h-64 overflow-y-auto pt-1 break-words" style="overflow-wrap:anywhere"></div>
 
             <div class="mt-4 pt-3 border-t border-[var(--border)]">
-              <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1">First Comment (Creator Credit + Saturday Newsletter Funnel)</div>
+              <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1">First Comment (Creator Credit + Goal Funnel CTA)</div>
               <div id="sim-comment" class="text-xs p-2.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] break-words" style="overflow-wrap:anywhere"></div>
             </div>
           </div>
@@ -384,6 +413,61 @@
               <span id="qa-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-[var(--secondary)]">100% Ready</span>
             </div>
             <div id="qa-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+          </div>
+
+          <!-- Outlier Potential Coach (Live 0-100 Virality Scorer + 1-Click Boosters) -->
+          <div id="outlier-coach-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider">Outlier Potential Coach</div>
+                <div id="outlier-word-count" class="text-[11px] text-[var(--muted-foreground)]">Scoring 3x–20x LinkedIn mechanics…</div>
+              </div>
+              <span id="outlier-score-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#E8F5EE] text-[#1F5E46]">0/100</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div id="outlier-score-bar" class="h-full bg-[#1F5E46] transition-all" style="width: 0%"></div>
+            </div>
+            <div id="outlier-coach-list" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <!-- 1-Screen Outlier Launch Pack (60-Second Posting + First-60-Min Momentum) -->
+          <div id="launch-pack-card" class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">🚀 Outlier Launch Pack</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">70% of breakout posts pair crisp copy + 4:5 visual + fast first-hour replies.</div>
+              </div>
+              <span id="launch-window-pill" class="px-2 py-0.5 rounded bg-[var(--secondary)] font-mono text-[11px] font-semibold">Best: 8:15–8:45a PT</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btn-launch-png" class="px-2.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-left">1. Download 4:5 PNG</button>
+              <button type="button" id="btn-launch-copy-post" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-semibold text-left">2. Copy Post Text</button>
+              <a id="btn-launch-linkedin" href="https://www.linkedin.com/feed/?shareActive=true" target="_blank" rel="noopener" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-semibold text-left block">3. Open LinkedIn ↗</a>
+              <button type="button" id="btn-launch-copy-comment" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-semibold text-left">4. Copy 1st Comment</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <button type="button" id="btn-launch-customize-gif" class="underline font-semibold text-[var(--muted-foreground)] hover:text-[var(--primary)]">Customize visual / GIF in Lab →</button>
+              <button type="button" id="btn-launch-buffer" class="underline font-bold text-[var(--primary)]">Or Schedule via Buffer API ↓</button>
+            </div>
+
+            <div id="launch-png-wrap" class="hidden pt-2 border-t border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-[#1F5E46]">
+                <span>✓ 1080×1350 4:5 PNG ready (attach to LinkedIn or Buffer draft)</span>
+                <button type="button" id="btn-launch-hide-png" class="underline text-[var(--muted-foreground)]">Hide</button>
+              </div>
+              <img id="launch-png-img" alt="4:5 LinkedIn Visual" class="w-full max-w-[220px] rounded-lg border border-[var(--border)]" />
+            </div>
+
+            <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+              <div class="font-bold text-[11px] uppercase tracking-wide text-[var(--muted-foreground)]">First-60-Minute Algorithm Ritual</div>
+              <div id="launch-checklist" class="space-y-1"></div>
+            </div>
+
+            <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+              <div class="font-bold text-[11px] uppercase tracking-wide text-[var(--muted-foreground)]">1-Tap Engagement &amp; Inbound Replies</div>
+              <div id="launch-boosters" class="space-y-1.5"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -2623,6 +2707,11 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         const mw = document.getElementById('ai-my-words');
         if (mw) mw.value = p.myWords || '';
         syncVoiceModeUi(p.voiceMode || (p.isGrowth ? 'blend' : 'my_words'));
+        syncStanceGoalUi(p);
+        const pngWrap = document.getElementById('launch-png-wrap');
+        if (pngWrap && pngWrap.dataset.slot && pngWrap.dataset.slot !== `${activeWeekIdx}:${activeDayIdx}`) {
+          pngWrap.classList.add('hidden');
+        }
         syncBufferPanelUi(p);
         renderExecutionCalendar();
         syncIdeaTargetPreview();
@@ -2647,6 +2736,361 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         document.getElementById('sim-comment').textContent = p.comment || '';
         renderBracketSlots(p.body, true);
         updateSimulator(false);
+      }
+
+      let runAiRewriteHook = () => {};
+
+      function defaultGoalKeyFor(p) {
+        if (p && p.aiGoal) return p.aiGoal;
+        const g = `${(p && p.goal) || ''} ${(p && p.funnel) || ''}`.toLowerCase();
+        if (/smb/.test(g)) return 'smb';
+        if (/career|coach/.test(g)) return 'career';
+        return 'reach';
+      }
+
+      function syncStanceGoalUi(p) {
+        const stance = (p && p.aiStance) || 'twist';
+        const goalKey = defaultGoalKeyFor(p);
+        document.querySelectorAll('[data-ai-stance]').forEach(btn => {
+          const on = btn.dataset.aiStance === stance;
+          btn.className = on
+            ? 'px-2 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-semibold'
+            : 'px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-[11px] font-semibold hover:border-[var(--primary)]';
+        });
+        document.querySelectorAll('[data-ai-goal]').forEach(btn => {
+          const on = btn.dataset.aiGoal === goalKey;
+          btn.className = on
+            ? 'px-2 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-semibold'
+            : 'px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-[11px] font-semibold hover:border-[var(--primary)]';
+        });
+      }
+
+      function applyOutlierFix(action) {
+        const p = posts[activeDayIdx];
+        const hookEl = document.getElementById('hook-editor');
+        const bodyEl = document.getElementById('body-editor');
+        const cmtEl = document.getElementById('comment-editor');
+        if (!p || !bodyEl) return;
+
+        if (action === 'boost_hook') {
+          runAiRewriteHook('hooks');
+          return;
+        }
+        if (action === 'playbook') {
+          runAiRewriteHook('playbook');
+          return;
+        }
+        if (action === 'export_png') {
+          exportActivePostPng();
+          return;
+        }
+        if (action === 'split_paras') {
+          const splitBlocks = bodyEl.value.split(/\n\s*\n/).flatMap(block => {
+            const b = block.trim();
+            if (!b || b.length <= 240 || /^(?:\d+\.|•|-|↳)/m.test(b)) return [b];
+            const sents = b.split(/(?<=[.!?])\s+(?=[A-Z0-9"“])/).filter(Boolean);
+            if (sents.length <= 1) return [b];
+            const grouped = [];
+            let cur = '';
+            for (const s of sents) {
+              if (cur && (cur.length + s.length + 1) > 195) { grouped.push(cur); cur = s; }
+              else cur = cur ? `${cur} ${s}` : s;
+            }
+            if (cur) grouped.push(cur);
+            return grouped;
+          });
+          bodyEl.value = splitBlocks.join('\n\n');
+          updateSimulator(true);
+          showToast('✓ Split dense paragraphs into crisp mobile-scannable lines!');
+          return;
+        }
+        if (action === 'move_links') {
+          const urls = bodyEl.value.match(/https?:\/\/\S+/g) || [];
+          bodyEl.value = bodyEl.value.replace(/\s*https?:\/\/\S+/g, '').replace(/\n{3,}/g, '\n\n').trim();
+          const hashMatches = bodyEl.value.match(/#\w+/g) || [];
+          if (hashMatches.length > 2) {
+            bodyEl.value = bodyEl.value.replace(/(?:^|\s)#\w+/g, '').replace(/\n{3,}/g, '\n\n').trim();
+          }
+          if (urls.length && cmtEl) {
+            const existing = cmtEl.value.trim();
+            const newUrls = urls.filter(u => !existing.includes(u));
+            if (newUrls.length) cmtEl.value = [existing, `Links: ${newUrls.join(' · ')}`].filter(Boolean).join('\n');
+          }
+          updateSimulator(true);
+          showToast('✓ Moved external link(s) out of post body into 1st Comment so LinkedIn won\'t throttle reach!');
+          return;
+        }
+        if (action === 'debate_closer') {
+          const goalKey = defaultGoalKeyFor(p);
+          const closers = {
+            smb: 'Which bottleneck is slowing your team down more right now: picking the right AI workflow, or getting everyone to actually use it?',
+            career: 'Which part of the AI PM bar feels hardest to prove right now: shipping a working prototype, writing pass/fail evals, or framing model trade-offs?',
+            reach: 'Which side are you seeing on your team right now: shipping demos faster, or struggling to turn demos into a weekly habit?'
+          };
+          const q = closers[goalKey] || closers.reach;
+          const lines = bodyEl.value.trim().split(/\n\s*\n/);
+          if (lines.length && /\?\s*$/.test(lines[lines.length - 1])) lines[lines.length - 1] = q;
+          else lines.push(q);
+          bodyEl.value = lines.join('\n\n');
+          updateSimulator(true);
+          showToast('✓ Upgraded closing line to a high-reply binary debate question!');
+        }
+      }
+
+      function renderOutlierCoach(p, hook, body, comment) {
+        const badge = document.getElementById('outlier-score-badge');
+        const bar = document.getElementById('outlier-score-bar');
+        const wcEl = document.getElementById('outlier-word-count');
+        const listEl = document.getElementById('outlier-coach-list');
+        if (!badge || !bar || !listEl) return;
+
+        const hookLines = String(hook || '').split('\n').map(s => s.trim()).filter(Boolean);
+        const line1 = hookLines[0] || '';
+        const hookOk = hookLines.length >= 2 && line1.length >= 18 && line1.length <= 118 && hook.length <= 210 && !/^(h\/t|check out|just read|here is a summary)/i.test(line1);
+        const hookPts = hookOk ? 20 : (hook.length <= 210 && hookLines.length >= 2 ? 12 : 6);
+
+        const wordsCount = `${hook} ${body}`.trim().split(/\s+/).filter(Boolean).length;
+        const paras = String(body || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+        const denseParas = paras.filter(pr => pr.length > 260 && !/^(?:\d+\.|•|-)/.test(pr));
+        const pacingOk = denseParas.length === 0 && wordsCount >= 95 && wordsCount <= 350;
+        const pacingPts = pacingOk ? 20 : (denseParas.length === 0 ? 14 : 8);
+
+        const structCount = (String(body || '').match(/^(?:\d+\.|↳|•|-)/gm) || []).length;
+        const hasNumbers = /\d/.test(`${hook} ${body}`);
+        const saveOk = structCount >= 3 && hasNumbers;
+        const savePts = saveOk ? 20 : (structCount >= 3 || hasNumbers ? 13 : 6);
+
+        const lastBlock = paras[paras.length - 1] || '';
+        const closerOk = /\?\s*$/.test(lastBlock) && lastBlock.length >= 32 && !/^(thoughts|agree|what do you think)\??$/i.test(lastBlock.trim());
+        const closerPts = closerOk ? 15 : (/\?\s*$/.test(lastBlock) ? 9 : 4);
+
+        const bodyUrls = (`${hook}\n${body}`).match(/https?:\/\/\S+/g) || [];
+        const hashtags = (`${hook}\n${body}`).match(/(?:^|\s)#\w+/g) || [];
+        const algoOk = bodyUrls.length === 0 && hashtags.length <= 2;
+        const algoPts = algoOk ? 15 : 5;
+
+        const hasVisual = Boolean(p.visualExported || p.gifPreset || structCount >= 3);
+        const visualPts = p.visualExported ? 10 : (hasVisual ? 8 : 4);
+
+        const total = Math.min(100, hookPts + pacingPts + savePts + closerPts + algoPts + visualPts);
+        const tier = total >= 88 ? 'Outlier Ready' : total >= 72 ? 'Strong Draft' : 'Needs Punch';
+        badge.textContent = `${total}/100 · ${tier}`;
+        badge.className = total >= 88
+          ? 'text-xs font-bold px-2.5 py-0.5 rounded bg-[#E8F5EE] text-[#1F5E46]'
+          : total >= 72
+            ? 'text-xs font-bold px-2.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E]'
+            : 'text-xs font-bold px-2.5 py-0.5 rounded bg-[#FDECEA] text-[#B42318]';
+        bar.style.width = `${total}%`;
+        bar.className = `h-full transition-all ${total >= 88 ? 'bg-[#1F5E46]' : total >= 72 ? 'bg-[#D97706]' : 'bg-[#C4431F]'}`;
+        if (wcEl) wcEl.textContent = `${wordsCount} words · ${paras.length} mobile blocks · ${structCount} scannable lines`;
+
+        const dims = [
+          { ok: hookOk, pts: `${hookPts}/20`, label: hookOk ? 'Scroll-stop 2-line hook tension' : `Hook L1 (${line1.length}c) — sharpen contrast above fold`, fix: hookOk ? null : { action: 'boost_hook', text: 'Boost Hook' } },
+          { ok: pacingOk, pts: `${pacingPts}/20`, label: pacingOk ? `Mobile pacing clean (${wordsCount}w, 0 text walls)` : (denseParas.length ? `${denseParas.length} dense paragraph(s) > 3 mobile lines` : `Target 120–320 words (now ${wordsCount}w)`), fix: denseParas.length ? { action: 'split_paras', text: 'Split Lines' } : null },
+          { ok: saveOk, pts: `${savePts}/20`, label: saveOk ? 'Save/repost anchor (structured + concrete numbers)' : 'Add numbered playbook + concrete numbers for saves', fix: saveOk ? null : { action: 'playbook', text: 'Make Saveable' } },
+          { ok: closerOk, pts: `${closerPts}/15`, label: closerOk ? 'Comment-engine closer (specific debate question)' : 'Ending needs a sharp, easy-to-reply debate question', fix: closerOk ? null : { action: 'debate_closer', text: 'Sharpen Closer' } },
+          { ok: algoOk, pts: `${algoPts}/15`, label: algoOk ? 'Algorithm-safe body (0 outbound links, 0 hashtag spam)' : `Found ${bodyUrls.length} URL(s) / ${hashtags.length} hashtags in body`, fix: algoOk ? null : { action: 'move_links', text: 'Move Link → 1st Cmt' } },
+          { ok: Boolean(p.visualExported), pts: `${visualPts}/10`, label: p.visualExported ? '4:5 visual PNG exported & ready to attach' : '4:5 visual ready — download PNG before posting (+2x reach)', fix: p.visualExported ? null : { action: 'export_png', text: 'Download PNG' } }
+        ];
+
+        listEl.innerHTML = dims.map(d => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg border ${d.ok ? 'border-[var(--border)] bg-[var(--secondary)]/60' : 'border-[var(--primary)]/50 bg-[var(--background)]'}">
+            <div class="min-w-0">
+              <span class="font-bold ${d.ok ? 'text-[#1F5E46]' : 'text-[var(--primary)]'}">${d.ok ? '✓' : '↑'}</span>
+              <span class="font-mono text-[10px] text-[var(--muted-foreground)] mx-1">${d.pts}</span>
+              <span>${escCal(d.label)}</span>
+            </div>
+            ${d.fix ? `<button type="button" data-outlier-fix="${d.fix.action}" class="shrink-0 px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-bold">${escCal(d.fix.text)}</button>` : ''}
+          </div>
+        `).join('');
+        listEl.querySelectorAll('[data-outlier-fix]').forEach(btn => {
+          btn.onclick = () => applyOutlierFix(btn.dataset.outlierFix);
+        });
+      }
+
+      function renderLaunchPack(p, hook, body, comment) {
+        const winEl = document.getElementById('launch-window-pill');
+        const checkHost = document.getElementById('launch-checklist');
+        const boostHost = document.getElementById('launch-boosters');
+        if (!checkHost || !boostHost) return;
+
+        const windows = {
+          Monday: 'Best: Mon 8:15–8:45a PT',
+          Tuesday: 'Best: Tue 8:00–8:45a PT',
+          Wednesday: 'Best: Wed 8:00–8:45a PT',
+          Thursday: 'Best: Thu 8:00–8:45a PT',
+          Friday: 'Best: Fri 8:15–9:00a PT',
+          Saturday: 'Best: Sat 8:45–9:30a PT'
+        };
+        if (winEl) winEl.textContent = windows[p.day] || 'Best: 8:15–8:45a PT';
+
+        const pngBtn = document.getElementById('btn-launch-png');
+        if (pngBtn) {
+          pngBtn.textContent = p.visualExported ? '✓ 1. 4:5 PNG Downloaded' : '1. Download 4:5 PNG';
+          pngBtn.className = p.visualExported
+            ? 'px-2.5 py-2 rounded-lg border border-[#1F5E46] bg-[#E8F5EE] text-[#1F5E46] font-bold text-left'
+            : 'px-2.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-left';
+        }
+
+        const checksState = p.launchChecks || {};
+        const checklistItems = [
+          { id: 'warmup', label: '10m before posting: leave 3 thoughtful comments on top creators' },
+          { id: 'visual', label: 'Attach your 4:5 PNG/GIF (zero external links in main body)' },
+          { id: 'comment1', label: 'Drop 1st Comment (source credit + link + CTA) within 2 mins' },
+          { id: 'replies', label: 'Reply to first 5 comments within 60 mins with a follow-up question' }
+        ];
+        checkHost.innerHTML = checklistItems.map(it => {
+          const checked = Boolean(checksState[it.id]);
+          return `
+            <label class="flex items-start gap-2 cursor-pointer p-1.5 rounded hover:bg-[var(--secondary)] ${checked ? 'line-through text-[var(--muted-foreground)]' : ''}">
+              <input type="checkbox" data-launch-check="${it.id}" ${checked ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)]" />
+              <span>${escCal(it.label)}</span>
+            </label>
+          `;
+        }).join('');
+        checkHost.querySelectorAll('[data-launch-check]').forEach(cb => {
+          cb.onchange = () => {
+            if (!p.launchChecks) p.launchChecks = {};
+            p.launchChecks[cb.dataset.launchCheck] = cb.checked;
+            scheduleAutoSave();
+            renderLaunchPack(p, hook, body, comment);
+          };
+        });
+
+        const goalKey = defaultGoalKeyFor(p);
+        const seedByGoal = {
+          smb: 'One thing I notice in 15-to-250 person teams: the first win is never a giant "AI strategy." It is turning one weekly headache into a shared 10-minute workflow everyone trusts. Curious what your #1 manual bottleneck is.',
+          career: 'Hot take for anyone prepping for AI PM loops: one weekend browser prototype + a 20-row pass/fail eval sheet tells a hiring panel more than three pages of buzzwords. What proof-of-work got you the most callbacks?',
+          reach: 'Adding one nuance from building AI workflows this year: the model gets 90% of the headline, while the evals, guardrails, and adoption loop do 90% of the real work. Where is your team seeing the biggest gap?'
+        };
+        const replyTemplate = 'Great point — curious where you are seeing the biggest friction on that right now: getting quality reliable enough to trust, or getting the team to actually adopt it week to week?';
+        const dmByGoal = {
+          smb: { tag: 'SMB DM (;audit)', text: 'Thanks for reaching out! To save you back-and-forth, here is my 1-page SMB AI Workflow Checklist + 60-second sprint intake form: [link]. Fill that out and if it is a fit I will send a booking link within 48h.' },
+          career: { tag: 'Career DM (;coach)', text: 'Appreciate the note! Here is my AI PM Eval Rubric + 1:1 coaching details and open slots: [link]. Grab a time there if it matches what you are prepping for.' },
+          reach: { tag: 'Newsletter DM (;nl)', text: 'Thanks for the message! I break down questions like this every Saturday in my free Prototype-to-Production Dispatch (link on my profile) — feel free to hit reply on any issue!' }
+        }[goalKey] || { tag: 'Newsletter DM (;nl)', text: 'Thanks for the message! I break down questions like this every Saturday in my free Prototype-to-Production Dispatch (link on my profile).' };
+
+        const boosters = [
+          { title: 'Tap to copy · Seed Comment (drop if early replies are slow)', text: seedByGoal[goalKey] || seedByGoal.reach },
+          { title: 'Tap to copy · Golden-Hour Reply (doubles comment depth)', text: replyTemplate },
+          { title: `Tap to copy · ${dmByGoal.tag}`, text: dmByGoal.text }
+        ];
+        boostHost.innerHTML = boosters.map((b, i) => `
+          <button type="button" data-launch-booster="${i}" class="w-full text-left p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">
+            <div class="font-bold text-[11px] text-[var(--primary)]">${escCal(b.title)}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${escCal(b.text)}</div>
+          </button>
+        `).join('');
+        boostHost.querySelectorAll('[data-launch-booster]').forEach(btn => {
+          btn.onclick = () => {
+            const b = boosters[Number(btn.dataset.launchBooster)];
+            if (b) safeCopy(b.text, `✓ Copied: ${b.title.replace(/^Tap to copy · /, '')}`);
+          };
+        });
+      }
+
+      function exportActivePostPng() {
+        const p = posts[activeDayIdx];
+        if (!p) return;
+        const bodyText = (document.getElementById('body-editor') || {}).value || p.body || '';
+        const defaultPost = DEFAULT_WEEKS[activeWeekIdx] && DEFAULT_WEEKS[activeWeekIdx][activeDayIdx];
+        const isUnmodified = Boolean(defaultPost && bodyText.trim() === defaultPost.body.trim());
+        const presetKey = p.gifPreset || 'roles_shift';
+        const useLayout = (p.gifLayout === 'factory' && FACTORY && FACTORY.PRESETS[presetKey] && isUnmodified) ? 'factory' : (MATRIX ? 'matrix' : 'classic');
+
+        const c = document.getElementById('png-export-canvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        let safetyText = `${p.title || ''}\n${bodyText}`;
+
+        ctx.save();
+        ctx.scale(1.5, 1.5);
+        if (useLayout === 'factory' && FACTORY && FACTORY.PRESETS[presetKey]) {
+          const fp = FACTORY.PRESETS[presetKey];
+          safetyText = [fp.brand, fp.title, fp.subtitle, fp.spec].join('\n');
+          if (!guardConfirm(safetyText, '4:5 PNG visual')) { ctx.restore(); return; }
+          const parsed = FACTORY.parseSpec(fp.spec);
+          FACTORY.draw(ctx, 720, 900, FACTORY.FRAMES - 1, FACTORY.FRAMES, {
+            brand: fp.brand, title: fp.title, subtitle: fp.subtitle, cta: fp.cta,
+            author: 'Afrina M - AI PM @ Google', initials: 'AM',
+            authorLine: 'Follow along for Build with Antigravity Series',
+            hub: parsed.hub, stations: parsed.stations, theme: 'royal'
+          });
+        } else if (MATRIX && isUnmodified && MATRIX.PRESETS[presetKey]) {
+          const mp = MATRIX.PRESETS[presetKey];
+          safetyText = [mp.brand, mp.title, mp.subtitle, mp.spec].join('\n');
+          if (!guardConfirm(safetyText, '4:5 PNG visual')) { ctx.restore(); return; }
+          const parsed = MATRIX.parseSpec(mp.spec);
+          MATRIX.draw(ctx, 720, 900, parsed.rows.length, parsed.rows.length + 1, {
+            brand: mp.brand, title: mp.title, subtitle: mp.subtitle, cta: mp.cta,
+            authorLine: 'Afrina M - AI PM @ Google | Follow along for Build with Antigravity Series',
+            ...parsed
+          });
+        } else if (MATRIX) {
+          // Auto-generate a crisp 4:5 Matrix cheat sheet directly from any rewritten / custom post!
+          const lines = bodyText.split('\n').map(l => l.trim());
+          const rows = [];
+          for (let i = 0; i < lines.length && rows.length < 5; i++) {
+            const m = lines[i].match(/^(?:(?:Step|Station)\s*)?([1-6])[.):]\s*(.+)/i);
+            const bul = !m && lines[i].match(/^[•▪-]\s*([^—–:]{3,44})\s*[—–:]\s*(.+)/u);
+            if (m) {
+              let det = '';
+              for (let j = i + 1; j <= Math.min(i + 2, lines.length - 1); j++) {
+                const ar = lines[j] && lines[j].match(/^(?:↳|👉|[•-])\s*(.+)/u);
+                if (ar) { det = ar[1].trim(); break; }
+              }
+              rows.push(`0${rows.length + 1} · ${m[2].trim().slice(0, 34)} | ${(det || m[2]).slice(0, 88)}`);
+            } else if (bul) {
+              rows.push(`0${rows.length + 1} · ${bul[1].trim().slice(0, 34)} | ${bul[2].trim().slice(0, 88)}`);
+            }
+          }
+          if (!rows.length) {
+            const sents = bodyText.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+            sents.forEach((s, idx) => rows.push(`0${idx + 1} · Takeaway | ${s.slice(0, 88)}`));
+          }
+          const cleanHeadline = (p.title || p.day).replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
+          const hWords = cleanHeadline.split(' ');
+          let hLine1 = '', hLine2 = '';
+          for (const w of hWords) {
+            if (!hLine2 && (hLine1 ? hLine1.length + 1 + w.length : w.length) <= 29) {
+              hLine1 = hLine1 ? `${hLine1} ${w}` : w;
+            } else if ((hLine2 ? hLine2.length + 1 + w.length : w.length) <= 29) {
+              hLine2 = hLine2 ? `${hLine2} ${w}` : w;
+            }
+          }
+          const matrixTitle = hLine2 ? `${hLine1}||${'{' + hLine2 + '}'}` : (hLine1 || cleanHeadline.slice(0, 26));
+          const specText = [`COLS: ${cleanHeadline.slice(0, 30)} #0866FF`, 'CORNER: Key Move', ...rows].join('\n');
+          if (!guardConfirm(`${cleanHeadline}\n${specText}`, '4:5 PNG visual')) { ctx.restore(); return; }
+          const parsed = MATRIX.parseSpec(specText);
+          MATRIX.draw(ctx, 720, 900, parsed.rows.length, parsed.rows.length + 1, {
+            brand: `${p.funnel || 'AI PM'} CHEAT SHEET · SIGNAL50`,
+            title: matrixTitle,
+            subtitle: (p.goal || 'AI Product Playbook').slice(0, 80),
+            cta: 'https://www.linkedin.com/in/afrina-m/',
+            authorLine: 'Afrina M - AI PM @ Google | Saturday Dispatch',
+            ...parsed
+          });
+        } else {
+          drawClassicFrame(ctx, 720, 900, gifFrameCount() - 1);
+        }
+        ctx.restore();
+
+        const dataUri = c.toDataURL('image/png');
+        const wrap = document.getElementById('launch-png-wrap');
+        const img = document.getElementById('launch-png-img');
+        if (img && wrap) { img.src = dataUri; wrap.dataset.slot = `${activeWeekIdx}:${activeDayIdx}`; wrap.classList.remove('hidden'); }
+        try {
+          const a = document.createElement('a');
+          a.href = dataUri;
+          a.download = `signal50-wk${activeWeekIdx + 1}-${String(p.day || 'post').toLowerCase()}.png`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        } catch (_) {}
+        p.visualExported = true;
+        if (!p.launchChecks) p.launchChecks = {};
+        p.launchChecks.visual = true;
+        scheduleAutoSave();
+        updateSimulator(false);
+        showToast(`✓ Downloaded 1080×1350 4:5 PNG for Wk ${activeWeekIdx + 1} ${p.day}! Attach it on LinkedIn or Buffer.`);
       }
 
       function updateSimulator(fromInput = false) {
@@ -2708,6 +3152,8 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         qaHost.querySelectorAll('[data-qa-target]').forEach(btn => {
           btn.onclick = () => focusQaTarget(btn.dataset.qaTarget);
         });
+        renderOutlierCoach(p, hook, body, comment);
+        renderLaunchPack(p, hook, body, comment);
       }
 
       // =======================================================================
@@ -4160,22 +4606,43 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           const p = posts[activeDayIdx];
           const arch = (document.getElementById('ai-archetype') || {}).value || p.archetype || 'teardown';
           const voiceMode = p.voiceMode || 'blend';
+          const stance = p.aiStance || 'twist';
+          const goalKey = defaultGoalKeyFor(p);
           const myWords = ((document.getElementById('ai-my-words') || {}).value || p.myWords || '').trim();
           const curHook = document.getElementById('hook-editor').value.trim();
           const curBody = document.getElementById('body-editor').value.trim();
           const CV = window.Signal50Converter;
           let techBrief = '';
+          let exemplarBlock = '';
           if (CV) {
-            const techId = (p.technique && CV.TECHNIQUES[p.technique]) ? p.technique : (CV.detect(curHook).top || {}).id;
+            const techId = (p.technique && CV.TECHNIQUES[p.technique]) ? p.technique : ((CV.detect(curHook).top || {}).id || 'scale_vs_gap');
             const T = techId ? CV.TECHNIQUES[techId] : null;
             if (T) techBrief = `. Hook 1 must use the "${T.name}" technique (${T.what}); hooks 2 and 3 may each use a different named technique: ${Object.values(CV.TECHNIQUES).map(t => t.name).join(', ')}`;
+            const exs = CV.exemplars ? CV.exemplars(techId, 2, p.credit || '') : [];
+            if (exs.length) {
+              exemplarBlock = '\nHOOK CADENCE EXAMPLES (match contrast & rhythm only — never copy phrasing or topic):\n' +
+                exs.map((o, i) => `${i + 1}. "${String(o.hook || '').replace(/\n+/g, ' / ').slice(0, 180)}"`).join('\n') + '\n';
+            }
           }
           const voiceDirective = {
             my_words: 'VOICE MIX = MY WORDS FIRST: Keep Afrina\'s own sentences, phrasing, and story front and center (at least 70% her phrasing). Only sharpen the 2-line hook, cut filler, and keep brief supporting context.',
             blend: 'VOICE MIX = MY TAKE + SOURCE SIGNAL: Open right after the hook with Afrina\'s first-hand words verbatim, then support them with the source post\'s concrete mechanics and plain creator credit.',
             signal: 'VOICE MIX = SOURCE BREAKDOWN: Distill the source post\'s concrete mechanics cleanly in Afrina\'s plain-English voice; leave [bracketed prompts] anywhere first-hand experience would go.'
           }[voiceMode] || '';
+          const stanceDirective = {
+            agree: 'STANCE = AGREE + FIRST-HAND PROOF: Validate the core insight quickly, then back it up with concrete product/engineering mechanics so it feels earned rather than recycled.',
+            twist: 'STANCE = AGREE + OPERATOR TWIST: Validate the first half of the claim, then add the missing nuance or production trade-off most people skip (this drives saves + debate).',
+            pushback: 'STANCE = SHARP PUSHBACK / CONTRARIAN: Politely challenge the standard advice with crisp product reality. Take a clear side so operators have a real reason to reply.'
+          }[stance] || '';
+          const goalDirective = {
+            reach: 'TARGET GOAL = 1M REACH (TOFU): Optimize for scroll-stop tension, crisp mobile white space, saves/reposts, and broad builder debate — zero sales pitch in the body.',
+            smb: 'TARGET GOAL = INBOUND SMB AI CONSULTING (MOFU/BOFU): Speak to founders, COOs, and SMB leaders on workflow ROI, reliability, and team adoption. Keep the body pure value (the AUDIT offer lives in the 1st comment only).',
+            career: 'TARGET GOAL = INBOUND AI PM CAREER COACHING (MOFU/BOFU): Speak to PMs and tech leaders leveling up into AI product roles (prototypes, evals, product judgment). Keep the body pure value (the COACH offer lives in the 1st comment only).'
+          }[goalKey] || '';
           const modeDirective = {
+            hottake: 'VIRAL MODE = HOT TAKE (COMMENT ENGINE): Rewrite into a sharp, high-tension contrarian thesis. 2-line pattern-interrupt hook (<=200 chars), short 1-2 sentence mobile blocks, 3-4 punchy "• Contrast" rules (no numbered step wall), zero links in body, and a polarized binary debate question at the end.',
+            playbook: 'VIRAL MODE = SAVEABLE PLAYBOOK (REPOST ENGINE): Rewrite into a bookmark-worthy cheat sheet. 2-line proof/contrast hook (<=200 chars), 1-line save cue, 4-5 numbered actionable moves ("1. Bold move\\n↳ Concrete engineering/PM action with specific numbers where present"), 2-line takeaway, and a sharp closing question.',
+            story: 'VIRAL MODE = OPERATOR LESSON (INBOUND TRUST): Rewrite as a crisp first-person builder lesson. Open immediately after the hook with Afrina\'s observation/words, distill 3 hard-won rules ("1. ...\\n↳ ..."), end with a 2-line principle and a peer question that invites thoughtful comments.',
             outlier: `Rewrite this post so it reads like the sharpest operator posts in this space, using the "${arch}" format.`,
             hooks: `Write 3 sharper hooks (each exactly 2 lines, strictly <= 200 characters)${techBrief} and tighten the opening of the body so it flows from hook 1.`,
             tighten: 'Cut 20-25% of the words. Remove any throat-clearing, scaffolding headers, passive voice, corporate clichés, or repetitive lines while keeping every concrete detail sharp.',
@@ -4188,8 +4655,10 @@ Building AI products people actually adopt, or navigating your next move? Let's 
 TASK:
 ${modeDirective}
 ${voiceDirective}
+${stanceDirective}
+${goalDirective}
 ${customInstruction && mode !== 'custom' ? `Additional user instruction: ${customInstruction}` : ''}
-
+${exemplarBlock}
 MY OWN WORDS (USE THESE FIRST-HAND POINTS IN MY VOICE, DO NOT IGNORE OR INVENT BEYOND THEM):
 ${myWords || '(None entered — preserve any existing [bracketed prompt] in the draft so Afrina can fill first-hand lines herself.)'}
 
@@ -4198,12 +4667,13 @@ ${ARCHETYPE_SPECS[arch] || ARCHETYPE_SPECS.teardown}
 
 HARD VOICE & DATA-SAFETY RULES (NON-NEGOTIABLE):
 1. Hook MUST be 2 crisp lines totaling <= 200 characters (fits above LinkedIn mobile "...see more").
-2. NEVER use Scrum/Agile ceremony clichés ("sprint review", "sprint planning", "scrum") unless the topic is explicitly about Agile.
-3. NEVER use AI-slop buzzwords: delve, tapestry, testament, game-changer, unlock, seamless, cutting-edge, thrilled to announce, leverage.
-4. NEVER append a robotic 3-emoji footer wall (no "💬 / ♻️ Repost this / 👋 New here?" stack). End naturally with a 2-line takeaway${p.isGrowth && p.credit ? `, a natural peer credit ("Credit to ${p.credit} for the original post. Link in the first comment.")` : ''}, and ONE specific question.
-5. STRICT DATA-SAFETY: ZERO dollar revenue/ARR figures, ZERO internal usage metrics (MAU/DAU), ZERO quota/target percentages, ZERO CSAT scores, ZERO customer/stakeholder headcounts, and ZERO internal Google links. Use only public facts or numbers already present in the draft below.
-6. NEVER mention how the source post was found or how it performed: no "outlier", "multiplier", "baseline", "z-score", "rarity", "HarvestAPI", and no "Nx" engagement figures. Credit the creator plainly.
-7. Never invent Afrina's first-hand experiences, customers or numbers. If MY OWN WORDS is provided above, replace generic [Write 1-2 sentences...] brackets with her actual words.
+2. Keep every paragraph <= 2-3 mobile lines with generous white space and ZERO external URLs or hashtag spam in the main body (links belong in the 1st comment only).
+3. NEVER use Scrum/Agile ceremony clichés ("sprint review", "sprint planning", "scrum") unless the topic is explicitly about Agile.
+4. NEVER use AI-slop buzzwords: delve, tapestry, testament, game-changer, unlock, seamless, cutting-edge, thrilled to announce, leverage.
+5. NEVER append a robotic 3-emoji footer wall (no "💬 / ♻️ Repost this / 👋 New here?" stack). End naturally with a 2-line takeaway${p.isGrowth && p.credit ? `, a natural peer credit ("Credit to ${p.credit} for the original post. Link in the first comment.")` : ''}, and ONE specific debate-worthy question.
+6. STRICT DATA-SAFETY: ZERO dollar revenue/ARR figures, ZERO internal usage metrics (MAU/DAU), ZERO quota/target percentages, ZERO CSAT scores, ZERO customer/stakeholder headcounts, and ZERO internal Google links. Use only public facts or numbers already present in the draft below.
+7. NEVER mention how the source post was found or how it performed: no "outlier", "multiplier", "baseline", "z-score", "rarity", "HarvestAPI", and no "Nx" engagement figures. Credit the creator plainly.
+8. Never invent Afrina's first-hand experiences, customers or numbers. If MY OWN WORDS is provided above, replace generic [Write 1-2 sentences...] brackets with her actual words.
 
 CURRENT HOOK:
 ${curHook}
@@ -4220,9 +4690,12 @@ ${curBody}`;
             hooks: p.hooks.slice(),
             selectedHook: p.selectedHook,
             body: document.getElementById('body-editor').value,
+            comment: (document.getElementById('comment-editor') || {}).value || p.comment || '',
             archetype: p.archetype,
             myWords: p.myWords || '',
-            voiceMode: p.voiceMode || 'blend'
+            voiceMode: p.voiceMode || 'blend',
+            aiStance: p.aiStance || 'twist',
+            aiGoal: p.aiGoal || ''
           };
           const undoBtn = document.getElementById('btn-undo-ai');
           if (undoBtn) undoBtn.classList.remove('hidden');
@@ -4231,9 +4704,12 @@ ${curBody}`;
         function applyLocalOutlierPolish(mode, customInstruction = '') {
           pushAiUndo();
           const p = posts[activeDayIdx];
+          const stance = p.aiStance || 'twist';
+          const goalKey = defaultGoalKeyFor(p);
           let arch = (document.getElementById('ai-archetype') || {}).value || 'teardown';
           const ask = String(customInstruction || '').toLowerCase();
-          if (/\bthesis\b|\bno list\b|\bprose\b/.test(ask)) arch = 'thesis';
+          if (mode === 'hottake' || /\bthesis\b|\bno list\b|\bprose\b/.test(ask)) arch = 'thesis';
+          else if (mode === 'playbook' || mode === 'story') arch = 'teardown';
           else if (/\brunbook\b|\bchecklist\b/.test(ask)) arch = 'runbook';
           p.archetype = arch;
           const archSel = document.getElementById('ai-archetype');
@@ -4246,6 +4722,7 @@ ${curBody}`;
 
           let hook = document.getElementById('hook-editor').value.trim();
           let body = document.getElementById('body-editor').value;
+          let comment = (document.getElementById('comment-editor') || {}).value || p.comment || '';
 
           // 1. Clean boilerplate, robotic converter headers, Scrum leaks & AI-slop
           body = body
@@ -4253,9 +4730,19 @@ ${curBody}`;
             .replace(/Save this for your next sprint planning\s*🩵?/gi, 'Save this before your next production rollout:')
             .replace(/^(?:what the post argues, in (?:\d+|one) lines?|what changes on monday|the runbook, as .+ lays it out|what i took from .+)\s*:\s*$/gim, '')
             .replace(/^[💬♻️👋].*$/gm, '')
-            .replace(/\b(delve|tapestry|testament|game-changer|seamless|cutting-edge)\b/gi, '')
+            .replace(/\b(delve|tapestry|testament|game-changer|seamless|cutting-edge|leverage|unlock)\b/gi, '')
             .replace(/\n{3,}/g, '\n\n')
             .trim();
+
+          // Move any outbound URLs in body into 1st comment on viral rewrite modes so LinkedIn doesn't throttle reach
+          if (['hottake', 'playbook', 'story'].includes(mode)) {
+            const bodyUrls = body.match(/https?:\/\/\S+/g) || [];
+            if (bodyUrls.length) {
+              body = body.replace(/\s*https?:\/\/\S+/g, '').replace(/\n{3,}/g, '\n\n').trim();
+              const missingUrls = bodyUrls.filter(u => !comment.includes(u));
+              if (missingUrls.length) comment = [comment.trim(), `Links: ${missingUrls.join(' · ')}`].filter(Boolean).join('\n');
+            }
+          }
 
           // 2. Weave in the user's own words (replaces [bracket] slots first, or places right up front)
           const useMyWords = Boolean(myWords) && (voiceMode !== 'signal' || !p.voiceModePinned || /\bmy (?:own|words|take|observation|story)\b/i.test(ask));
@@ -4291,16 +4778,127 @@ ${curBody}`;
               .replace(/^\s*👉\s*/gm, '↳ ');
             // Convert bullet rules back into numbered steps if switching from Thesis to Teardown/Runbook/Build
             let stepN = 0;
-            body = body.replace(/^\s*[•\-]\s+([^—:\n]+?)\s*(?:—|:)\s*(.+)$/gm, (_, a, b) => {
+            body = body.replace(/^[ \t]*•[ \t]+(.+)$/gm, (_, line) => {
               stepN += 1;
-              return `${stepN}. ${a.trim()}\n↳ ${b.trim()}`;
+              const dash = line.indexOf(' — ');
+              if (dash > 0) return `${stepN}. ${line.slice(0, dash).trim()}\n↳ ${line.slice(dash + 3).trim()}`;
+              return `${stepN}. ${line.trim()}`;
             });
+            if (stepN === 0) {
+              body = body.replace(/^[ \t]*-[ \t]+([^—:\n]+?)\s*(?:—|:)\s*(.+)$/gm, (_, a, b) => {
+                stepN += 1;
+                return `${stepN}. ${a.trim()}\n↳ ${b.trim()}`;
+              });
+            }
           }
 
-          // 4. Mode-specific transformations so every button visibly improves the draft even offline
+          // When switching between the 3 viral rewrite modes, strip any prior auto-generated mode lead/cue so they never stack
+          if (['hottake', 'playbook', 'story'].includes(mode)) {
+            body = body
+              .replace(/^(?:Unpopular view from shipping real AI workflows:|People nod at the headline, then miss why it works in practice:|Almost everyone agrees with the headline\.|After shipping real AI workflows, here is the habit I had to unlearn|Building AI products up close proved one thing fast\.|Most teams treat this as a model problem\. After shipping real AI workflows,)[^\n]*\n*/gim, '')
+              .replace(/^Save this 5-minute (?:checklist|rubric|playbook) before your next [^\n]+:\n*/gim, '')
+              .replace(/\n{3,}/g, '\n\n')
+              .trim();
+          }
+
+          // Helper: break dense >240 char paragraphs into crisp mobile blocks (never flattening list blocks)
+          const splitDenseBlocks = txt => txt.split(/\n\s*\n/).flatMap(block => {
+            const b = block.trim();
+            if (!b || b.length <= 240 || /^(?:\d+\.|•|-|↳)/m.test(b)) return [b];
+            const sents = b.split(/(?<=[.!?])\s+(?=[A-Z0-9"“])/).filter(Boolean);
+            if (sents.length <= 1) return [b];
+            const grouped = [];
+            let cur = '';
+            for (const s of sents) {
+              if (cur && (cur.length + s.length + 1) > 195) { grouped.push(cur); cur = s; }
+              else cur = cur ? `${cur} ${s}` : s;
+            }
+            if (cur) grouped.push(cur);
+            return grouped;
+          }).join('\n\n');
+
+          // 4. Viral Mode & Precision transformations (so every button visibly improves the draft even offline)
           const wantsTight = mode === 'tighten' || /\bshort|tight|cut|concise|under \d+\s*words\b/.test(ask);
           const wantsExec = mode === 'exec' || /\bvp|exec|director|leader|trade-?off\b/.test(ask);
           const wantsHooks = mode === 'hooks' || /\bhook\b/.test(ask);
+
+          if (mode === 'hottake') {
+            body = splitDenseBlocks(body);
+            // Remove generic save cues so Hot Take reads like a crisp opinionated thesis
+            body = body.replace(/^(?:Save|Bookmark) this [^\n]+:\s*$/gim, '').replace(/\n{3,}/g, '\n\n').trim();
+            const stanceOpener = {
+              pushback: 'Unpopular view from shipping real AI workflows: most advice on this breaks the moment real users rely on it every week.',
+              agree: 'People nod at the headline, then miss why it works in practice: the real edge is never the flashy demo, it is the discipline around it.',
+              twist: 'Almost everyone agrees with the headline. Almost nobody fixes the part that actually breaks in production.'
+            }[stance];
+            if (!useMyWords && stanceOpener && !body.toLowerCase().includes(stanceOpener.slice(0, 24).toLowerCase())) {
+              body = `${stanceOpener}\n\n${body}`;
+            }
+            const debateClosers = {
+              smb: 'Honest question for operators: is your bigger blocker picking the right AI workflow, or getting the team to actually trust and use it every week?',
+              career: 'Honest question for hiring managers and PMs: which signal matters more right now — a live weekend prototype, or a crisp pass/fail eval rubric?',
+              reach: 'Which side are you seeing on your team right now: shipping impressive demos in a day, or struggling to turn one into a weekly habit?'
+            };
+            const q = debateClosers[goalKey] || debateClosers.reach;
+            const blocks = body.split(/\n\s*\n/).filter(Boolean);
+            if (blocks.length && /\?\s*$/.test(blocks[blocks.length - 1])) blocks[blocks.length - 1] = q;
+            else blocks.push(q);
+            body = blocks.join('\n\n');
+          }
+
+          if (mode === 'playbook') {
+            body = splitDenseBlocks(body);
+            // Ensure at least 3 numbered moves if the current draft is plain prose
+            const numMatches = body.match(/^\d+\./gm) || [];
+            if (numMatches.length < 3) {
+              const blocks = body.split(/\n\s*\n/).filter(Boolean);
+              const out = [];
+              let n = 0;
+              for (let i = 0; i < blocks.length; i++) {
+                const bl = blocks[i];
+                if (i === 0 || /^credit to /i.test(bl) || /\?\s*$/.test(bl) || n >= 4) {
+                  out.push(bl);
+                } else {
+                  n += 1;
+                  const cleanBl = bl.replace(/^[•\-]\s*/, '');
+                  const parts = cleanBl.split(/\s*[—:]\s*/);
+                  if (parts.length >= 2 && parts[0].length <= 56) {
+                    out.push(`${n}. ${parts[0].trim()}\n↳ ${parts.slice(1).join(': ').trim()}`);
+                  } else {
+                    out.push(`${n}. ${cleanBl}`);
+                  }
+                }
+              }
+              body = out.join('\n\n');
+            }
+            const saveCue = {
+              smb: 'Save this 5-minute checklist before your next team AI rollout:',
+              career: 'Save this 5-minute rubric before your next AI PM interview loop:',
+              reach: 'Save this 5-minute playbook before your next AI build:'
+            }[goalKey] || 'Save this 5-minute playbook before your next AI build:';
+            if (!/\b(save|bookmark) this\b/i.test(body)) {
+              const idx = body.search(/\n1\.\s/);
+              if (idx > 0) body = `${body.slice(0, idx)}\n\n${saveCue}\n${body.slice(idx + 1)}`;
+              else body = `${saveCue}\n\n${body}`;
+            }
+          }
+
+          if (mode === 'story') {
+            body = splitDenseBlocks(body);
+            const storyLead = {
+              pushback: 'After shipping real AI workflows, here is the habit I had to unlearn — and the 3 rules I use instead:',
+              agree: 'Building AI products up close proved one thing fast. Here are the 3 moves that actually hold up:',
+              twist: 'Most teams treat this as a model problem. After shipping real AI workflows, here is the 3-part shift that actually works:'
+            }[stance];
+            if (!useMyWords && storyLead && !body.toLowerCase().includes(storyLead.slice(0, 26).toLowerCase())) {
+              body = `${storyLead}\n\n${body}`;
+            }
+            if (goalKey === 'smb' && !/\bAUDIT\b/.test(comment)) {
+              comment = [comment.trim(), 'Want my 1-page SMB AI Workflow Checklist? Comment AUDIT and I will send it over.'].filter(Boolean).join('\n');
+            } else if (goalKey === 'career' && !/\bCOACH\b/.test(comment)) {
+              comment = [comment.trim(), 'Prepping for an AI PM role? Comment COACH and I will send my free AI PM Eval Rubric.'].filter(Boolean).join('\n');
+            }
+          }
 
           if (wantsTight) {
             body = body
@@ -4315,7 +4913,6 @@ ${curBody}`;
               .filter(Boolean)
               .filter((block, idx, arr) => idx === 0 || block.toLowerCase() !== arr[idx - 1].toLowerCase())
               .join('\n\n');
-            // Also trim wordy second line on hook if possible
             const hLines = hook.split('\n').map(s => s.trim()).filter(Boolean);
             if (hLines.length >= 2) {
               hook = `${hLines[0]}\n${hLines[1].replace(/^Most teams try to /i, 'Teams ').replace(/^What separates /i, '')}`;
@@ -4334,19 +4931,24 @@ ${curBody}`;
           }
 
           if (voiceMode === 'my_words' && myWords) {
-            // Ensure her words open the post directly
             const paras = body.split(/\n\s*\n/).filter(Boolean).filter(pr => pr.trim() !== myWords.trim());
             body = [myWords, ...paras].join('\n\n');
           }
 
-          if (wantsHooks || mode === 'outlier') {
+          if (wantsHooks || mode === 'outlier' || mode === 'hottake' || mode === 'playbook' || mode === 'story') {
             const CV = window.Signal50Converter;
             let fresh = [];
             if (CV) {
-              const srcLines = body.split('\n').filter(l => !/^(what the post|what changes|what i took|credit to|the runbook, as|↳|\[|•\s*\[)/i.test(l.trim()) && !/argument, in (one|\d+) lines?:$/i.test(l.trim()));
+              const srcLines = body.split('\n').filter(l => !/^(what the post|what changes|what i took|credit to|the runbook, as|save this|unpopular view|almost everyone agrees|after shipping|building ai products|↳|\[|•\s*\[)/i.test(l.trim()) && !/argument, in (one|\d+) lines?:$/i.test(l.trim()));
               const ex = CV.extract({ text: `${hook}\n${srcLines.join('\n')}`, hook, topic: (p.title || '').replace(/\s*\((credit|inspired).*\)/i, '') });
-              const first = (p.technique && CV.TECHNIQUES[p.technique]) ? p.technique : ((ex.detection.top || {}).id || 'scale_vs_gap');
-              const techs = [first].concat(['scale_vs_gap', 'specific_surprise', 'stakes_first', 'contrarian_reveal', 'shift_observation', 'news_take'].filter(t => t !== first)).filter(t => CV.applicable(t, ex, myWords));
+              const prefOrder = mode === 'hottake'
+                ? ['contrarian_reveal', 'stakes_first', 'scale_vs_gap', 'shift_observation', 'specific_surprise', 'news_take']
+                : mode === 'playbook'
+                  ? ['scale_vs_gap', 'specific_surprise', 'stakes_first', 'shift_observation', 'contrarian_reveal', 'news_take']
+                  : mode === 'story'
+                    ? ['shift_observation', 'stakes_first', 'specific_surprise', 'scale_vs_gap', 'contrarian_reveal', 'news_take']
+                    : [(p.technique && CV.TECHNIQUES[p.technique]) ? p.technique : ((ex.detection.top || {}).id || 'scale_vs_gap'), 'scale_vs_gap', 'specific_surprise', 'stakes_first', 'contrarian_reveal', 'shift_observation', 'news_take'];
+              const techs = [...new Set(prefOrder)].filter(t => CV.applicable(t, ex, myWords));
               const made = CV.generateHooks({ techniques: techs, ex, angle: myWords, proof: '', creator: p.credit || '' });
               fresh = made.map(h => h.text);
               if (made.length) p.hookTechniques = made.map(h => h.technique);
@@ -4355,7 +4957,7 @@ ${curBody}`;
               p.hooks = fresh;
               p.selectedHook = 0;
               hook = p.hooks[0];
-            } else if (mode === 'outlier' && fresh.length && fresh[0] !== hook) {
+            } else if (fresh.length && fresh[0] !== hook) {
               p.hooks = [fresh[0], ...p.hooks.filter(x => x !== fresh[0])].slice(0, 3);
               p.selectedHook = 0;
               hook = p.hooks[0];
@@ -4375,6 +4977,7 @@ ${curBody}`;
           }
 
           p.body = body.replace(/\n{3,}/g, '\n\n').trim();
+          p.comment = comment.trim();
           renderStudio();
           scheduleAutoSave(`✓ Co-wrote ${p.day}`);
         }
@@ -4389,8 +4992,12 @@ ${curBody}`;
 
           if (!key) {
             applyLocalOutlierPolish(mode, customInstruction);
-            setAiStatus('✓ Updated your draft locally (wove in your words + format rules). Paste a free <strong>Gemini key</strong> above for full AI generation, or click <strong>↩ Undo AI edit</strong>.', 'ok');
-            showToast('Updated draft locally! Connect a Gemini key anytime for full AI generation.');
+            const modeLabels = { hottake: 'Hot Take (Comments)', playbook: 'Saveable Playbook (Reposts)', story: 'Operator Lesson (Inbound)' };
+            const tag = modeLabels[mode];
+            setAiStatus(tag
+              ? `✓ Rewritten locally in <strong>${tag}</strong> mode! Check your <strong>Outlier Potential Coach</strong> score on the right, paste a free <strong>Gemini key</strong> for full AI generation, or click <strong>📋 Copy Master Prompt</strong> for Claude / ChatGPT.`
+              : '✓ Updated your draft locally (wove in your words + format rules). Paste a free <strong>Gemini key</strong> above for full AI generation, or click <strong>↩ Undo AI edit</strong>.', 'ok');
+            showToast(tag ? `✓ Applied ${tag} structure locally!` : 'Updated draft locally! Connect a Gemini key anytime for full AI generation.');
             return;
           }
 
@@ -4398,14 +5005,16 @@ ${curBody}`;
           const origLabel = runBtn ? runBtn.textContent : '';
           allBtns.forEach(b => { b.disabled = true; });
           if (runBtn) runBtn.textContent = 'Writing…';
-          setAiStatus('Calling Gemini with your own words, selected voice mix, and data-safety rules…', 'neutral');
+          setAiStatus('Calling Gemini with your stance, target goal, own words, and data-safety rules…', 'neutral');
 
           try {
             const prompt = buildGeminiPromptText(mode, customInstruction) + `\n\nReturn JSON ONLY matching this exact schema:\n{"hooks":["hook 1 (<=200 chars, 2 lines)","hook 2 (<=200 chars, 2 lines)","hook 3 (<=200 chars, 2 lines)"],"body":"full rewritten post body"}`;
             const { parsed, model } = await callGeminiJson({ key, prompt, temperature: 0.45 });
 
             pushAiUndo();
-            p.archetype = (document.getElementById('ai-archetype') || {}).value || p.archetype || 'teardown';
+            if (mode === 'hottake') p.archetype = 'thesis';
+            else if (mode === 'playbook' || mode === 'story') p.archetype = 'teardown';
+            else p.archetype = (document.getElementById('ai-archetype') || {}).value || p.archetype || 'teardown';
             const scrub = window.Signal50Converter ? Signal50Converter.scrub : (s => s);
             if (Array.isArray(parsed.hooks) && parsed.hooks.length) {
               p.hooks = parsed.hooks.slice(0, 3).map(h => scrub(String(typeof h === 'string' ? h : (h && h.text) || '').trim()).slice(0, 208)).filter(Boolean);
@@ -4419,13 +5028,14 @@ ${curBody}`;
             setAiStatus(`✓ Rewritten with <strong>${model}</strong> (${p.archetype} · ${VOICE_MODE_META[p.voiceMode || 'blend'].badge}). Click <strong>↩ Undo AI edit</strong> anytime.`, 'ok');
             showToast(`✓ Gemini (${model}) rewrote ${p.day}.`);
           } catch (err) {
-            setAiStatus(`✕ ${err.message} — verify your key via <strong>🔑 Gemini Key</strong> above, or click <strong>Open gemini.google.com ↗</strong>.`, 'err');
+            setAiStatus(`✕ ${err.message} — verify your key via <strong>🔑 Gemini Key</strong> above, or click <strong>📋 Copy Master Prompt</strong>.`, 'err');
             showToast(`Gemini error: ${err.message}`);
           } finally {
             allBtns.forEach(b => { b.disabled = false; });
             if (runBtn) runBtn.textContent = origLabel;
           }
         }
+        runAiRewriteHook = runAiRewrite;
 
         // Wire AI Draft & Rewrite UI controls (Tabs 1 & 3 synced)
         refreshGeminiKeyBadge();
@@ -4491,6 +5101,23 @@ ${curBody}`;
             scheduleAutoSave(`✓ Voice mix: ${VOICE_MODE_META[mode].badge}`);
           };
         });
+        document.querySelectorAll('[data-ai-stance]').forEach(btn => {
+          btn.onclick = () => {
+            const p = posts[activeDayIdx];
+            p.aiStance = btn.dataset.aiStance;
+            syncStanceGoalUi(p);
+            scheduleAutoSave(`✓ Stance set to ${btn.textContent.trim()}`);
+          };
+        });
+        document.querySelectorAll('[data-ai-goal]').forEach(btn => {
+          btn.onclick = () => {
+            const p = posts[activeDayIdx];
+            p.aiGoal = btn.dataset.aiGoal;
+            syncStanceGoalUi(p);
+            updateSimulator(false);
+            scheduleAutoSave(`✓ Goal set to ${btn.textContent.trim()}`);
+          };
+        });
         const myWordsInput = document.getElementById('ai-my-words');
         if (myWordsInput) {
           myWordsInput.addEventListener('input', () => {
@@ -4514,6 +5141,28 @@ ${curBody}`;
         document.getElementById('ai-custom-prompt').addEventListener('keydown', e => {
           if (e.key === 'Enter') { e.preventDefault(); runAiRewrite('custom', document.getElementById('btn-run-ai')); }
         });
+        const btnCopyMaster = document.getElementById('btn-copy-master-prompt');
+        if (btnCopyMaster) {
+          btnCopyMaster.onclick = async () => {
+            const draftOnly = `${document.getElementById('hook-editor').value}\n${document.getElementById('body-editor').value}`;
+            if (!guardConfirm(draftOnly, 'draft prompt')) return;
+            const customInstruction = document.getElementById('ai-custom-prompt').value.trim();
+            const prompt = buildGeminiPromptText('custom', customInstruction || 'Rewrite this post to score 95+/100 for LinkedIn reach, saves, and high-signal comments using my selected stance, goal, and voice rules.') +
+              `\n\nReply in plain text using these exact two headings so I can paste it straight back into Signal50:\nHOOK:\n<2 punchy lines, <= 200 chars total>\n\nBODY:\n<full post body>`;
+            document.getElementById('gemini-paste-drawer').classList.remove('hidden');
+            setAiStatus('✓ Master Prompt copied! Paste it into <strong>Claude</strong>, <strong>ChatGPT</strong>, or <strong>Gemini</strong>, then paste the reply into the box above and click <strong>Apply to Hook &amp; Body →</strong>.', 'ok');
+            showToast('✓ Copied Master Prompt! Paste into Claude, ChatGPT, or Gemini, then paste the reply below.');
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(prompt);
+              } else {
+                const ta = document.createElement('textarea');
+                ta.value = prompt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+              }
+            } catch (_) {}
+          };
+        }
         document.getElementById('btn-undo-ai').onclick = async () => {
           if (!aiUndoState) return;
           activeWeekIdx = aiUndoState.weekIdx ?? activeWeekIdx;
@@ -4523,9 +5172,12 @@ ${curBody}`;
           p.hooks = aiUndoState.hooks;
           p.selectedHook = aiUndoState.selectedHook;
           p.body = aiUndoState.body;
+          if (typeof aiUndoState.comment === 'string') p.comment = aiUndoState.comment;
           p.archetype = aiUndoState.archetype;
           p.myWords = aiUndoState.myWords || '';
           p.voiceMode = aiUndoState.voiceMode || 'blend';
+          p.aiStance = aiUndoState.aiStance || 'twist';
+          p.aiGoal = aiUndoState.aiGoal || '';
           aiUndoState = null;
           document.getElementById('btn-undo-ai').classList.add('hidden');
           renderStudio();
@@ -4533,6 +5185,60 @@ ${curBody}`;
           setAiStatus('↩ Restored previous draft.', 'neutral');
           showToast('Restored draft before last AI edit.');
         };
+
+        // Wire 1-Screen Outlier Launch Pack controls
+        const btnLaunchPng = document.getElementById('btn-launch-png');
+        if (btnLaunchPng) btnLaunchPng.onclick = () => exportActivePostPng();
+        const btnLaunchHidePng = document.getElementById('btn-launch-hide-png');
+        if (btnLaunchHidePng) btnLaunchHidePng.onclick = () => {
+          const w = document.getElementById('launch-png-wrap');
+          if (w) w.classList.add('hidden');
+        };
+        const btnLaunchCopyPost = document.getElementById('btn-launch-copy-post');
+        if (btnLaunchCopyPost) {
+          btnLaunchCopyPost.onclick = async () => {
+            const hook = document.getElementById('hook-editor').value.trim();
+            const body = document.getElementById('body-editor').value.trim();
+            const fullPost = `${hook}\n\n${body}`;
+            await safeCopy(fullPost, '✓ Copied LinkedIn Post (Hook + Body)! Paste into LinkedIn and attach your 4:5 PNG.');
+            const orig = btnLaunchCopyPost.textContent;
+            btnLaunchCopyPost.textContent = '✓ 2. Post Text Copied';
+            setTimeout(() => { btnLaunchCopyPost.textContent = orig; }, 1800);
+          };
+        }
+        const btnLaunchCopyComment = document.getElementById('btn-launch-copy-comment');
+        if (btnLaunchCopyComment) {
+          btnLaunchCopyComment.onclick = async () => {
+            const p = posts[activeDayIdx];
+            const cmt = document.getElementById('comment-editor').value.trim();
+            if (!cmt) { showToast('Add your 1st Comment text first.'); return; }
+            await safeCopy(cmt, '✓ Copied 1st Comment! Drop it right after publishing.');
+            if (!p.launchChecks) p.launchChecks = {};
+            p.launchChecks.comment1 = true;
+            scheduleAutoSave();
+            updateSimulator(false);
+          };
+        }
+        const btnLaunchCustomizeGif = document.getElementById('btn-launch-customize-gif');
+        if (btnLaunchCustomizeGif) {
+          btnLaunchCustomizeGif.onclick = () => {
+            const p = posts[activeDayIdx];
+            p.hooks[p.selectedHook] = document.getElementById('hook-editor').value;
+            p.body = document.getElementById('body-editor').value;
+            p.comment = document.getElementById('comment-editor').value;
+            openPostInGifLab(activeWeekIdx, activeDayIdx);
+          };
+        }
+        const btnLaunchBuffer = document.getElementById('btn-launch-buffer');
+        if (btnLaunchBuffer) {
+          btnLaunchBuffer.onclick = () => {
+            const bp = document.getElementById('buffer-panel');
+            if (!bp) return;
+            bp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            bp.classList.add('ring-2', 'ring-[var(--primary)]');
+            setTimeout(() => bp.classList.remove('ring-2', 'ring-[var(--primary)]'), 1800);
+          };
+        }
 
         // Side-by-side gemini.google.com launcher + 1-click Paste-Back parser
         document.getElementById('btn-open-gemini-web').onclick = () => {
