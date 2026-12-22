@@ -1,3 +1,5 @@
 node_modules/
 .env
 *.log
+voice-profile.json
+data/voice-profile.json

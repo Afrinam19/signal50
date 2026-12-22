@@ -203,6 +203,7 @@
                 </select>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button type="button" id="ai-voice-dna-pill" class="px-2.5 py-1 rounded-lg border border-[var(--primary)]/60 bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">🎙️ Sync Voice from Buffer →</button>
                 <button type="button" id="btn-ai-key-toggle" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold">🔑 Connect Gemini Key</button>
                 <button type="button" id="btn-open-gemini-web" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] font-bold" title="Copies the prompt + draft and opens gemini.google.com in a side-by-side window">Open gemini.google.com ↗</button>
               </div>
@@ -716,15 +717,21 @@
 
         <!-- 2. Why it worked, 3. Make it yours, 4. Send to Publishing Desk -->
         <div class="lg:col-span-7 space-y-5">
-          <div id="cv-why" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+          <div id="cv-why" class="scroll-mt-32 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
             <h3 class="text-base font-bold">2. Why it worked</h3>
             <p class="text-xs text-[var(--muted-foreground)]">Pick a post at left to inspect the hook technique that carried it, how that technique performs across your watchlist, and the core argument you can rebuild in your own voice.</p>
           </div>
-          <div id="cv-step3" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5">
+          <div id="cv-step3" class="hidden scroll-mt-32 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5">
             <form id="cv-form" class="space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-base font-bold">3. Make it yours</h3>
-                <button type="button" id="cv-key-toggle" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold">🔑 Connect Gemini Key</button>
+                <div>
+                  <h3 class="text-base font-bold">3. Generate 3 alternative drafts</h3>
+                  <p class="text-[11px] text-[var(--muted-foreground)]">Zero typing required. Generates 3 distinct AI Product Leader takes mirroring the winning structure — no fill-in brackets.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" id="cv-voice-pill" class="px-2.5 py-1 rounded-lg border border-[var(--primary)]/60 bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">🎙️ Sync Voice from Buffer →</button>
+                  <button type="button" id="cv-key-toggle" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold">🔑 Connect Gemini Key</button>
+                </div>
               </div>
               <div id="cv-key-bar" class="hidden rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-2.5 space-y-1.5 text-xs">
                 <div class="flex flex-wrap items-center gap-2">
@@ -733,20 +740,52 @@
                   <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="underline font-semibold">Get free key ↗</a>
                 </div>
               </div>
-              <div id="cv-angle-starters" class="flex flex-wrap gap-1.5"></div>
-              <label class="block text-xs"><span class="block font-semibold mb-1">Your own words / first-hand angle <span class="font-normal text-[var(--muted-foreground)]">(tap a starter above or type 1 sentence for a 0-bracket draft)</span></span><textarea id="cv-angle" rows="3" placeholder="Tap one of the 1-tap angle starters above, or type 1 sentence in your own words. Public facts only." class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"></textarea></label>
-              <label class="block text-xs"><span class="block font-semibold mb-1">A number or example you can stand behind (optional)</span><input id="cv-proof" type="text" placeholder="A public number, a named example, a before and after" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm" /></label>
-              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                <label class="block"><span class="block font-semibold mb-1">Hook technique</span><select id="cv-technique" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="source">Same as the source</option></select></label>
+
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/60 p-2.5 space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div id="cv-originality-pill" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg border border-[#1F5E46]/40 bg-[#E8F5EE]/70 text-[#1F5E46]">Checking source originality…</div>
+                  <label class="flex items-center gap-1.5 text-[11px] shrink-0">
+                    <span class="font-semibold text-[var(--muted-foreground)]">Attribution:</span>
+                    <select id="cv-credit-mode" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-semibold">
+                      <option value="none">Own the take (no credit)</option>
+                      <option value="comment">Link in 1st comment only</option>
+                      <option value="credit">Credit primary author</option>
+                    </select>
+                  </label>
+                </div>
+                <p id="cv-blueprint-hint" class="text-[11px] text-[var(--muted-foreground)]">Mirroring structure: pick a post on the left.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <label class="block"><span class="block font-semibold mb-1">Format</span><select id="cv-format" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="auto">Auto</option><option value="teardown">Teardown</option><option value="runbook">Runbook</option><option value="thesis">Thesis</option><option value="story">Story</option></select></label>
                 <label class="block"><span class="block font-semibold mb-1">Calendar Week</span><select id="cv-week" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="0">Week 1 · Dec 14–19</option><option value="1">Week 2 · Dec 21–26</option></select></label>
                 <label class="block"><span class="block font-semibold mb-1">Calendar Day</span><select id="cv-day" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option></select></label>
               </div>
-              <p id="cv-format-hint" class="text-xs text-[var(--muted-foreground)]"></p>
-              <div class="flex flex-wrap items-center gap-3">
-                <button type="submit" id="cv-write" class="px-4 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Write the draft</button>
-                <span id="cv-status" class="text-xs text-[var(--muted-foreground)]">Generates 3 hooks + an editable draft grounded in the source post, ready to send to your Publishing Desk.</span>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="submit" id="cv-write" class="px-4 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shadow-sm">✨ Generate 3 Alternative Drafts</button>
+                <button type="button" id="cv-copy-prompt" class="px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--primary)]">📋 Copy 3-Draft Prompt</button>
               </div>
+              <p id="cv-status" class="text-xs text-[var(--muted-foreground)]">Click above to generate 3 switchable, 0-bracket drafts (Outlier Mirror · Contrarian Take · Field Playbook) in your voice.</p>
+
+              <div id="cv-paste-drawer" class="hidden rounded-lg border border-[var(--primary)]/50 bg-[var(--secondary)] p-3 space-y-2 text-xs">
+                <div class="font-bold">Paste the JSON (or 3 drafts) from Claude, ChatGPT, or Gemini:</div>
+                <textarea id="cv-paste-input" rows="5" placeholder='Paste {"variants": [...]} from your AI chat here...' class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-xs font-mono"></textarea>
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" id="cv-apply-paste" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Apply pasted drafts →</button>
+                </div>
+              </div>
+
+              <details class="rounded-lg border border-[var(--border)] bg-[var(--background)]/60 p-2.5 space-y-2.5 text-xs">
+                <summary class="cursor-pointer font-semibold select-none">Optional: steer with your own angle, proof, or hook technique</summary>
+                <div class="pt-2 space-y-2.5">
+                  <div id="cv-angle-starters" class="flex flex-wrap gap-1.5"></div>
+                  <label class="block"><span class="block font-semibold mb-1">Your own angle / take <span class="font-normal text-[var(--muted-foreground)]">(optional — leave blank for instant creative drafts)</span></span><textarea id="cv-angle" rows="2" placeholder="Optional: tap a starter above or drop 1 sentence in your own words. Public facts only." class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"></textarea></label>
+                  <label class="block"><span class="block font-semibold mb-1">A public number or example you can stand behind (optional)</span><input id="cv-proof" type="text" placeholder="A public number, a named example, a before and after" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm" /></label>
+                  <label class="block"><span class="block font-semibold mb-1">Hook technique</span><select id="cv-technique" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 text-sm"><option value="source">Same as the source</option></select></label>
+                  <p id="cv-format-hint" class="text-xs text-[var(--muted-foreground)]"></p>
+                </div>
+              </details>
             </form>
           </div>
           <div id="cv-draft" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3"></div>
@@ -939,12 +978,55 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
-          <h3 class="text-base font-bold">Verbatim Voice DNA (96% → 100% Polish)</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">Paste 2–3 of your past LinkedIn posts (separated by <code>---</code>) to lock in your final 4% post-ending cadence:</p>
-          <textarea id="voice-paste-box" rows="4" placeholder="Paste 2–3 past LinkedIn posts here..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm"></textarea>
-          <button type="button" id="btn-calibrate-voice" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Calibrate Final 4%</button>
-          <div id="voice-feedback" class="text-xs text-[var(--muted-foreground)]">✓ Voice locked to your public profile. Data-safety guard on: no revenue, usage or internal metrics in outbound copy.</div>
+        <div id="voice-dna-card" class="lg:col-span-6 scroll-mt-32 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3 transition-shadow">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-base font-bold">🎙️ Your Voice DNA (Buffer + AI Leader Lens)</h3>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Sync your published LinkedIn posts from Buffer so every draft mirrors your real cadence, sentence length, and tone.</p>
+            </div>
+            <button type="button" id="btn-clear-voice" class="shrink-0 px-2 py-1 rounded border border-[var(--border)] text-[11px] font-semibold hover:border-[#B42318] hover:text-[#B42318]">Clear</button>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-3 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="voice-buffer-key" type="password" autocomplete="off" placeholder="Paste Buffer personal API key (publish.buffer.com/settings/api)..." class="flex-1 min-w-[180px] rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-mono" />
+              <button type="button" id="btn-sync-buffer-voice" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold whitespace-nowrap">🔄 Learn My Voice from Buffer</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
+              <span>If your browser blocks direct Buffer calls (CORS), run <code>BUFFER_API_KEY=… node scripts/buffer_voice.mjs</code> locally and import:</span>
+              <label class="cursor-pointer px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold hover:border-[var(--primary)] whitespace-nowrap">
+                Import voice-profile.json
+                <input id="voice-import-input" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+            <div id="voice-sync-status" class="text-[11px] text-[var(--muted-foreground)]"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Measured Writing DNA</div>
+            <div id="voice-dna-stats" class="flex flex-wrap gap-1.5 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)]/60"></div>
+          </div>
+
+          <div id="voice-samples-list" class="max-h-52 overflow-y-auto space-y-1.5"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <label class="block">
+              <span class="block text-[11px] font-semibold mb-1">Always lean into (beliefs / phrases)</span>
+              <input id="voice-rule-always" type="text" placeholder="e.g. evals beat prompts, small autonomous teams" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs" />
+            </label>
+            <label class="block">
+              <span class="block text-[11px] font-semibold mb-1">Never use (words / tones)</span>
+              <input id="voice-rule-never" type="text" placeholder="e.g. game-changer, delve, rocket emojis" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs" />
+            </label>
+          </div>
+
+          <details class="rounded-lg border border-[var(--border)] bg-[var(--background)]/60 p-2.5 space-y-2 text-xs">
+            <summary class="cursor-pointer font-semibold text-xs select-none">Or paste 2–5 past LinkedIn posts manually (separated by <code>---</code>)</summary>
+            <textarea id="voice-paste-box" rows="4" placeholder="Paste 2–5 of your best past LinkedIn posts here, separated by --- on its own line. Sensitive metrics are automatically skipped." class="w-full mt-2 rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs leading-relaxed"></textarea>
+            <button type="button" id="btn-calibrate-voice" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Save Pasted Posts</button>
+          </details>
+
+          <div id="voice-feedback" class="text-xs text-[var(--muted-foreground)]"></div>
         </div>
 
         <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-2.5 text-xs">
@@ -2564,7 +2646,11 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const label = `Wk ${w + 1} · ${dayNames[d] || 'Monday'}`;
         const loadBtn = document.getElementById('cv-load');
-        if (loadBtn) loadBtn.textContent = `Send to ${label} on Publishing Desk →`;
+        if (loadBtn) {
+          loadBtn.textContent = /Wk\s*\d+\s*·\s*[A-Za-z]+/.test(loadBtn.textContent)
+            ? loadBtn.textContent.replace(/Wk\s*\d+\s*·\s*[A-Za-z]+/, label)
+            : `Send to ${label} on Publishing Desk →`;
+        }
         const slotMeta = document.getElementById('cv-draft-slot-meta');
         if (slotMeta) slotMeta.textContent = slotMeta.textContent.replace(/Target:\s*Wk\s*\d+\s*·\s*[A-Za-z]+/, `Target: ${label}`);
       }
@@ -3133,7 +3219,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           { ok: safetyHits.length === 0, target: 'safety', label: safetyHits.length ? `Data-safety: ${safetyHits.length} flagged` : 'No Revenue / Internal Google Data' },
           { ok: !hasBrackets, target: 'brackets', label: hasBrackets ? 'Fill in [Bracket] Slots' : 'No Unfilled [Brackets]' },
           { ok: hook.length > 20 && hook.length <= 210, target: 'fold', label: `210-Char Fold (${hook.length}/210)` },
-          { ok: !p.isGrowth || full.includes((p.credit || '').split(' ')[0].toLowerCase()), target: 'credit', label: p.isGrowth ? `Credit: ${p.credit}` : 'Original Ecosystem IP' },
+          { ok: !(p.creditMode === 'credit' || (p.creditMode == null && p.isGrowth && p.credit)) || full.includes((p.credit || '').split(' ')[0].toLowerCase()), target: 'credit', label: (p.creditMode === 'credit' || (p.creditMode == null && p.isGrowth && p.credit)) ? `Credit: ${p.credit}` : 'Original AI Leader POV' },
           { ok: !banned.some(w => full.includes(w)), target: 'slop', label: 'Zero AI-Slop Scan' },
           { ok: signalWords.filter(k => full.includes(k)).length >= 2, target: 'signal', label: 'AI Product Signal' },
           { ok: !jargonHit, target: 'jargon', label: jargonHit ? `Internal term in the post: "${jargonHit}"` : 'No internal terms' },
@@ -3766,12 +3852,14 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           const key = getBufferKey();
           if (!key) { showToast('Paste your Buffer API key first.'); return; }
           safeSet(BUFFER_KEY_STORE, key);
+          const vKeyInp = document.getElementById('voice-buffer-key');
+          if (vKeyInp && vKeyInp.value !== key) vKeyInp.value = key;
           document.getElementById('btn-buffer-key-toggle').textContent = '✓ Buffer Key Saved';
           setBufferStatus('Connecting to Buffer GraphQL API…');
           try {
             const channels = await loadBufferChannels(key);
             const li = channels.find(c => String(c.service).toLowerCase() === 'linkedin');
-            setBufferStatus(`✓ Connected! Loaded ${channels.length} channel(s)${li ? ` · LinkedIn ready (${li.displayName || li.name})` : ''}.`, 'ok');
+            setBufferStatus(`✓ Connected! Loaded ${channels.length} channel(s)${li ? ` · LinkedIn ready (${li.displayName || li.name})` : ''}. <button type="button" onclick="window.Signal50Voice && window.Signal50Voice.openStudio()" class="underline font-bold text-[var(--primary)]">Learn my voice from Buffer →</button>`, 'ok');
             showToast('✓ Buffer API connected!');
           } catch (err) {
             const corsHint = /failed to fetch|networkerror|cors/i.test(String(err.message || err))
@@ -4341,6 +4429,9 @@ Building AI products people actually adopt, or navigating your next move? Let's 
               const inp = document.getElementById('cv-gemini-key');
               if (inp) inp.focus();
             },
+            getVoiceProfile: () => (window.Signal50Voice && window.Signal50Voice.getProfile ? window.Signal50Voice.getProfile() : null),
+            getVoicePrompt: () => (window.Signal50Voice && window.Signal50Voice.getPromptBlock ? window.Signal50Voice.getPromptBlock() : ''),
+            openVoiceStudio: () => { if (window.Signal50Voice && window.Signal50Voice.openStudio) window.Signal50Voice.openStudio(); },
             dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
             onDraft: async (post, dayIdx, weekIdx) => {
               const targetWeek = (weekIdx != null && weeks[weekIdx]) ? Number(weekIdx) : activeWeekIdx;
@@ -4650,7 +4741,19 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             custom: customInstruction || 'Weave Afrina\'s own words cleanly into the draft and sharpen clarity, rhythm, and punch.'
           }[mode] || customInstruction || 'Rewrite in crisp plain English.';
 
-          return `You are co-writing a high-performing LinkedIn post for Afrina M (Senior PM working on Gemini & AI agents at Google, 15+ years building product, 4x Google Cloud Next speaker).
+          const voiceProfileBlock = (window.Signal50Voice && window.Signal50Voice.getPromptBlock)
+            ? window.Signal50Voice.getPromptBlock()
+            : 'AUTHOR VOICE: Afrina M — AI Product Leader building Gemini & AI agents (15+ years building product, 4x Google Cloud Next speaker).';
+          const shouldCredit = p.creditMode === 'credit' || (p.creditMode == null && Boolean(p.isGrowth && p.credit));
+          const creditRuleLine = shouldCredit
+            ? `a natural peer credit ("Credit to ${p.credit} for the primary work. Link in the first comment.")`
+            : 'NO forced creator credit (own the take 100% as Afrina\'s original AI Product Leader POV — do not write "X made a point" or "Credit to X")';
+
+          return `You are co-writing a high-performing LinkedIn post for Afrina M.
+
+${voiceProfileBlock}
+
+AI PRODUCT LEADER LENS: Think and write like a peer who builds and ships AI products — frame from first principles, expose the demo-to-production gap (evals, latency, cost, reliability, adoption, human review gates), and never sound like a deferential summarizer of another poster.
 
 TASK:
 ${modeDirective}
@@ -4660,7 +4763,7 @@ ${goalDirective}
 ${customInstruction && mode !== 'custom' ? `Additional user instruction: ${customInstruction}` : ''}
 ${exemplarBlock}
 MY OWN WORDS (USE THESE FIRST-HAND POINTS IN MY VOICE, DO NOT IGNORE OR INVENT BEYOND THEM):
-${myWords || '(None entered — preserve any existing [bracketed prompt] in the draft so Afrina can fill first-hand lines herself.)'}
+${myWords || '(None entered — write a complete, publish-ready draft grounded in public AI product principles. ZERO [bracket] placeholders and ZERO invented private stories or metrics.)'}
 
 FORMAT:
 ${ARCHETYPE_SPECS[arch] || ARCHETYPE_SPECS.teardown}
@@ -4670,10 +4773,10 @@ HARD VOICE & DATA-SAFETY RULES (NON-NEGOTIABLE):
 2. Keep every paragraph <= 2-3 mobile lines with generous white space and ZERO external URLs or hashtag spam in the main body (links belong in the 1st comment only).
 3. NEVER use Scrum/Agile ceremony clichés ("sprint review", "sprint planning", "scrum") unless the topic is explicitly about Agile.
 4. NEVER use AI-slop buzzwords: delve, tapestry, testament, game-changer, unlock, seamless, cutting-edge, thrilled to announce, leverage.
-5. NEVER append a robotic 3-emoji footer wall (no "💬 / ♻️ Repost this / 👋 New here?" stack). End naturally with a 2-line takeaway${p.isGrowth && p.credit ? `, a natural peer credit ("Credit to ${p.credit} for the original post. Link in the first comment.")` : ''}, and ONE specific debate-worthy question.
+5. NEVER append a robotic 3-emoji footer wall (no "💬 / ♻️ Repost this / 👋 New here?" stack). End naturally with a 2-line takeaway, ${creditRuleLine}, and ONE specific debate-worthy question.
 6. STRICT DATA-SAFETY: ZERO dollar revenue/ARR figures, ZERO internal usage metrics (MAU/DAU), ZERO quota/target percentages, ZERO CSAT scores, ZERO customer/stakeholder headcounts, and ZERO internal Google links. Use only public facts or numbers already present in the draft below.
-7. NEVER mention how the source post was found or how it performed: no "outlier", "multiplier", "baseline", "z-score", "rarity", "HarvestAPI", and no "Nx" engagement figures. Credit the creator plainly.
-8. Never invent Afrina's first-hand experiences, customers or numbers. If MY OWN WORDS is provided above, replace generic [Write 1-2 sentences...] brackets with her actual words.
+7. NEVER mention how the source post was found or how it performed: no "outlier", "multiplier", "baseline", "z-score", "rarity", "HarvestAPI", and no "Nx" engagement figures.
+8. Never invent Afrina's first-hand experiences, customers or numbers. ZERO [bracket] placeholders unless Afrina explicitly typed one in MY OWN WORDS.
 
 CURRENT HOOK:
 ${curHook}
@@ -4901,18 +5004,57 @@ ${curBody}`;
           }
 
           if (wantsTight) {
-            body = body
+            const beforeTight = body;
+            body = splitDenseBlocks(body)
               .replace(/\bin order to\b/gi, 'to')
               .replace(/\bdue to the fact that\b/gi, 'because')
               .replace(/\bat the end of the day,?\s*/gi, '')
+              .replace(/\bit is worth noting that\s+/gi, '')
               .replace(/\bmost teams try to\s+/gi, 'teams ')
-              .replace(/\bfor the original post\.\s*Link in the first comment\./gi, 'for the original post (link in comments).')
+              .replace(/\bthat actually\b/gi, 'that')
+              .replace(/\bfor the (original post|primary work)\.\s*Link in the first comment\./gi, 'for the $1 (link in comments).')
               .replace(/^(?:Save|Bookmark) this [^\n]+:\s*$/gim, '')
+              .replace(/[ \t]{2,}/g, ' ')
               .split('\n\n')
               .map(block => block.trim())
               .filter(Boolean)
               .filter((block, idx, arr) => idx === 0 || block.toLowerCase() !== arr[idx - 1].toLowerCase())
               .join('\n\n');
+            // If the draft is already clean of filler clichés yet still long (>500 chars), tighten each long block to its punchiest sentence
+            if (body === beforeTight && body.length > 500) {
+              const blocks = body.split('\n\n');
+              const tightened = blocks.map(bl => {
+                if (/^credit to /i.test(bl) || /\?\s*$/.test(bl) || bl.length < 140) return bl;
+                if (bl.includes('\n')) {
+                  const lines = bl.split('\n').filter(Boolean);
+                  if (lines.length >= 2 && lines[1].length > 90) {
+                    const s1 = lines[1].match(/^[^.!?]+[.!?]/);
+                    if (s1 && s1[0].length >= 28 && s1[0].length < lines[1].length - 12) {
+                      lines[1] = s1[0].trim();
+                      return lines.join('\n');
+                    }
+                  }
+                  return bl;
+                }
+                const s1 = bl.match(/^[^.!?]+[.!?]/);
+                return (s1 && s1[0].length >= 40 && s1[0].length < bl.length - 18) ? s1[0].trim() : bl;
+              });
+              body = tightened.join('\n\n');
+              // Secondary fallback: cap lists/steps with >5 items to the top 5 highest-signal items
+              if (body === beforeTight) {
+                const kept = [];
+                let listN = 0;
+                for (const bl of blocks) {
+                  if (/^(?:\d+\.|•|-)\s/.test(bl)) {
+                    listN += 1;
+                    if (listN <= 4) kept.push(bl);
+                  } else {
+                    kept.push(bl);
+                  }
+                }
+                if (kept.join('\n\n').length < beforeTight.length) body = kept.join('\n\n');
+              }
+            }
             const hLines = hook.split('\n').map(s => s.trim()).filter(Boolean);
             if (hLines.length >= 2) {
               hook = `${hLines[0]}\n${hLines[1].replace(/^Most teams try to /i, 'Teams ').replace(/^What separates /i, '')}`;
@@ -4949,7 +5091,8 @@ ${curBody}`;
                     ? ['shift_observation', 'stakes_first', 'specific_surprise', 'scale_vs_gap', 'contrarian_reveal', 'news_take']
                     : [(p.technique && CV.TECHNIQUES[p.technique]) ? p.technique : ((ex.detection.top || {}).id || 'scale_vs_gap'), 'scale_vs_gap', 'specific_surprise', 'stakes_first', 'contrarian_reveal', 'shift_observation', 'news_take'];
               const techs = [...new Set(prefOrder)].filter(t => CV.applicable(t, ex, myWords));
-              const made = CV.generateHooks({ techniques: techs, ex, angle: myWords, proof: '', creator: p.credit || '' });
+              const needsCredit = p.creditMode === 'credit' || (p.creditMode == null && Boolean(p.isGrowth && p.credit));
+              const made = CV.generateHooks({ techniques: techs, ex, angle: myWords, proof: '', creator: needsCredit ? (p.credit || '') : '', creditMode: needsCredit ? 'credit' : 'none' });
               fresh = made.map(h => h.text);
               if (made.length) p.hookTechniques = made.map(h => h.technique);
             }
@@ -4969,8 +5112,9 @@ ${curBody}`;
           }
           p.hooks[p.selectedHook] = hook;
 
-          if (p.isGrowth && p.credit && !body.toLowerCase().includes(p.credit.split(' ')[0].toLowerCase())) {
-            body += `\n\nCredit to ${p.credit} for the original post. Link in the first comment.`;
+          const shouldCredit = p.creditMode === 'credit' || (p.creditMode == null && Boolean(p.isGrowth && p.credit));
+          if (shouldCredit && p.credit && !body.toLowerCase().includes(p.credit.split(' ')[0].toLowerCase())) {
+            body += `\n\nCredit to ${p.credit} for the primary work. Link in the first comment.`;
           }
           if (!/\?\s*$/.test(body)) {
             body += '\n\nWhere is this showing up in your AI workflow right now?';
@@ -5387,20 +5531,377 @@ ${curBody}`;
           safeCopy(document.getElementById('profile-about-editor').value, '✓ Copied upgraded LinkedIn About section!');
         };
 
+        // =====================================================================
+        // REAL VOICE DNA ENGINE (Buffer API sync + manual paste + JSON import)
+        // =====================================================================
+        const VOICE_PROFILE_STORE = 'signal50_v9_voice_profile';
+        const DEFAULT_VOICE_PROFILE = () => ({
+          version: 1,
+          samples: [],
+          rules: {
+            bio: 'AI Product Leader building Gemini & AI agents (15+ years in product, 4x Google Cloud Next speaker, helping SMBs ship practical AI workflows and PMs pivot into AI roles).',
+            always: '',
+            never: ''
+          },
+          dna: { sampleCount: 0, styleTags: [], syncedAt: null, sourceLabel: 'Not synced yet' }
+        });
+
+        function analyzeVoiceSamples(samples, sourceLabel = '') {
+          const texts = (samples || []).map(s => String(s && s.text || '').trim()).filter(Boolean);
+          const n = texts.length;
+          if (!n) return { sampleCount: 0, styleTags: [], syncedAt: null, sourceLabel: 'Not synced yet' };
+          let wordsSum = 0, sentWordsSum = 0, sentCount = 0, parasSum = 0, emojiSum = 0;
+          let qEnd = 0, numbered = 0, bulleted = 0, emDash = 0, arrows = 0, shortHook = 0;
+          const emojiRe = /[\p{Extended_Pictographic}]/gu;
+          for (const t of texts) {
+            wordsSum += t.split(/\s+/).filter(Boolean).length;
+            const sents = t.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => x.length >= 6);
+            for (const s of sents) { sentWordsSum += s.split(/\s+/).length; sentCount++; }
+            parasSum += t.split(/\n\s*\n/).filter(Boolean).length;
+            emojiSum += (t.match(emojiRe) || []).length;
+            if (/\?\s*$/.test(t)) qEnd++;
+            if (/^\d+[.)]\s/m.test(t)) numbered++;
+            if (/^[•▪\-]\s/m.test(t)) bulleted++;
+            if (/—/.test(t)) emDash++;
+            if (/[→↳]/.test(t)) arrows++;
+            if ((t.split('\n')[0] || '').length <= 95) shortHook++;
+          }
+          const avgWords = Math.round(wordsSum / n);
+          const avgSentenceWords = sentCount ? +(sentWordsSum / sentCount).toFixed(1) : 12;
+          const avgParas = +(parasSum / n).toFixed(1);
+          const emojiPerPost = +(emojiSum / n).toFixed(1);
+          const pct = x => Math.round((x / n) * 100);
+          const styleTags = [
+            `~${avgWords}w/post`,
+            avgSentenceWords <= 12 ? 'short punchy sentences' : avgSentenceWords <= 17 ? 'crisp balanced sentences' : 'detailed analytical sentences',
+            avgParas >= 6 ? 'airy line breaks' : 'compact paragraphs',
+            emojiPerPost < 0.4 ? 'minimal emojis' : emojiPerPost <= 2 ? 'light emojis' : 'expressive emojis'
+          ];
+          if (pct(numbered) >= 35) styleTags.push('numbered lists');
+          else if (pct(bulleted) >= 35) styleTags.push('bullet points');
+          if (pct(emDash) >= 35) styleTags.push('em-dashes (—)');
+          if (pct(arrows) >= 25) styleTags.push('arrows (→/↳)');
+          if (pct(qEnd) >= 45) styleTags.push('ends with question');
+          const bufCount = (samples || []).filter(s => s && s.source === 'buffer').length;
+          const label = sourceLabel || (bufCount === n ? `${n} Buffer posts` : bufCount > 0 ? `${bufCount} Buffer + ${n - bufCount} manual` : `${n} saved posts`);
+          return {
+            sampleCount: n, avgWords, avgSentenceWords, avgParas, emojiPerPost,
+            questionEndPct: pct(qEnd), numberedPct: pct(numbered), bulletPct: pct(bulleted),
+            emDashPct: pct(emDash), arrowPct: pct(arrows), shortHookPct: pct(shortHook),
+            styleTags, syncedAt: new Date().toISOString(), sourceLabel: label
+          };
+        }
+
+        function loadVoiceProfile() {
+          const saved = safeGet(VOICE_PROFILE_STORE, null);
+          const base = DEFAULT_VOICE_PROFILE();
+          if (!saved || typeof saved !== 'object') return base;
+          const samples = Array.isArray(saved.samples) ? saved.samples.filter(s => s && typeof s.text === 'string' && s.text.trim().length >= 25) : [];
+          const rules = Object.assign({}, base.rules, saved.rules || {});
+          const dna = (saved.dna && saved.dna.sampleCount === samples.length) ? saved.dna : analyzeVoiceSamples(samples);
+          return { version: 1, samples, rules, dna };
+        }
+
+        let voiceProfile = loadVoiceProfile();
+
+        function saveVoiceProfile() {
+          voiceProfile.dna = analyzeVoiceSamples(voiceProfile.samples);
+          voiceScore = voiceProfile.samples.length ? Math.min(100, 90 + voiceProfile.samples.length) : 85;
+          safeSet(VOICE_PROFILE_STORE, voiceProfile);
+          renderVoiceStudio();
+          scheduleAutoSave();
+        }
+
+        function openVoiceStudioPanel() {
+          switchTab('ops');
+          const card = document.getElementById('voice-dna-card');
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            card.classList.add('ring-2', 'ring-[var(--primary)]');
+            setTimeout(() => card.classList.remove('ring-2', 'ring-[var(--primary)]'), 1800);
+          }
+        }
+
+        function buildVoicePromptBlock() {
+          const p = voiceProfile || DEFAULT_VOICE_PROFILE();
+          const bio = (p.rules && p.rules.bio) || DEFAULT_VOICE_PROFILE().rules.bio;
+          const always = (p.rules && p.rules.always || '').trim();
+          const never = (p.rules && p.rules.never || '').trim();
+          const lines = [`AUTHOR VOICE PROFILE — Afrina M: ${bio}`];
+          if (p.dna && p.dna.sampleCount > 0) {
+            lines.push(`MEASURED WRITING DNA (from ${p.dna.sampleCount} real LinkedIn post(s)): ${p.dna.styleTags.join(' · ')} · avg ${p.dna.avgSentenceWords} words/sentence · ${p.dna.avgParas} blocks/post · ${p.dna.questionEndPct}% end with a question.`);
+          } else {
+            lines.push('No personal post samples synced yet — write in a crisp, senior AI Product Leader voice (direct, zero hype, short sentences, concrete trade-offs).');
+          }
+          if (always) lines.push(`SIGNATURE BELIEFS / PHRASES TO LEAN INTO: ${always}`);
+          if (never) lines.push(`EXTRA WORDS / TONES TO AVOID: ${never}`);
+          if (p.samples && p.samples.length) {
+            const ranked = [...p.samples].sort((a, b) => (Number(b.score || 0) - Number(a.score || 0)) || String(b.date || '').localeCompare(String(a.date || '')));
+            const top = ranked.slice(0, 4);
+            lines.push('\nREAL WRITING SAMPLES (mirror exact rhythm, sentence length, line breaks, directness, and tone — NEVER copy their topics or reuse private facts):');
+            top.forEach((s, i) => {
+              const snippet = String(s.text || '').trim().slice(0, 820);
+              lines.push(`--- SAMPLE ${i + 1}${s.source === 'buffer' ? ' (Buffer published)' : ''} ---\n${snippet}`);
+            });
+          }
+          return lines.join('\n');
+        }
+
+        function syncVoicePills() {
+          const n = (voiceProfile.samples || []).length;
+          const label = n > 0 ? `🎙️ Voice: ${voiceProfile.dna.sourceLabel}` : '🎙️ Sync Voice from Buffer →';
+          ['cv-voice-pill', 'ai-voice-dna-pill'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = label;
+            el.className = n > 0
+              ? 'px-2.5 py-1 rounded-lg border border-[#1F5E46]/50 bg-[#E8F5EE] text-[#1F5E46] text-xs font-bold hover:border-[#1F5E46] transition'
+              : 'px-2.5 py-1 rounded-lg border border-[var(--primary)]/60 bg-[var(--card)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition';
+          });
+        }
+
+        function renderVoiceStudio() {
+          syncVoicePills();
+          const vKeyInp = document.getElementById('voice-buffer-key');
+          const curBufKey = getBufferKey();
+          if (vKeyInp && !vKeyInp.value && curBufKey) vKeyInp.value = curBufKey;
+          const alwaysEl = document.getElementById('voice-rule-always');
+          const neverEl = document.getElementById('voice-rule-never');
+          if (alwaysEl && document.activeElement !== alwaysEl) alwaysEl.value = (voiceProfile.rules && voiceProfile.rules.always) || '';
+          if (neverEl && document.activeElement !== neverEl) neverEl.value = (voiceProfile.rules && voiceProfile.rules.never) || '';
+
+          const statsEl = document.getElementById('voice-dna-stats');
+          const listEl = document.getElementById('voice-samples-list');
+          const fbEl = document.getElementById('voice-feedback');
+          const n = voiceProfile.samples.length;
+          if (statsEl) {
+            if (!n) {
+              statsEl.innerHTML = '<span class="text-[11px] text-[var(--muted-foreground)]">No saved posts yet. Click <strong>Learn My Voice from Buffer</strong> above or paste 2–5 past LinkedIn posts below so drafts actually match your cadence.</span>';
+            } else {
+              statsEl.innerHTML = voiceProfile.dna.styleTags.map(t => `<span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[11px] font-semibold">${esc(t)}</span>`).join('');
+            }
+          }
+          if (fbEl) {
+            fbEl.textContent = n
+              ? `✓ Active Voice DNA: ${voiceProfile.dna.sourceLabel}. Top 4 posts are automatically injected as few-shot examples into every 3-draft generation, Tab 1 rewrite, and Copy Master Prompt.`
+              : 'Connect your Buffer key above (or paste 2–3 past posts) to replace generic AI-PM tone with your real cadence.';
+            fbEl.style.color = n ? '#1F5E46' : '';
+          }
+          if (listEl) {
+            if (!n) {
+              listEl.innerHTML = '';
+            } else {
+              listEl.innerHTML = voiceProfile.samples.map((s, idx) => {
+                const firstLine = String(s.text || '').split('\n').map(x => x.trim()).find(Boolean) || '';
+                const dt = s.date ? String(s.date).slice(0, 10) : '';
+                const badge = s.source === 'buffer' ? 'Buffer' : 'Manual';
+                const scoreTag = s.score > 0 ? ` · score ${Math.round(s.score)}` : '';
+                return `<div class="flex items-start justify-between gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[11px]">
+                  <div class="min-w-0">
+                    <div class="font-bold text-[var(--foreground)] truncate">${esc(firstLine.slice(0, 95))}</div>
+                    <div class="text-[10px] text-[var(--muted-foreground)]">${badge}${dt ? ` · ${dt}` : ''}${scoreTag} · ${String(s.text || '').trim().split(/\s+/).length}w</div>
+                  </div>
+                  <button type="button" data-remove-voice="${idx}" class="shrink-0 px-1.5 py-0.5 rounded border border-[var(--border)] text-[10px] font-bold hover:border-[#B42318] hover:text-[#B42318]" title="Remove sample">×</button>
+                </div>`;
+              }).join('');
+              listEl.querySelectorAll('[data-remove-voice]').forEach(btn => {
+                btn.onclick = () => {
+                  voiceProfile.samples.splice(Number(btn.dataset.removeVoice), 1);
+                  saveVoiceProfile();
+                  showToast('Removed voice sample.');
+                };
+              });
+            }
+          }
+        }
+
+        async function queryBufferVoicePosts(apiKey, orgId, channelId, statuses, first, withMetrics) {
+          const statusLit = statuses.join(', ');
+          const q = `query {
+            posts(first: ${first}, input: {
+              organizationId: ${JSON.stringify(orgId)},
+              filter: { status: [${statusLit}], channelIds: [${JSON.stringify(channelId)}] },
+              sort: [{ field: createdAt, direction: desc }]
+            }) {
+              edges {
+                node {
+                  id
+                  text
+                  status
+                  sentAt
+                  dueAt
+                  createdAt
+                  ${withMetrics ? 'metrics { type value }' : ''}
+                }
+              }
+            }
+          }`;
+          const data = await bufferGraphQL(apiKey, q);
+          return (data && data.posts && Array.isArray(data.posts.edges) ? data.posts.edges : []).map(e => e && e.node).filter(Boolean);
+        }
+
+        function bufferMetricScore(metrics) {
+          if (!Array.isArray(metrics)) return 0;
+          let reactions = 0, comments = 0, reposts = 0;
+          for (const m of metrics) {
+            const t = String(m && m.type || '').toLowerCase();
+            const v = Number(m && m.value || 0);
+            if (/reaction|like/.test(t)) reactions = Math.max(reactions, v);
+            else if (/comment/.test(t)) comments = Math.max(comments, v);
+            else if (/repost|share/.test(t)) reposts = Math.max(reposts, v);
+          }
+          return reactions + 3 * comments + 5 * reposts;
+        }
+
+        async function syncVoiceFromBuffer() {
+          const vKeyInp = document.getElementById('voice-buffer-key');
+          const key = (vKeyInp && vKeyInp.value.trim()) ? vKeyInp.value.trim().replace(/^["'\s]+|["'\s]+$/g, '') : getBufferKey();
+          const stEl = document.getElementById('voice-sync-status');
+          if (!key) {
+            if (stEl) { stEl.textContent = 'Paste your Buffer personal API key first (publish.buffer.com/settings/api).'; stEl.style.color = '#B42318'; }
+            if (vKeyInp) vKeyInp.focus();
+            return;
+          }
+          safeSet(BUFFER_KEY_STORE, key);
+          const tab1KeyInp = document.getElementById('buffer-api-key');
+          if (tab1KeyInp && tab1KeyInp.value !== key) tab1KeyInp.value = key;
+          const tab1Toggle = document.getElementById('btn-buffer-key-toggle');
+          if (tab1Toggle) tab1Toggle.textContent = '✓ Buffer Key Saved';
+
+          const btn = document.getElementById('btn-sync-buffer-voice');
+          const origLabel = btn ? btn.textContent : '';
+          if (btn) { btn.disabled = true; btn.textContent = 'Syncing from Buffer…'; }
+          if (stEl) { stEl.textContent = 'Fetching your published LinkedIn posts from Buffer GraphQL API…'; stEl.style.color = ''; }
+
+          try {
+            const orgData = await bufferGraphQL(key, 'query { account { email organizations { id name } } }');
+            const orgs = (orgData && orgData.account && orgData.account.organizations) || [];
+            if (!orgs.length) throw new Error('No Buffer organization found for this key.');
+            const orgId = orgs[0].id;
+            let channelId = (document.getElementById('buffer-channel-select') || {}).value || String(safeGet(BUFFER_CH_STORE, '') || '');
+            if (!channelId) {
+              const channels = await loadBufferChannels(key);
+              const li = channels.find(c => String(c.service).toLowerCase() === 'linkedin' && !c.isDisconnected) || channels[0];
+              if (!li) throw new Error('No connected Buffer LinkedIn channel found.');
+              channelId = li.id;
+            }
+            let nodes = [];
+            let usedMetrics = true;
+            try {
+              nodes = await queryBufferVoicePosts(key, orgId, channelId, ['sent'], 50, true);
+            } catch (_) {
+              usedMetrics = false;
+              nodes = await queryBufferVoicePosts(key, orgId, channelId, ['sent'], 50, false);
+            }
+            if (nodes.length < 3) {
+              try {
+                const sched = await queryBufferVoicePosts(key, orgId, channelId, ['scheduled'], 20, false);
+                nodes = nodes.concat(sched);
+              } catch (_) {}
+            }
+            const seen = new Set();
+            let skippedShort = 0, skippedSensitive = 0;
+            const imported = [];
+            for (const n of nodes) {
+              const text = String(n.text || '').trim();
+              if (text.length < 80) { skippedShort++; continue; }
+              const sig = text.slice(0, 90).toLowerCase().replace(/\s+/g, ' ');
+              if (seen.has(sig)) continue;
+              seen.add(sig);
+              if (scanSensitive(text).length > 0) { skippedSensitive++; continue; }
+              imported.push({
+                id: `buf_${n.id || imported.length}`,
+                text,
+                source: 'buffer',
+                date: n.sentAt || n.dueAt || n.createdAt || null,
+                score: usedMetrics ? bufferMetricScore(n.metrics) : 0
+              });
+            }
+            imported.sort((a, b) => (b.score - a.score) || String(b.date || '').localeCompare(String(a.date || '')));
+            const topImported = imported.slice(0, 12);
+            const manualKept = voiceProfile.samples.filter(s => s.source !== 'buffer');
+            voiceProfile.samples = topImported.concat(manualKept).slice(0, 15);
+            saveVoiceProfile();
+            const note = `✓ Learned your voice from ${topImported.length} Buffer post(s)${skippedSensitive ? ` (skipped ${skippedSensitive} flagged sensitive)` : ''}${skippedShort ? ` · ignored ${skippedShort} short` : ''}.`;
+            if (stEl) { stEl.textContent = note; stEl.style.color = '#1F5E46'; }
+            showToast(topImported.length ? `✓ Synced ${topImported.length} Buffer posts into your Voice DNA!` : 'Connected to Buffer, but no posts >= 80 chars found yet.');
+          } catch (err) {
+            const msg = String(err && err.message || err);
+            const corsHint = /failed to fetch|networkerror|cors/i.test(msg)
+              ? ' Buffer blocked direct browser calls (CORS). Run `BUFFER_API_KEY=... node scripts/buffer_voice.mjs` locally and click Import voice-profile.json.'
+              : '';
+            if (stEl) { stEl.textContent = `✕ Buffer voice sync failed (${msg.slice(0, 120)}).${corsHint}`; stEl.style.color = '#B42318'; }
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+          }
+        }
+
+        window.Signal50Voice = {
+          getProfile: () => voiceProfile,
+          getPromptBlock: buildVoicePromptBlock,
+          syncFromBuffer: syncVoiceFromBuffer,
+          openStudio: openVoiceStudioPanel,
+          render: renderVoiceStudio
+        };
+
+        const btnSyncBufVoice = document.getElementById('btn-sync-buffer-voice');
+        if (btnSyncBufVoice) btnSyncBufVoice.onclick = () => syncVoiceFromBuffer();
+        const aiVoicePill = document.getElementById('ai-voice-dna-pill');
+        if (aiVoicePill) aiVoicePill.onclick = () => openVoiceStudioPanel();
+        const vAlways = document.getElementById('voice-rule-always');
+        if (vAlways) vAlways.addEventListener('input', () => { voiceProfile.rules.always = vAlways.value; safeSet(VOICE_PROFILE_STORE, voiceProfile); });
+        const vNever = document.getElementById('voice-rule-never');
+        if (vNever) vNever.addEventListener('input', () => { voiceProfile.rules.never = vNever.value; safeSet(VOICE_PROFILE_STORE, voiceProfile); });
+        const btnClearVoice = document.getElementById('btn-clear-voice');
+        if (btnClearVoice) btnClearVoice.onclick = () => {
+          voiceProfile.samples = [];
+          saveVoiceProfile();
+          showToast('Cleared saved voice samples.');
+        };
+        const impVoice = document.getElementById('voice-import-input');
+        if (impVoice) {
+          impVoice.onchange = async e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+              const parsed = JSON.parse(await file.text());
+              const list = Array.isArray(parsed.samples) ? parsed.samples : (Array.isArray(parsed) ? parsed : []);
+              const clean = list.filter(s => s && typeof s.text === 'string' && s.text.trim().length >= 40 && scanSensitive(s.text).length === 0)
+                .map((s, i) => ({ id: s.id || `imp_${Date.now()}_${i}`, text: s.text.trim(), source: s.source || 'buffer', date: s.date || null, score: Number(s.score || 0) }));
+              voiceProfile.samples = clean.slice(0, 15);
+              if (parsed.rules && typeof parsed.rules === 'object') Object.assign(voiceProfile.rules, parsed.rules);
+              saveVoiceProfile();
+              showToast(`✓ Imported ${voiceProfile.samples.length} voice post(s) from ${file.name}!`);
+            } catch (err) {
+              showToast(`Could not import voice file: ${err.message}`);
+            }
+            impVoice.value = '';
+          };
+        }
         document.getElementById('btn-calibrate-voice').onclick = async () => {
           const val = document.getElementById('voice-paste-box').value.trim();
           if (val.length < 25) {
-            showToast('Paste at least one LinkedIn post (25+ chars) to calibrate.');
+            showToast('Paste at least one LinkedIn post (25+ chars) to save.');
             return;
           }
-          const count = val.split(/\n\s*---\s*\n/).filter(Boolean).length;
-          voiceScore = Math.min(100, voiceScore + count * 2);
-          document.getElementById('header-voice-badge').textContent = 'Your voice';
-          document.getElementById('voice-feedback').textContent = `✓ Added ${count} reference post(s) to your voice profile.`;
+          const chunks = val.split(/\n\s*---\s*\n/).map(s => s.trim()).filter(s => s.length >= 25);
+          let added = 0, skippedSens = 0;
+          const seen = new Set(voiceProfile.samples.map(s => s.text.slice(0, 80).toLowerCase()));
+          for (const ch of chunks) {
+            if (scanSensitive(ch).length > 0) { skippedSens++; continue; }
+            const sig = ch.slice(0, 80).toLowerCase();
+            if (seen.has(sig)) continue;
+            seen.add(sig);
+            voiceProfile.samples.unshift({ id: `man_${Date.now()}_${added}`, text: ch, source: 'manual', date: new Date().toISOString().slice(0, 10), score: 0 });
+            added++;
+          }
+          voiceProfile.samples = voiceProfile.samples.slice(0, 15);
           document.getElementById('voice-paste-box').value = '';
+          saveVoiceProfile();
           await persistAll();
-          showToast('Reference posts added to your voice profile.');
+          showToast(added ? `✓ Saved ${added} reference post(s) into your active Voice DNA${skippedSens ? ` (skipped ${skippedSens} flagged sensitive)` : ''}!` : (skippedSens ? 'Skipped pasted post(s) containing flagged sensitive figures.' : 'Those post(s) are already saved.'));
         };
+        renderVoiceStudio();
 
         // Optional Local VM Bridge (collapsed by default; zero API key prompts)
         const bridgeStatus = document.getElementById('vm-bridge-status');
