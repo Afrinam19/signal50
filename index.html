@@ -458,6 +458,16 @@
               <button type="button" data-card-theme="preset" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-[10px] font-semibold">Diagram</button>
               <button type="button" id="btn-launch-preview-png" class="ml-auto underline font-semibold text-[var(--muted-foreground)] hover:text-[var(--primary)]">Preview</button>
             </div>
+            <details class="rounded-lg border border-[var(--border)] bg-[var(--background)]/70 px-2.5 py-1.5 text-[10px]">
+              <summary class="cursor-pointer font-semibold text-[var(--muted-foreground)] select-none">Edit name / LinkedIn link on card</summary>
+              <div class="grid grid-cols-1 gap-1.5 pt-2">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input id="card-footer-name" type="text" placeholder="Name (e.g. Afrina M)" class="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[11px]" />
+                  <input id="card-footer-role" type="text" placeholder="Subtitle (optional)" class="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[11px]" />
+                </div>
+                <input id="card-footer-url" type="text" placeholder="linkedin.com/in/afrina-m" class="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[11px] font-mono" />
+              </div>
+            </details>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <button type="button" id="btn-launch-customize-gif" class="underline font-semibold text-[var(--muted-foreground)] hover:text-[var(--primary)]">Customize visual / GIF in Lab →</button>
               <button type="button" id="btn-launch-buffer" class="underline font-bold text-[var(--primary)]">Or Schedule via Buffer API ↓</button>
@@ -1067,7 +1077,7 @@
 
   <script src="assets/factory.js"></script>
   <script src="assets/matrix.js"></script>
-  <script src="assets/card.js?v=2"></script>
+  <script src="assets/card.js?v=3"></script>
   <script src="assets/converter.js?v=2"></script>
   <script>
     (function () {
@@ -3155,6 +3165,13 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
+        const footerCfg = Object.assign({ name: 'Afrina M', role: 'AI Product Leader', url: 'linkedin.com/in/afrina-m' }, safeGet('signal50_card_footer', {}) || {});
+        const fName = String(footerCfg.name || 'Afrina M').trim() || 'Afrina M';
+        const fRole = String(footerCfg.role != null ? footerCfg.role : 'AI Product Leader').trim();
+        const fUrl = String(footerCfg.url != null ? footerCfg.url : 'linkedin.com/in/afrina-m').trim();
+        const fInitials = fName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AM';
+        const fFullUrl = fUrl ? (/^https?:\/\//i.test(fUrl) ? fUrl : `https://www.${fUrl.replace(/^www\./i, '')}`) : 'https://www.linkedin.com/in/afrina-m/';
+
         let usedPreset = false;
         let safetyText = `${p.title || ''}\n${hookText}\n${bodyText}`;
         if (wantsPreset && p.gifLayout === 'factory' && FACTORY && FACTORY.PRESETS[presetKey]) {
@@ -3164,9 +3181,9 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           ctx.scale(3, 3);
           const parsed = FACTORY.parseSpec(fp.spec);
           FACTORY.draw(ctx, 720, 900, FACTORY.FRAMES - 1, FACTORY.FRAMES, {
-            brand: fp.brand, title: fp.title, subtitle: fp.subtitle, cta: fp.cta,
-            author: 'Afrina M', initials: 'AM',
-            authorLine: 'AI Product Leader · Gemini & Agents',
+            brand: fp.brand, title: fp.title, subtitle: fp.subtitle, cta: fFullUrl || fp.cta,
+            author: fName, initials: fInitials,
+            authorLine: fRole || 'AI Product Leader',
             hub: parsed.hub, stations: parsed.stations, theme: 'royal'
           });
           usedPreset = true;
@@ -3177,8 +3194,8 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           ctx.scale(3, 3);
           const parsed = MATRIX.parseSpec(mp.spec);
           MATRIX.draw(ctx, 720, 900, parsed.rows.length, parsed.rows.length + 1, {
-            brand: mp.brand, title: mp.title, subtitle: mp.subtitle, cta: mp.cta,
-            authorLine: 'Afrina M · AI Product Leader',
+            brand: mp.brand, title: mp.title, subtitle: mp.subtitle, cta: fFullUrl || mp.cta,
+            authorLine: fRole ? `${fName} · ${fRole}` : fName,
             ...parsed
           });
           usedPreset = true;
@@ -3195,7 +3212,10 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           CARD.draw(ctx, p, {
             theme: CARD.THEMES[chosenTheme] ? chosenTheme : 'editorial',
             bodyText,
-            hookText
+            hookText,
+            authorName: fName,
+            authorRole: fRole,
+            authorUrl: fUrl
           });
         } else {
           if (!guardConfirm(safetyText, '4:5 PNG visual')) { ctx.restore(); return; }
@@ -5414,6 +5434,24 @@ ${curBody}`;
             exportActivePostPng({ download: false, themeOverride: btn.dataset.cardTheme });
           };
         });
+        const CARD_FOOTER_STORE = 'signal50_card_footer';
+        const savedFooter = Object.assign({ name: 'Afrina M', role: 'AI Product Leader', url: 'linkedin.com/in/afrina-m' }, safeGet(CARD_FOOTER_STORE, {}) || {});
+        const cfName = document.getElementById('card-footer-name');
+        const cfRole = document.getElementById('card-footer-role');
+        const cfUrl = document.getElementById('card-footer-url');
+        if (cfName) cfName.value = savedFooter.name;
+        if (cfRole) cfRole.value = savedFooter.role;
+        if (cfUrl) cfUrl.value = savedFooter.url;
+        const onFooterChange = () => {
+          safeSet(CARD_FOOTER_STORE, {
+            name: (cfName ? cfName.value : 'Afrina M').trim(),
+            role: (cfRole ? cfRole.value : '').trim(),
+            url: (cfUrl ? cfUrl.value : '').trim()
+          });
+          const w = document.getElementById('launch-png-wrap');
+          if (w && !w.classList.contains('hidden')) exportActivePostPng({ download: false });
+        };
+        [cfName, cfRole, cfUrl].forEach(el => { if (el) el.addEventListener('input', onFooterChange); });
         const btnLaunchPng = document.getElementById('btn-launch-png');
         if (btnLaunchPng) btnLaunchPng.onclick = () => exportActivePostPng({ download: true });
         const btnLaunchPreviewPng = document.getElementById('btn-launch-preview-png');

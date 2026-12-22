@@ -401,10 +401,12 @@ window.Signal50Card = (() => {
   function draw(ctx, post, opts = {}) {
     const theme = THEMES[opts.theme] || THEMES.editorial;
     const data = parsePostForCard(post, opts.bodyText, opts.hookText);
-    const authorName = opts.authorName || 'Afrina M';
-    const authorRole = opts.authorRole || 'AI Product Leader · Gemini & Agents';
-    const authorInitials = opts.authorInitials || 'AM';
-    const footerRight = opts.footerRight || (data.ctaPill ? `Save for later · ${data.ctaPill}` : 'Save for later · linkedin.com/in/afrina-m');
+    const authorName = String(opts.authorName != null ? opts.authorName : 'Afrina M').trim() || 'Afrina M';
+    const authorRole = String(opts.authorRole != null ? opts.authorRole : 'AI Product Leader').trim();
+    const derivedInitials = authorName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AM';
+    const authorInitials = opts.authorInitials || derivedInitials;
+    const authorUrl = String(opts.authorUrl != null ? opts.authorUrl : 'linkedin.com/in/afrina-m').trim().replace(/^https?:\/\/(?:www\.)?/i, '').replace(/\/+$/, '');
+    const footerRight = opts.footerRight != null ? String(opts.footerRight) : '';
 
     const PAD_X = 68;
     const CW = W - PAD_X * 2; // 944
@@ -758,20 +760,54 @@ window.Signal50Card = (() => {
     ctx.fillText(authorInitials, avCx, avCy + 0.5);
 
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    setFont(ctx, 19, 800);
-    ctx.fillStyle = theme.ink;
-    ctx.fillText(authorName, PAD_X + avR * 2 + 16, avCy - 19);
+    if (authorRole) {
+      ctx.textBaseline = 'top';
+      setFont(ctx, 19, 800);
+      ctx.fillStyle = theme.ink;
+      ctx.fillText(authorName, PAD_X + avR * 2 + 16, avCy - 19);
 
-    setFont(ctx, 15, 500);
-    ctx.fillStyle = theme.muted;
-    ctx.fillText(authorRole, PAD_X + avR * 2 + 16, avCy + 4);
+      setFont(ctx, 15, 500);
+      ctx.fillStyle = theme.muted;
+      ctx.fillText(authorRole, PAD_X + avR * 2 + 16, avCy + 4);
+    } else {
+      ctx.textBaseline = 'middle';
+      setFont(ctx, 20, 800);
+      ctx.fillStyle = theme.ink;
+      ctx.fillText(authorName, PAD_X + avR * 2 + 16, avCy + 0.5);
+    }
 
-    // Right footer cue
-    setFont(ctx, 14.5, 600, MONO);
-    ctx.fillStyle = theme.muted;
-    ctx.textBaseline = 'middle';
-    drawTrackedText(ctx, footerRight, W - PAD_X, avCy, 0.3, 'right');
+    // Right footer: always show LinkedIn link (with crisp 'in' badge) + optional subtle CTA line above
+    const rightUrl = footerRight || authorUrl;
+    const hasCta = Boolean(data.ctaPill && !footerRight && rightUrl);
+    const urlCy = hasCta ? avCy + 10 : avCy;
+    if (hasCta) {
+      setFont(ctx, 11.5, 800, MONO);
+      ctx.fillStyle = theme.accent;
+      ctx.textBaseline = 'middle';
+      drawTrackedText(ctx, `SAVE FOR LATER · ${data.ctaPill.toUpperCase()}`, W - PAD_X, avCy - 11, 1.1, 'right');
+    }
+    if (rightUrl) {
+      setFont(ctx, 15, 600, MONO);
+      const urlW = measureTracked(ctx, rightUrl, 0.2);
+      const isLi = /linkedin\.com/i.test(rightUrl);
+      if (isLi) {
+        const iconS = 22;
+        const iconX = W - PAD_X - urlW - 10 - iconS;
+        const iconY = urlCy - iconS / 2;
+        rr(ctx, iconX, iconY, iconS, iconS, 5);
+        ctx.fillStyle = '#0A66C2';
+        ctx.fill();
+        setFont(ctx, 13.5, 800, SANS);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('in', iconX + iconS / 2, urlCy + 0.5);
+        setFont(ctx, 15, 600, MONO);
+      }
+      ctx.fillStyle = theme.inkSoft;
+      ctx.textBaseline = 'middle';
+      drawTrackedText(ctx, rightUrl, W - PAD_X, urlCy + 0.5, 0.2, 'right');
+    }
 
     ctx.restore();
     return data;
