@@ -465,7 +465,7 @@
                   <input id="card-footer-name" type="text" placeholder="Name (e.g. Afrina M)" class="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[11px]" />
                   <input id="card-footer-role" type="text" placeholder="Subtitle (optional)" class="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[11px]" />
                 </div>
-                <input id="card-footer-url" type="text" placeholder="linkedin.com/in/afrina-m" class="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[11px] font-mono" />
+                <input id="card-footer-url" type="text" placeholder="https://www.linkedin.com/in/afrina-m/" class="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[11px] font-mono" />
               </div>
             </details>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -1075,9 +1075,9 @@
 
   <canvas id="png-export-canvas" width="2160" height="2700" class="hidden"></canvas>
 
-  <script src="assets/factory.js"></script>
-  <script src="assets/matrix.js"></script>
-  <script src="assets/card.js?v=3"></script>
+  <script src="assets/factory.js?v=2"></script>
+  <script src="assets/matrix.js?v=2"></script>
+  <script src="assets/card.js?v=4"></script>
   <script src="assets/converter.js?v=2"></script>
   <script>
     (function () {
@@ -3144,6 +3144,19 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         });
       }
 
+      function getImageFooter() {
+        const raw = safeGet('signal50_card_footer', {}) || {};
+        const name = String(raw.name != null ? raw.name : 'Afrina M').trim() || 'Afrina M';
+        const role = String(raw.role != null ? raw.role : 'AI Product Leader').trim();
+        const urlIn = String(raw.url != null ? raw.url : 'https://www.linkedin.com/in/afrina-m/').trim();
+        const url = urlIn
+          ? (/^https?:\/\//i.test(urlIn) ? urlIn : `https://www.${urlIn.replace(/^www\./i, '').replace(/\/?$/, '/')}`)
+          : '';
+        const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AM';
+        const authorLine = [role, url].filter(Boolean).join(' | ');
+        return { name, role, url, initials, authorLine };
+      }
+
       function exportActivePostPng(opts = {}) {
         const { download = true, themeOverride = null } = opts || {};
         const p = posts[activeDayIdx];
@@ -3165,12 +3178,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        const footerCfg = Object.assign({ name: 'Afrina M', role: 'AI Product Leader', url: 'linkedin.com/in/afrina-m' }, safeGet('signal50_card_footer', {}) || {});
-        const fName = String(footerCfg.name || 'Afrina M').trim() || 'Afrina M';
-        const fRole = String(footerCfg.role != null ? footerCfg.role : 'AI Product Leader').trim();
-        const fUrl = String(footerCfg.url != null ? footerCfg.url : 'linkedin.com/in/afrina-m').trim();
-        const fInitials = fName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AM';
-        const fFullUrl = fUrl ? (/^https?:\/\//i.test(fUrl) ? fUrl : `https://www.${fUrl.replace(/^www\./i, '')}`) : 'https://www.linkedin.com/in/afrina-m/';
+        const ft = getImageFooter();
 
         let usedPreset = false;
         let safetyText = `${p.title || ''}\n${hookText}\n${bodyText}`;
@@ -3181,9 +3189,9 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           ctx.scale(3, 3);
           const parsed = FACTORY.parseSpec(fp.spec);
           FACTORY.draw(ctx, 720, 900, FACTORY.FRAMES - 1, FACTORY.FRAMES, {
-            brand: fp.brand, title: fp.title, subtitle: fp.subtitle, cta: fFullUrl || fp.cta,
-            author: fName, initials: fInitials,
-            authorLine: fRole || 'AI Product Leader',
+            brand: fp.brand, title: fp.title, subtitle: fp.subtitle, cta: ft.url || fp.cta,
+            author: ft.name, initials: ft.initials,
+            authorLine: ft.authorLine,
             hub: parsed.hub, stations: parsed.stations, theme: 'royal'
           });
           usedPreset = true;
@@ -3194,8 +3202,9 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           ctx.scale(3, 3);
           const parsed = MATRIX.parseSpec(mp.spec);
           MATRIX.draw(ctx, 720, 900, parsed.rows.length, parsed.rows.length + 1, {
-            brand: mp.brand, title: mp.title, subtitle: mp.subtitle, cta: fFullUrl || mp.cta,
-            authorLine: fRole ? `${fName} · ${fRole}` : fName,
+            brand: mp.brand, title: mp.title, subtitle: mp.subtitle, cta: ft.url || mp.cta,
+            author: ft.name,
+            authorLine: ft.authorLine,
             ...parsed
           });
           usedPreset = true;
@@ -3213,9 +3222,9 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             theme: CARD.THEMES[chosenTheme] ? chosenTheme : 'editorial',
             bodyText,
             hookText,
-            authorName: fName,
-            authorRole: fRole,
-            authorUrl: fUrl
+            authorName: ft.name,
+            authorRole: ft.role,
+            authorUrl: ft.url
           });
         } else {
           if (!guardConfirm(safetyText, '4:5 PNG visual')) { ctx.restore(); return; }
@@ -3342,13 +3351,14 @@ Building AI products people actually adopt, or navigating your next move? Let's 
       function factorySpec() {
         const v = id => (document.getElementById(id) || {}).value || '';
         const parsed = FACTORY.parseSpec(v('gif-steps'));
+        const ft = getImageFooter();
         return {
           brand: (v('gif-kicker') || 'BUILT WITH ANTIGRAVITY').toUpperCase().slice(0, 60),
           title: v('gif-headline') || 'The {Enterprise Deck} Factory',
           subtitle: v('gif-subtitle') || '1 orchestrator for 14 AI workers. Rough notes → board-ready Slides in 6 minutes.',
-          cta: v('gif-cta') || 'https://www.linkedin.com/in/afrina-m/',
-          author: 'Afrina M - AI PM @ Google', initials: 'AM',
-          authorLine: 'Follow along for Build with Antigravity Series',
+          cta: v('gif-cta') || ft.url,
+          author: ft.name, initials: ft.initials,
+          authorLine: ft.authorLine,
           hub: parsed.hub, stations: parsed.stations,
           theme: resolvedLook().theme
         };
@@ -3381,12 +3391,15 @@ Building AI products people actually adopt, or navigating your next move? Let's 
       // Builds the Matrix spec (products × decisions) from the same panel fields + the COLS/rows text.
       function matrixSpec() {
         const v = id => (document.getElementById(id) || {}).value || '';
+        const ft = getImageFooter();
+        const cta = v('gif-cta') || ft.url;
         return {
           brand: (v('gif-kicker') || 'AI PM CHEAT SHEET').toUpperCase().slice(0, 60),
           title: v('gif-headline') || 'Same {5 decisions}.||Five different answers.',
           subtitle: v('gif-subtitle') || '',
-          cta: v('gif-cta') || 'https://www.linkedin.com/in/afrina-m/',
-          authorLine: 'Afrina M - AI PM @ Google | Follow along for Build with Antigravity Series',
+          cta,
+          author: ft.name,
+          authorLine: ft.authorLine,
           ...MATRIX.parseSpec(v('gif-steps'))
         };
       }
@@ -3509,15 +3522,17 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           }
         });
 
-        const ctaUrl = (document.getElementById('gif-cta').value || 'https://www.linkedin.com/in/afrina-m/').trim();
+        const ft = getImageFooter();
+        const ctaUrl = (document.getElementById('gif-cta').value || ft.url).trim();
+        const subLine = [ft.role, ctaUrl || ft.url].filter(Boolean).join(' | ');
         ctx.fillStyle = '#161920';
         ctx.fillRect(48, h - 90, w - 96, 52);
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillText('Afrina M - AI PM @ Google | Follow along for Build with Antigravity Series', 64, h - 67);
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(ft.name, 64, h - 67);
         ctx.fillStyle = '#FFD60A';
-        ctx.font = 'bold 13px monospace';
-        ctx.fillText(ctaUrl, 64, h - 47);
+        ctx.font = '600 12.5px sans-serif';
+        ctx.fillText(subLine, 64, h - 47);
       }
 
       function loadGifPreset(key) {
@@ -5435,7 +5450,7 @@ ${curBody}`;
           };
         });
         const CARD_FOOTER_STORE = 'signal50_card_footer';
-        const savedFooter = Object.assign({ name: 'Afrina M', role: 'AI Product Leader', url: 'linkedin.com/in/afrina-m' }, safeGet(CARD_FOOTER_STORE, {}) || {});
+        const savedFooter = getImageFooter();
         const cfName = document.getElementById('card-footer-name');
         const cfRole = document.getElementById('card-footer-role');
         const cfUrl = document.getElementById('card-footer-url');
@@ -5450,6 +5465,7 @@ ${curBody}`;
           });
           const w = document.getElementById('launch-png-wrap');
           if (w && !w.classList.contains('hidden')) exportActivePostPng({ download: false });
+          if (typeof renderPreviewTick === 'function') renderPreviewTick();
         };
         [cfName, cfRole, cfUrl].forEach(el => { if (el) el.addEventListener('input', onFooterChange); });
         const btnLaunchPng = document.getElementById('btn-launch-png');

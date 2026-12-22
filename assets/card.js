@@ -405,7 +405,8 @@ window.Signal50Card = (() => {
     const authorRole = String(opts.authorRole != null ? opts.authorRole : 'AI Product Leader').trim();
     const derivedInitials = authorName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'AM';
     const authorInitials = opts.authorInitials || derivedInitials;
-    const authorUrl = String(opts.authorUrl != null ? opts.authorUrl : 'linkedin.com/in/afrina-m').trim().replace(/^https?:\/\/(?:www\.)?/i, '').replace(/\/+$/, '');
+    const rawUrl = String(opts.authorUrl != null ? opts.authorUrl : 'https://www.linkedin.com/in/afrina-m/').trim();
+    const authorUrl = rawUrl ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : `https://www.${rawUrl.replace(/^www\./i, '').replace(/\/?$/, '/')}`) : '';
     const footerRight = opts.footerRight != null ? String(opts.footerRight) : '';
 
     const PAD_X = 68;
@@ -759,54 +760,43 @@ window.Signal50Card = (() => {
     ctx.textBaseline = 'middle';
     ctx.fillText(authorInitials, avCx, avCy + 0.5);
 
+    // Right footer cue (computed first so left subtitle knows its exact available width)
+    const rightCue = footerRight || (data.ctaPill ? `SAVE FOR LATER · ${data.ctaPill.toUpperCase()}` : 'SAVE FOR LATER');
+    let rightCueW = 0;
+    if (rightCue) {
+      setFont(ctx, 12.5, 800, MONO);
+      rightCueW = measureTracked(ctx, rightCue, 1.2);
+      ctx.fillStyle = data.ctaPill && !footerRight ? theme.accent : theme.muted;
+      ctx.textBaseline = 'middle';
+      drawTrackedText(ctx, rightCue, W - PAD_X, avCy + 0.5, 1.2, 'right');
+    }
+
+    // Left footer: exact two-line signature beside avatar
+    const leftX = PAD_X + avR * 2 + 16;
+    const maxLeftW = Math.max(300, W - PAD_X - rightCueW - (rightCueW ? 24 : 0) - leftX);
+    const subParts = [authorRole, authorUrl].filter(Boolean);
+    const subLine = subParts.join(' | ');
+
     ctx.textAlign = 'left';
-    if (authorRole) {
+    if (subLine) {
       ctx.textBaseline = 'top';
       setFont(ctx, 19, 800);
       ctx.fillStyle = theme.ink;
-      ctx.fillText(authorName, PAD_X + avR * 2 + 16, avCy - 19);
+      ctx.fillText(ellipsizeWords(ctx, authorName, maxLeftW), leftX, avCy - 19);
 
-      setFont(ctx, 15, 500);
+      let subPx = 15;
+      setFont(ctx, subPx, 500);
+      while (subPx > 11.5 && ctx.measureText(subLine).width > maxLeftW) {
+        subPx -= 0.5;
+        setFont(ctx, subPx, 500);
+      }
       ctx.fillStyle = theme.muted;
-      ctx.fillText(authorRole, PAD_X + avR * 2 + 16, avCy + 4);
+      ctx.fillText(subLine, leftX, avCy + 4 + (15 - subPx) * 0.35);
     } else {
       ctx.textBaseline = 'middle';
       setFont(ctx, 20, 800);
       ctx.fillStyle = theme.ink;
-      ctx.fillText(authorName, PAD_X + avR * 2 + 16, avCy + 0.5);
-    }
-
-    // Right footer: always show LinkedIn link (with crisp 'in' badge) + optional subtle CTA line above
-    const rightUrl = footerRight || authorUrl;
-    const hasCta = Boolean(data.ctaPill && !footerRight && rightUrl);
-    const urlCy = hasCta ? avCy + 10 : avCy;
-    if (hasCta) {
-      setFont(ctx, 11.5, 800, MONO);
-      ctx.fillStyle = theme.accent;
-      ctx.textBaseline = 'middle';
-      drawTrackedText(ctx, `SAVE FOR LATER · ${data.ctaPill.toUpperCase()}`, W - PAD_X, avCy - 11, 1.1, 'right');
-    }
-    if (rightUrl) {
-      setFont(ctx, 15, 600, MONO);
-      const urlW = measureTracked(ctx, rightUrl, 0.2);
-      const isLi = /linkedin\.com/i.test(rightUrl);
-      if (isLi) {
-        const iconS = 22;
-        const iconX = W - PAD_X - urlW - 10 - iconS;
-        const iconY = urlCy - iconS / 2;
-        rr(ctx, iconX, iconY, iconS, iconS, 5);
-        ctx.fillStyle = '#0A66C2';
-        ctx.fill();
-        setFont(ctx, 13.5, 800, SANS);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('in', iconX + iconS / 2, urlCy + 0.5);
-        setFont(ctx, 15, 600, MONO);
-      }
-      ctx.fillStyle = theme.inkSoft;
-      ctx.textBaseline = 'middle';
-      drawTrackedText(ctx, rightUrl, W - PAD_X, urlCy + 0.5, 0.2, 'right');
+      ctx.fillText(ellipsizeWords(ctx, authorName, maxLeftW), leftX, avCy + 0.5);
     }
 
     ctx.restore();
