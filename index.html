@@ -5104,19 +5104,24 @@ ${curBody}`;
                 return (s1 && s1[0].length >= 40 && s1[0].length < bl.length - 18) ? s1[0].trim() : bl;
               });
               body = tightened.join('\n\n');
-              // Secondary fallback: cap lists/steps with >5 items to the top 5 highest-signal items
+              // Secondary fallback: trim lists/steps (5+ -> 4, 4 -> 3) so Tighten visibly shortens already-clean drafts
               if (body === beforeTight) {
+                const listCount = blocks.filter(bl => /^(?:\d+\.|•|-)\s/.test(bl)).length;
+                const capN = listCount > 4 ? 4 : listCount === 4 ? 3 : listCount;
                 const kept = [];
                 let listN = 0;
                 for (const bl of blocks) {
                   if (/^(?:\d+\.|•|-)\s/.test(bl)) {
                     listN += 1;
-                    if (listN <= 4) kept.push(bl);
+                    if (listN <= capN) kept.push(bl);
                   } else {
                     kept.push(bl);
                   }
                 }
                 if (kept.join('\n\n').length < beforeTight.length) body = kept.join('\n\n');
+              }
+              if (body === beforeTight && body.length > 600 && blocks.length >= 4 && !/^(?:\d+\.|•|-)\s/.test(blocks[1]) && !/^credit to /i.test(blocks[1]) && !/\?\s*$/.test(blocks[1])) {
+                body = [blocks[0], ...blocks.slice(2)].join('\n\n');
               }
             }
             const hLines = hook.split('\n').map(s => s.trim()).filter(Boolean);
