@@ -273,10 +273,11 @@
             <div class="space-y-1.5 text-xs">
               <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">3. Rewrite to go viral (1-click styles)</div>
               <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-ai-preset="human" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] border border-[var(--primary)] text-[var(--primary-foreground)] font-bold hover:opacity-90 transition">💬 Short &amp; Human (1-screen)</button>
                 <button type="button" data-ai-preset="hottake" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">🔥 Hot Take (Comments)</button>
                 <button type="button" data-ai-preset="playbook" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">📌 Saveable Playbook (Reposts)</button>
                 <button type="button" data-ai-preset="story" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">📖 Operator Lesson (Inbound)</button>
-                <button type="button" id="btn-copy-master-prompt" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]" title="Copies a complete data-safe outlier rewrite prompt for Claude, ChatGPT, or Gemini">📋 Copy Master Prompt</button>
+                <button type="button" id="btn-copy-master-prompt" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]" title="Copies a complete data-safe rewrite prompt for GrokBot, Claude, ChatGPT, or Gemini">📋 Copy Master Prompt</button>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-ai-preset="outlier" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">Rewrite in chosen format</button>
@@ -2968,9 +2969,9 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         if (action === 'debate_closer') {
           const goalKey = defaultGoalKeyFor(p);
           const closers = {
-            smb: 'Which bottleneck is slowing your team down more right now: picking the right AI workflow, or getting everyone to actually use it?',
-            career: 'Which part of the AI PM bar feels hardest to prove right now: shipping a working prototype, writing pass/fail evals, or framing model trade-offs?',
-            reach: 'Which side are you seeing on your team right now: shipping demos faster, or struggling to turn demos into a weekly habit?'
+            smb: 'Which one slows you down most?',
+            career: 'Who else would you add?',
+            reach: 'What did I miss?'
           };
           const q = closers[goalKey] || closers.reach;
           const lines = bodyEl.value.trim().split(/\n\s*\n/);
@@ -2978,7 +2979,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
           else lines.push(q);
           bodyEl.value = lines.join('\n\n');
           updateSimulator(true);
-          showToast('✓ Upgraded closing line to a high-reply binary debate question!');
+          showToast('✓ Upgraded closing line to a crisp, natural question!');
         }
       }
 
@@ -2989,24 +2990,28 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         const listEl = document.getElementById('outlier-coach-list');
         if (!badge || !bar || !listEl) return;
 
-        const hookLines = String(hook || '').split('\n').map(s => s.trim()).filter(Boolean);
+        const hookTrim = String(hook || '').trim();
+        const hookLines = hookTrim.split('\n').map(s => s.trim()).filter(Boolean);
         const line1 = hookLines[0] || '';
-        const hookOk = hookLines.length >= 2 && line1.length >= 18 && line1.length <= 118 && hook.length <= 210 && !/^(h\/t|check out|just read|here is a summary)/i.test(line1);
-        const hookPts = hookOk ? 20 : (hook.length <= 210 && hookLines.length >= 2 ? 12 : 6);
+        const hookNotLazy = !/^(h\/t|check out|just read|here is a summary)/i.test(line1);
+        const hookTwoLineOk = hookLines.length >= 2 && line1.length >= 18 && line1.length <= 130 && hookTrim.length <= 210;
+        const hookSinglePunchOk = hookLines.length === 1 && hookTrim.length >= 40 && hookTrim.length <= 210;
+        const hookOk = hookNotLazy && (hookTwoLineOk || hookSinglePunchOk);
+        const hookPts = hookOk ? 20 : (hookTrim.length <= 210 && hookTrim.length >= 25 ? 12 : 6);
 
         const wordsCount = `${hook} ${body}`.trim().split(/\s+/).filter(Boolean).length;
         const paras = String(body || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
-        const denseParas = paras.filter(pr => pr.length > 260 && !/^(?:\d+\.|•|-)/.test(pr));
-        const pacingOk = denseParas.length === 0 && wordsCount >= 95 && wordsCount <= 350;
+        const denseParas = paras.filter(pr => pr.length > 260 && !/^(?:\d+\.|•|-)/m.test(pr));
+        const pacingOk = denseParas.length === 0 && wordsCount >= 75 && wordsCount <= 320;
         const pacingPts = pacingOk ? 20 : (denseParas.length === 0 ? 14 : 8);
 
         const structCount = (String(body || '').match(/^(?:\d+\.|↳|•|-)/gm) || []).length;
         const hasNumbers = /\d/.test(`${hook} ${body}`);
-        const saveOk = structCount >= 3 && hasNumbers;
+        const saveOk = structCount >= 4 || (structCount >= 3 && hasNumbers);
         const savePts = saveOk ? 20 : (structCount >= 3 || hasNumbers ? 13 : 6);
 
         const lastBlock = paras[paras.length - 1] || '';
-        const closerOk = /\?\s*$/.test(lastBlock) && lastBlock.length >= 32 && !/^(thoughts|agree|what do you think)\??$/i.test(lastBlock.trim());
+        const closerOk = /\?\s*$/.test(lastBlock) && lastBlock.trim().length >= 12 && !/^(thoughts|agree|what do you think)\??$/i.test(lastBlock.trim());
         const closerPts = closerOk ? 15 : (/\?\s*$/.test(lastBlock) ? 9 : 4);
 
         const bodyUrls = (`${hook}\n${body}`).match(/https?:\/\/\S+/g) || [];
@@ -3030,10 +3035,10 @@ Building AI products people actually adopt, or navigating your next move? Let's 
         if (wcEl) wcEl.textContent = `${wordsCount} words · ${paras.length} mobile blocks · ${structCount} scannable lines`;
 
         const dims = [
-          { ok: hookOk, pts: `${hookPts}/20`, label: hookOk ? 'Scroll-stop 2-line hook tension' : `Hook L1 (${line1.length}c) — sharpen contrast above fold`, fix: hookOk ? null : { action: 'boost_hook', text: 'Boost Hook' } },
-          { ok: pacingOk, pts: `${pacingPts}/20`, label: pacingOk ? `Mobile pacing clean (${wordsCount}w, 0 text walls)` : (denseParas.length ? `${denseParas.length} dense paragraph(s) > 3 mobile lines` : `Target 120–320 words (now ${wordsCount}w)`), fix: denseParas.length ? { action: 'split_paras', text: 'Split Lines' } : null },
-          { ok: saveOk, pts: `${savePts}/20`, label: saveOk ? 'Save/repost anchor (structured + concrete numbers)' : 'Add numbered playbook + concrete numbers for saves', fix: saveOk ? null : { action: 'playbook', text: 'Make Saveable' } },
-          { ok: closerOk, pts: `${closerPts}/15`, label: closerOk ? 'Comment-engine closer (specific debate question)' : 'Ending needs a sharp, easy-to-reply debate question', fix: closerOk ? null : { action: 'debate_closer', text: 'Sharpen Closer' } },
+          { ok: hookOk, pts: `${hookPts}/20`, label: hookOk ? 'Scroll-stop opener (fits above fold)' : `Opener (${hookTrim.length}c) — sharpen contrast above fold`, fix: hookOk ? null : { action: 'boost_hook', text: 'Boost Hook' } },
+          { ok: pacingOk, pts: `${pacingPts}/20`, label: pacingOk ? `Mobile pacing clean (${wordsCount}w, 0 text walls)` : (denseParas.length ? `${denseParas.length} dense paragraph(s) > 3 mobile lines` : `Target 75–320 words (now ${wordsCount}w)`), fix: denseParas.length ? { action: 'split_paras', text: 'Split Lines' } : null },
+          { ok: saveOk, pts: `${savePts}/20`, label: saveOk ? 'Save/repost anchor (scannable list or concrete numbers)' : 'Add a tight bullet list (3–6 items) for easy saves', fix: saveOk ? null : { action: 'playbook', text: 'Make Saveable' } },
+          { ok: closerOk, pts: `${closerPts}/15`, label: closerOk ? 'Comment-engine closer (crisp, natural question)' : 'Ending needs a short, easy-to-reply question', fix: closerOk ? null : { action: 'debate_closer', text: 'Sharpen Closer' } },
           { ok: algoOk, pts: `${algoPts}/15`, label: algoOk ? 'Algorithm-safe body (0 outbound links, 0 hashtag spam)' : `Found ${bodyUrls.length} URL(s) / ${hashtags.length} hashtags in body`, fix: algoOk ? null : { action: 'move_links', text: 'Move Link → 1st Cmt' } },
           { ok: Boolean(p.visualExported), pts: `${visualPts}/10`, label: p.visualExported ? '4:5 visual PNG exported & ready to attach' : '4:5 visual ready — download PNG before posting (+2x reach)', fix: p.visualExported ? null : { action: 'export_png', text: 'Download PNG' } }
         ];
@@ -4795,11 +4800,12 @@ Building AI products people actually adopt, or navigating your next move? Let's 
             career: 'TARGET GOAL = INBOUND AI PM CAREER COACHING (MOFU/BOFU): Speak to PMs and tech leaders leveling up into AI product roles (prototypes, evals, product judgment). Keep the body pure value (the COACH offer lives in the 1st comment only).'
           }[goalKey] || '';
           const modeDirective = {
-            hottake: 'VIRAL MODE = HOT TAKE (COMMENT ENGINE): Rewrite into a sharp, high-tension contrarian thesis. 2-line pattern-interrupt hook (<=200 chars), short 1-2 sentence mobile blocks, 3-4 punchy "• Contrast" rules (no numbered step wall), zero links in body, and a polarized binary debate question at the end.',
-            playbook: 'VIRAL MODE = SAVEABLE PLAYBOOK (REPOST ENGINE): Rewrite into a bookmark-worthy cheat sheet. 2-line proof/contrast hook (<=200 chars), 1-line save cue, 4-5 numbered actionable moves ("1. Bold move\\n↳ Concrete engineering/PM action with specific numbers where present"), 2-line takeaway, and a sharp closing question.',
-            story: 'VIRAL MODE = OPERATOR LESSON (INBOUND TRUST): Rewrite as a crisp first-person builder lesson. Open immediately after the hook with Afrina\'s observation/words, distill 3 hard-won rules ("1. ...\\n↳ ..."), end with a 2-line principle and a peer question that invites thoughtful comments.',
-            outlier: `Rewrite this post so it reads like the sharpest operator posts in this space, using the "${arch}" format.`,
-            hooks: `Write 3 sharper hooks (each exactly 2 lines, strictly <= 200 characters)${techBrief} and tighten the opening of the body so it flows from hook 1.`,
+            human: 'VIRAL MODE = SHORT & HUMAN (1-SCREEN, NO-BS): Fits on ONE phone screen (90–140 words total). Open with a blunt, casual 1–2 sentence setup ending in a colon or period — sounds like a smart friend texting you, NOT a LinkedIn influencer. Follow with 4–6 tight, single-spaced "- " hyphen bullets (NO blank lines between bullets, NO "↳" arrows, NO em-dashes "—", NO emojis, NO bold buzzword labels; use real named people/tools/products when grounded in the draft). End with ONE short 3–6 word question like "Who else would you add?" or "What did I miss?". NO dramatic 2-line closing couplet and NO DM pitch in the body.',
+            hottake: 'VIRAL MODE = HOT TAKE (COMMENT ENGINE): Rewrite into a sharp, blunt contrarian thesis (100–150 words). Plain English, 3–4 tight "- " bullets (no numbered step wall), zero links/emojis/em-dashes in body, and a short natural question at the end.',
+            playbook: 'VIRAL MODE = SAVEABLE PLAYBOOK (REPOST ENGINE): Rewrite into a bookmark-worthy cheat sheet. 2-line proof/contrast hook (<=200 chars), 1-line save cue, 4-5 numbered actionable moves ("1. Bold move\\n↳ Concrete engineering/PM action with specific numbers where present"), and a short closing question.',
+            story: 'VIRAL MODE = OPERATOR LESSON (INBOUND TRUST): Rewrite as a crisp first-person builder lesson. Open immediately after the hook with Afrina\'s observation/words, distill 3 hard-won rules ("- ..."), end with a short peer question.',
+            outlier: `Rewrite this post so it reads like a sharp, plain-English operator post, using the "${arch}" format.`,
+            hooks: `Write 3 sharper hooks (each 1–2 crisp lines, strictly <= 200 characters)${techBrief} and tighten the opening of the body so it flows from hook 1.`,
             tighten: 'Cut 20-25% of the words. Remove any throat-clearing, scaffolding headers, passive voice, corporate clichés, or repetitive lines while keeping every concrete detail sharp.',
             exec: 'Sharpen the Senior/Director AI PM perspective for VPs of Product, VPs of Engineering, and Founders — emphasize production trade-offs, evals, cost/latency ceilings, and who owns the human check.',
             custom: customInstruction || 'Weave Afrina\'s own words cleanly into the draft and sharpen clarity, rhythm, and punch.'
@@ -4807,7 +4813,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
 
           const voiceProfileBlock = (window.Signal50Voice && window.Signal50Voice.getPromptBlock)
             ? window.Signal50Voice.getPromptBlock()
-            : 'AUTHOR VOICE: Afrina M — AI Product Leader building Gemini & AI agents (15+ years building product, 4x Google Cloud Next speaker).';
+            : 'AUTHOR VOICE: Afrina M — AI Product Leader (15+ years building products, helping growing teams ship practical AI workflows and PMs move into AI roles). Blunt, casual, plain English.';
           const shouldCredit = p.creditMode === 'credit' || (p.creditMode == null && Boolean(p.isGrowth && p.credit));
           const creditRuleLine = shouldCredit
             ? `a natural peer credit ("Credit to ${p.credit} for the primary work. Link in the first comment.")`
@@ -4817,7 +4823,7 @@ Building AI products people actually adopt, or navigating your next move? Let's 
 
 ${voiceProfileBlock}
 
-AI PRODUCT LEADER LENS: Think and write like a peer who builds and ships AI products — frame from first principles, expose the demo-to-production gap (evals, latency, cost, reliability, adoption, human review gates), and never sound like a deferential summarizer of another poster.
+AI PRODUCT LEADER LENS: Think and write like a blunt, plain-English builder texting a friend — never a polished LinkedIn influencer or deferential summarizer. Stay concrete and name real tools, people, or production trade-offs (evals, latency, cost, reliability, adoption, human review gates).
 
 TASK:
 ${modeDirective}
@@ -4833,11 +4839,11 @@ FORMAT:
 ${ARCHETYPE_SPECS[arch] || ARCHETYPE_SPECS.teardown}
 
 HARD VOICE & DATA-SAFETY RULES (NON-NEGOTIABLE):
-1. Hook MUST be 2 crisp lines totaling <= 200 characters (fits above LinkedIn mobile "...see more").
-2. Keep every paragraph <= 2-3 mobile lines with generous white space and ZERO external URLs or hashtag spam in the main body (links belong in the 1st comment only).
+1. Hook MUST be 1–2 crisp lines totaling <= 200 characters (fits above LinkedIn mobile "...see more").
+2. Keep paragraphs short with ZERO external URLs or hashtag spam in the main body (links belong in the 1st comment only). Tight single-spaced "- " hyphen bullets are encouraged for 1-screen readability.
 3. NEVER use Scrum/Agile ceremony clichés ("sprint review", "sprint planning", "scrum") unless the topic is explicitly about Agile.
 4. NEVER use AI-slop buzzwords: delve, tapestry, testament, game-changer, unlock, seamless, cutting-edge, thrilled to announce, leverage.
-5. NEVER append a robotic 3-emoji footer wall (no "💬 / ♻️ Repost this / 👋 New here?" stack). End naturally with a 2-line takeaway, ${creditRuleLine}, and ONE specific debate-worthy question.
+5. NEVER append a robotic 3-emoji footer wall (no "💬 / ♻️ Repost this / 👋 New here?" stack) or cheesy 2-line closing couplets ("Trust is the feature."). End naturally with ${creditRuleLine} and ONE short, human closing question (3–7 words, like "Who else would you add?" or "What did I miss?").
 6. STRICT DATA-SAFETY: ZERO dollar revenue/ARR figures, ZERO internal usage metrics (MAU/DAU), ZERO quota/target percentages, ZERO CSAT scores, ZERO customer/stakeholder headcounts, and ZERO internal Google links. Use only public facts or numbers already present in the draft below.
 7. NEVER mention how the source post was found or how it performed: no "outlier", "multiplier", "baseline", "z-score", "rarity", "HarvestAPI", and no "Nx" engagement figures.
 8. Never invent Afrina's first-hand experiences, customers or numbers. ZERO [bracket] placeholders unless Afrina explicitly typed one in MY OWN WORDS.
@@ -4902,7 +4908,7 @@ ${curBody}`;
             .trim();
 
           // Move any outbound URLs in body into 1st comment on viral rewrite modes so LinkedIn doesn't throttle reach
-          if (['hottake', 'playbook', 'story'].includes(mode)) {
+          if (['human', 'hottake', 'playbook', 'story'].includes(mode)) {
             const bodyUrls = body.match(/https?:\/\/\S+/g) || [];
             if (bodyUrls.length) {
               body = body.replace(/\s*https?:\/\/\S+/g, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -4939,6 +4945,9 @@ ${curBody}`;
             body = body
               .replace(/^(?:Step\s+)?\d+[.:]\s*(.+)\n\s*(?:↳|👉)\s*(.+)$/gim, '• $1 — $2')
               .replace(/^(?:Step\s+)?\d+[.:]\s*(.+)$/gim, '• $1');
+            if (mode !== 'human' && mode !== 'tighten') {
+              body = body.replace(/^[ \t]*-[ \t]+(.+)$/gm, '• $1');
+            }
           } else {
             body = body
               .replace(/^Step\s+(\d+)[.:]\s*/gim, '$1. ')
@@ -5107,20 +5116,32 @@ ${curBody}`;
               // Secondary fallback: trim lists/steps (5+ -> 4, 4 -> 3) so Tighten visibly shortens already-clean drafts
               if (body === beforeTight) {
                 const listCount = blocks.filter(bl => /^(?:\d+\.|•|-)\s/.test(bl)).length;
-                const capN = listCount > 4 ? 4 : listCount === 4 ? 3 : listCount;
-                const kept = [];
-                let listN = 0;
-                for (const bl of blocks) {
-                  if (/^(?:\d+\.|•|-)\s/.test(bl)) {
-                    listN += 1;
-                    if (listN <= capN) kept.push(bl);
-                  } else {
-                    kept.push(bl);
+                if (listCount >= 4) {
+                  const capN = listCount > 4 ? 4 : 3;
+                  const kept = [];
+                  let listN = 0;
+                  for (const bl of blocks) {
+                    if (/^(?:\d+\.|•|-)\s/.test(bl)) {
+                      listN += 1;
+                      if (listN <= capN) kept.push(bl);
+                    } else {
+                      kept.push(bl);
+                    }
                   }
+                  if (kept.join('\n\n').length < beforeTight.length) body = kept.join('\n\n');
+                } else {
+                  const trimmedSingle = blocks.map(bl => {
+                    const ls = bl.split('\n').filter(Boolean);
+                    const bLines = ls.filter(l => /^(?:•|-)\s/.test(l.trim()));
+                    if (bLines.length >= 4 && bLines.length === ls.length) {
+                      return ls.slice(0, bLines.length - 1).join('\n');
+                    }
+                    return bl;
+                  });
+                  if (trimmedSingle.join('\n\n').length < beforeTight.length) body = trimmedSingle.join('\n\n');
                 }
-                if (kept.join('\n\n').length < beforeTight.length) body = kept.join('\n\n');
               }
-              if (body === beforeTight && body.length > 600 && blocks.length >= 4 && !/^(?:\d+\.|•|-)\s/.test(blocks[1]) && !/^credit to /i.test(blocks[1]) && !/\?\s*$/.test(blocks[1])) {
+              if (body === beforeTight && body.length > 500 && blocks.length >= 4 && !/^(?:\d+\.|•|-)\s/.test(blocks[1]) && !/^credit to /i.test(blocks[1]) && !/\?\s*$/.test(blocks[1])) {
                 body = [blocks[0], ...blocks.slice(2)].join('\n\n');
               }
             }
@@ -5128,6 +5149,37 @@ ${curBody}`;
             if (hLines.length >= 2) {
               hook = `${hLines[0]}\n${hLines[1].replace(/^Most teams try to /i, 'Teams ').replace(/^What separates /i, '')}`;
             }
+          }
+
+          if (mode === 'human') {
+            const stripEmoji = s => s.replace(/[\p{Extended_Pictographic}]/gu, '').replace(/[ \t]{2,}/g, ' ');
+            const rawLines = stripEmoji(body)
+              .replace(/\s+[—–]\s+([a-z])/g, (_, c) => `. ${c.toUpperCase()}`)
+              .replace(/\s+[—–]\s+/g, '. ')
+              .replace(/[—–]/g, '-')
+              .replace(/\r/g, '')
+              .replace(/^(?:Step\s+)?\d+[.:]\s*(.+)\n\s*(?:↳|→|👉)\s*(.+)$/gim, (_, a, b) => `- ${a.trim().replace(/[.:\s]+$/, '')}: ${b.trim().replace(/^[A-Z]/, c => c.toLowerCase())}`)
+              .replace(/^[ \t]*(?:•|▪|👉|↳|→)\s+/gm, '- ')
+              .replace(/^(?:Step\s+)?\d+[.:]\s+/gm, '- ')
+              .replace(/^(?:Save this|Bookmark this|Run through this|The 4-step|Two habits to lock in)[^\n]*$/gim, '')
+              .trim();
+            const bullets = [];
+            let opener = '';
+            let creditLine = '';
+            for (const line of rawLines.split('\n').map(s => s.trim()).filter(Boolean)) {
+              if (/^credit to /i.test(line)) { creditLine = line; continue; }
+              if (/^-\s+/.test(line)) {
+                const cleaned = line.replace(/^-\s+/, '').replace(/^(?:AI-era move|Old pattern):\s*/i, '').replace(/[.]+$/, '').trim();
+                if (cleaned && bullets.length < 5) bullets.push(`- ${cleaned}`);
+                continue;
+              }
+              if (/\?$/.test(line)) continue;
+              if (!opener && line.length >= 18) opener = line.replace(/[.]+$/, '').trim() + ':';
+            }
+            const humanLead = opener || 'Most of the AI advice I see on LinkedIn skips what actually works. A few things worth keeping in mind:';
+            const humanCloser = goalKey === 'career' ? 'What would you add?' : goalKey === 'smb' ? 'Which one slows you down most?' : 'What did I miss?';
+            body = [humanLead, bullets.join('\n'), creditLine, humanCloser].filter(Boolean).join('\n\n');
+            hook = stripEmoji(hook).replace(/\s+[—–]\s+/g, '. ').replace(/[—–]/g, '-').trim();
           }
 
           if (wantsExec) {
@@ -5186,7 +5238,7 @@ ${curBody}`;
             body += `\n\nCredit to ${p.credit} for the primary work. Link in the first comment.`;
           }
           if (!/\?\s*$/.test(body)) {
-            body += '\n\nWhere is this showing up in your AI workflow right now?';
+            body += '\n\nWhat did I miss?';
           }
 
           p.body = body.replace(/\n{3,}/g, '\n\n').trim();
@@ -5205,10 +5257,10 @@ ${curBody}`;
 
           if (!key) {
             applyLocalOutlierPolish(mode, customInstruction);
-            const modeLabels = { hottake: 'Hot Take (Comments)', playbook: 'Saveable Playbook (Reposts)', story: 'Operator Lesson (Inbound)' };
+            const modeLabels = { human: 'Short & Human (1-screen)', hottake: 'Hot Take (Comments)', playbook: 'Saveable Playbook (Reposts)', story: 'Operator Lesson (Inbound)' };
             const tag = modeLabels[mode];
             setAiStatus(tag
-              ? `✓ Rewritten locally in <strong>${tag}</strong> mode! Check your <strong>Outlier Potential Coach</strong> score on the right, paste a free <strong>Gemini key</strong> for full AI generation, or click <strong>📋 Copy Master Prompt</strong> for Claude / ChatGPT.`
+              ? `✓ Rewritten locally in <strong>${tag}</strong> mode! Check your <strong>Outlier Potential Coach</strong> score on the right, paste a free <strong>Gemini key</strong> for full AI generation, or click <strong>📋 Copy Master Prompt</strong> for GrokBot / Claude / ChatGPT.`
               : '✓ Updated your draft locally (wove in your words + format rules). Paste a free <strong>Gemini key</strong> above for full AI generation, or click <strong>↩ Undo AI edit</strong>.', 'ok');
             showToast(tag ? `✓ Applied ${tag} structure locally!` : 'Updated draft locally! Connect a Gemini key anytime for full AI generation.');
             return;
@@ -5641,9 +5693,9 @@ ${curBody}`;
           version: 1,
           samples: [],
           rules: {
-            bio: 'AI Product Leader building Gemini & AI agents (15+ years in product, 4x Google Cloud Next speaker, helping SMBs ship practical AI workflows and PMs pivot into AI roles).',
-            always: '',
-            never: ''
+            bio: 'AI Product Leader (15+ years building products, helping growing teams ship practical AI workflows and PMs move into AI roles).',
+            always: 'Sound like a smart friend texting you, not a LinkedIn influencer. Fit on one phone screen (90 to 140 words). Open with a blunt 1 to 2 sentence setup, use tight single-spaced "- " hyphen bullets with plain English reasons and real named people/tools/products when relevant, and close with a short 3 to 6 word question like "Who else would you add?" or "What did I miss?".',
+            never: 'No emojis, no em-dashes (—), no ↳ arrows, no numbered "1. Title / ↳" walls, no dramatic 2-line closing couplets ("Trust is the feature."), no buzzwords, no 25-word consultant debate questions, and no DM pitch inside the post body.'
           },
           dna: { sampleCount: 0, styleTags: [], syncedAt: null, sourceLabel: 'Not synced yet' }
         });
@@ -5700,6 +5752,11 @@ ${curBody}`;
           if (!saved || typeof saved !== 'object') return base;
           const samples = Array.isArray(saved.samples) ? saved.samples.filter(s => s && typeof s.text === 'string' && s.text.trim().length >= 25) : [];
           const rules = Object.assign({}, base.rules, saved.rules || {});
+          if (/^AI Product Leader building Gemini & AI agents/i.test(String(rules.bio || ''))) rules.bio = base.rules.bio;
+          if (!String(rules.always || '').trim() && !String(rules.never || '').trim()) {
+            rules.always = base.rules.always;
+            rules.never = base.rules.never;
+          }
           const dna = (saved.dna && saved.dna.sampleCount === samples.length) ? saved.dna : analyzeVoiceSamples(samples);
           return { version: 1, samples, rules, dna };
         }
@@ -5733,7 +5790,7 @@ ${curBody}`;
           if (p.dna && p.dna.sampleCount > 0) {
             lines.push(`MEASURED WRITING DNA (from ${p.dna.sampleCount} real LinkedIn post(s)): ${p.dna.styleTags.join(' · ')} · avg ${p.dna.avgSentenceWords} words/sentence · ${p.dna.avgParas} blocks/post · ${p.dna.questionEndPct}% end with a question.`);
           } else {
-            lines.push('No personal post samples synced yet — write in a crisp, senior AI Product Leader voice (direct, zero hype, short sentences, concrete trade-offs).');
+            lines.push('No personal post samples synced yet — default to a short, blunt, human AI Product Leader voice (like a smart peer texting you: 90 to 140 words, fits on one phone screen, plain English, zero hype, zero LinkedIn-influencer polish).');
           }
           if (always) lines.push(`SIGNATURE BELIEFS / PHRASES TO LEAN INTO: ${always}`);
           if (never) lines.push(`EXTRA WORDS / TONES TO AVOID: ${never}`);

@@ -985,13 +985,12 @@ window.Signal50Converter = (() => {
     return { title: fb.title, detail: fb.detail };
   }
   // ------------------------------------------------------------------ originality, structure & AI Product Leader lens
-  const AI_LEADER_PROMPT_BLOCK = `AI PRODUCT LEADER OPERATING LENS (THINK & WRITE LIKE A PEER, NEVER A SUMMARIZER):
-- Frame from first principles: name the underlying system constraint (not just the tool headline).
-- Expose the Demo -> Production gap: what shines for 10 users vs. breaks at 10,000 (evals, latency, drift, reliability, fallback UX).
-- Name concrete product trade-offs: cost/latency ceilings, model routing, error blast radius, and where the human approval gate belongs.
-- Ground in org & adoption reality: why prototypes stall as solo tricks until workflow integration, trust calibration, and incentives align.
-- Reflect the real AI PM bar: working prototypes, plain-English pass/fail evals, failure-mode ownership, and crisp product judgment over buzzwords.
-- Sound like an executive peer who builds and ships AI products — NEVER write deferential commentary like "X made a great point", "As X noted", "I loved X's post", or "Here is what X argues" unless explicitly instructed to credit a primary research source.`;
+  const AI_LEADER_PROMPT_BLOCK = `AI PRODUCT LEADER OPERATING LENS (BLUNT, PLAIN-ENGLISH PEER — NEVER A LINKEDIN INFLUENCER OR SUMMARIZER):
+- Write like a smart builder texting a friend: direct, slightly opinionated, zero corporate polish or preachiness.
+- Stay concrete and specific: name real tools, people, companies, or failure modes when grounded in the source or public facts. Skip vague platitudes.
+- Think from first principles about what actually breaks once real people use a product (evals, latency, cost, reliability, permissions, adoption, human approval).
+- Keep formatting dead simple: short 1-2 sentence opener, tight single-spaced "- " hyphen bullets with no blank lines between them, and one short 3-6 word closing question.
+- Skip emojis, em-dashes (—), "↳" arrows, "AI-era move:" prefixes, dramatic 2-line closing couplets ("Trust is the feature."), and deferential "X made a great point" openers.`;
 
   function assessOriginality(item) {
     const raw = `${(item && item.hook) || ''}\n${(item && item.topic) || ''}\n${(item && item.text) || ''}`;
@@ -1210,41 +1209,38 @@ window.Signal50Converter = (() => {
     const openers = leaderOpenersFor(th.id, concepts, isAntiPattern, seed);
     const track = (goal && goal.track) || '';
     const subPrefix = (dna && dna.arrowPct >= 20) ? '→' : '↳';
+    const plainLine = s => clean(String(s || '')
+      .replace(/^AI-era move:\s*/i, '')
+      .replace(/\s+[—–]\s+([a-z])/g, (_, c) => `. ${c.toUpperCase()}`)
+      .replace(/\s+[—–]\s+/g, '. ')
+      .replace(/[—–]/g, '-')
+      .replace(/[→↳•]/g, '')
+      .replace(/\.{2,}/g, '.'));
+    const toShortBullet = it => {
+      const t = stripEnd(plainLine(it.title));
+      const d = stripEnd(plainLine(it.detail));
+      return `- ${t}: ${lower1(d)}`;
+    };
+    const shortQ = /SMB/i.test(track)
+      ? pickBy(['What would you add?', 'Which one slows you down most?', 'What did I miss?'], seed, 2)
+      : /Career/i.test(track)
+        ? pickBy(['What would you add?', 'What did I miss?', 'Which one tripped you up?'], seed, 2)
+        : pickBy(['What would you add?', 'What did I miss?', 'What am I missing?', 'Which one holds up for you?'], seed, 2);
 
     let parts;
     if (variant === 'contrarian') {
-      const debateBullets = enriched.slice(0, 4).map(it => `• ${it.title} — ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
-      const lensPool = isAntiPattern
-        ? [
-            'When AI speeds up execution, outdated product habits do not vanish — they just ship the wrong outcome faster.',
-            'Speed only amplifies whatever operating discipline a team already has. Without clear quality gates, it multiplies rework.'
-          ]
-        : [
-            'The headline always goes to the model. The durable advantage goes to the team that owns the evals, latency ceiling, and human review gate.',
-            'Capability is increasingly rented. Reliability, workflow fit, and user trust still have to be earned inside the product.'
-          ];
-      const debateCues = [
-        'Here is what actually separates durable execution from noise:',
-        'Four shifts I keep seeing on teams that make this work:',
-        'Look underneath the hype and the real constraints are clear:'
-      ];
-      const debateQ = /SMB/i.test(track)
-        ? 'For founders and operators: is your bigger blocker picking the right AI workflow, or getting your team to trust and run it every week?'
-        : /Career/i.test(track)
-          ? 'Which signal carries more weight when you evaluate an AI PM today — a live shipped prototype, or a crisp pass/fail eval rubric?'
-          : pickBy([
-              'Where are you seeing the biggest gap right now: capability of the model, or discipline of the workflow around it?',
-              'Which of these four shifts is proving hardest inside your own org this quarter?',
-              'Are teams around you still optimizing demos, or tightening the rails for production?'
-            ], seed, 1);
+      const bluntBullets = enriched.slice(0, 4).map(toShortBullet);
+      const bluntLead = plainLine(angleText || openers.contrarian);
+      const bluntCue = pickBy([
+        'Four things that actually hold up:',
+        'Here is what matters instead:',
+        'Four things I would do instead:'
+      ], seed, 4);
       parts = [
-        openers.contrarian,
-        angleText || pickBy(lensPool, seed, 2),
-        `${pickBy(debateCues, seed, 4)}\n${debateBullets.join('\n')}`,
-        proofText,
-        `${th.couplet[0]}\n${th.couplet[1]}`,
+        `${bluntLead}\n\n${bluntCue}\n${bluntBullets.join('\n')}`,
+        proofText ? plainLine(proofText) : '',
         credit,
-        debateQ
+        pickBy(['Do you buy this?', 'Where am I wrong?', 'What would you push back on?', 'What would you add?'], seed, 1)
       ];
     } else if (variant === 'playbook') {
       const goalLead = /SMB/i.test(track)
@@ -1268,51 +1264,48 @@ window.Signal50Converter = (() => {
           : 'Four concrete moves to put in place first:';
       const pbItems = enriched.slice(0, 4).map((it, i) => `${i + 1}. ${it.title}\n${subPrefix} ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
       const pbClose = /SMB/i.test(track)
-        ? 'Which manual weekly workflow are you trying to turn into a shared AI habit right now?'
+        ? 'Which workflow are you trying to fix first?'
         : /Career/i.test(track)
-          ? 'Which of these four proof-of-work steps feels hardest to demonstrate in an interview loop?'
-          : 'Which of these four steps gets skipped most often on your team?';
+          ? 'Which of these four is hardest to show in a loop?'
+          : 'Which of these four gets skipped most?';
       parts = [
         angleText || goalLead,
-        allowCredit ? `Building on the primary release shared by ${name}, here is how I translate this into weekly execution.` : 'One reliable workflow used every week beats ten impressive demos left in a folder.',
+        allowCredit ? `Building on the primary release shared by ${name}, here is how I translate this into weekly execution.` : '',
         `${cue}\n\n${pbItems.join('\n\n')}`,
         proofText,
-        `Two habits to lock in this week:\n• ${th.actions[0]}\n• ${th.actions[1]}`,
         credit,
         pbClose
       ];
     } else {
-      const bridgePool = isAntiPattern
+      const humanBullets = enriched.slice(0, 4).map(toShortBullet);
+      const introPool = isAntiPattern
         ? [
-            'When building speeds up, the constraint shifts from writing code to picking the right problem, grading quality, and earning user trust.',
-            'Faster output does not rescue unclear priorities. It puts an even brighter spotlight on judgment, evals, and accountability.'
+            'Most AI advice on LinkedIn skips the parts that actually break in practice. Four things worth keeping in mind:',
+            'A lot of teams still repeat the same avoidable mistakes with AI. Here are 4 habits I would drop first:',
+            'Easy to get caught up in the hype around this. Four things that matter more than the headline:'
           ]
         : [
-            'Models move quickly, yet lasting products still depend on tight workflows, plain-English evals, and explicit human ownership.',
-            'The teams compounding fastest right now are not chasing every new release — they are hardening the loop between inputs, verification, and adoption.'
+            'Most AI posts make this sound way more complicated than it is. Four things that actually matter:',
+            'Cutting through the noise on this topic. Here are 4 things worth paying attention to:',
+            'If you are actually building with this right now, 4 things stand out:'
           ];
-      const lead = allowCredit
-        ? `${name} just published primary work worth studying closely. Here are the operational takeaways through a product-leadership lens.`
-        : openers.mirror;
-      const closer = `${th.couplet[0]}\n${th.couplet[1]}`;
-      if (format === 'thesis') {
-        const thesisBullets = enriched.slice(0, 3).map(it => `• ${it.title} — ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
-        parts = [lead, angleText || pickBy(bridgePool, seed, 1), `What changes in practice:\n${thesisBullets.join('\n')}`, proofText, closer, credit, th.question];
-      } else if (format === 'runbook') {
-        const steps = enriched.map((it, i) => `${i + 1}. ${it.title}\n${subPrefix} ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
-        parts = [lead, angleText || pickBy(bridgePool, seed, 1), `Run through this before your next release:\n\n${steps.join('\n\n')}`, proofText, closer, credit, th.question];
-      } else if (format === 'story') {
-        const storyBullets = enriched.slice(0, 3).map(it => `• ${it.title} — ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
-        parts = [angleText || lead, pickBy(bridgePool, seed, 1), ex.personal ? '' : storyBullets.join('\n'), proofText, closer, credit, th.question];
-      } else {
-        const items = enriched.map((it, i) => `${i + 1}. ${it.title}\n${subPrefix} ${it.detail.replace(/^AI-era move:\s*/i, '')}`);
-        const cue = isAntiPattern
-          ? 'The habits worth replacing right now:'
-          : 'What actually holds up once real users rely on it:';
-        parts = [lead, angleText || pickBy(bridgePool, seed, 1), `${cue}\n\n${items.join('\n\n')}`, proofText, closer, credit, th.question];
-      }
+      const lead = angleText
+        ? `${plainLine(angleText)} Here are ${humanBullets.length} things worth keeping in mind:`
+        : allowCredit
+          ? `${name} just shared solid primary work here. The ${humanBullets.length} takeaways I would actually keep:`
+          : pickBy(introPool, seed, 1);
+      parts = [
+        lead,
+        ex.personal ? '' : humanBullets.join('\n'),
+        proofText ? plainLine(proofText) : '',
+        credit,
+        shortQ
+      ];
+      return scrub(parts.filter(Boolean).join('\n\n'));
     }
-    return applyVoiceCadence(scrub(parts.filter(Boolean).join('\n\n')), dna);
+    return variant === 'contrarian'
+      ? scrub(parts.filter(Boolean).join('\n\n'))
+      : applyVoiceCadence(scrub(parts.filter(Boolean).join('\n\n')), dna);
   }
 
   function buildAlternativeDrafts({ ex, item, format, angle, proof, creditMode = 'none', techIds, dna = null, goal = null, seed = null }) {
@@ -1341,18 +1334,18 @@ window.Signal50Converter = (() => {
     return [
       {
         id: 'mirror',
-        label: '🎯 Outlier Mirror',
-        tagline: 'Closest structure & hook match',
-        format,
+        label: '💬 Short & Human',
+        tagline: '1-screen · blunt · no fluff',
+        format: 'thesis',
         hooks: h1,
         selectedHook: 0,
-        body: buildBody({ format, ex, angle, proof, creator, creditMode, variant: 'mirror', dna, goal: g, seed: baseSeed }),
+        body: buildBody({ format: 'thesis', ex, angle, proof, creator, creditMode, variant: 'mirror', dna, goal: g, seed: baseSeed }),
         comment
       },
       {
         id: 'contrarian',
-        label: '🔥 Contrarian Take',
-        tagline: 'Sharp debate · comments',
+        label: '🔥 Blunt Take',
+        tagline: 'Short pushback · plain English',
         format: 'thesis',
         hooks: h2,
         selectedHook: 0,
@@ -1362,7 +1355,7 @@ window.Signal50Converter = (() => {
       {
         id: 'playbook',
         label: '📌 Field Playbook',
-        tagline: `Saveable angle (${g.track || '1M Reach'})`,
+        tagline: `Saveable breakdown (${g.track || '1M Reach'})`,
         format: 'runbook',
         hooks: h3,
         selectedHook: 0,
@@ -1413,7 +1406,7 @@ window.Signal50Converter = (() => {
       : creditMode === 'comment'
         ? `ATTRIBUTION = 1ST COMMENT LINK ONLY: Do NOT mention ${creator || 'the poster'} in the hook or body. Write 100% as Afrina's own original take, and put the link only in the 1st comment.`
         : `ATTRIBUTION = NO CREDIT (ORIGINAL TAKE): The source post is general commentary/news/curation, NOT original IP. Do NOT mention ${creator || 'the poster'} anywhere in the hook, body, or 1st comment, and do NOT write "Credit to..." or "X made a point". Own the take 100% as Afrina's original insight.`;
-    const personaHeader = voiceBlock || 'AUTHOR VOICE: Afrina M — AI Product Leader building Gemini & AI agents (15+ years in product, 4x Google Cloud Next speaker, helping SMBs ship practical AI workflows and PMs pivot into AI roles). Plain English, crisp executive-operator voice, direct, zero hype, zero filler.';
+    const personaHeader = voiceBlock || 'AUTHOR VOICE: Afrina M — AI Product Leader (15+ years building products, helping growing teams ship practical AI workflows and PMs move into AI roles). Blunt, casual, plain English — like a smart friend texting you, never a polished LinkedIn influencer.';
     return `You are ghostwriting 3 creative, publish-ready, ALTERNATIVE LinkedIn post drafts for Afrina M.
 
 ${personaHeader}
@@ -1424,7 +1417,7 @@ ${creditRule}
 
 TARGET GOAL: ${g.track || '1M Reach'} (${g.stage || 'TOFU'}) — keep the main body 100% pure value; any CTA belongs in the 1st comment only.
 
-HIGH-PERFORMING REFERENCE STRUCTURE TO MIRROR (study the winning rhythm, line breaks, and tension — rewrite completely from scratch with fresh AI Product Leader depth, NEVER copy sentences verbatim):
+HIGH-PERFORMING REFERENCE STRUCTURE TO STUDY (for topic & argument only — NEVER copy sentences verbatim):
 ${bp.summary}
 Reference snippet (for topic & argument only):
 """
@@ -1435,32 +1428,32 @@ Core tension: ${ex.idea}
 Public numbers present (only use if factual and relevant): ${ex.numbers.map(n => n.value + ' (' + n.context + ')').join('; ') || 'none'}
 
 MY OWN WORDS (weave in verbatim if provided):
-${[angle, proof].filter(Boolean).join('\n') || 'None provided — be creative! Write 3 genuinely distinct, original, ready-to-publish drafts grounded in real AI product leadership principles. ZERO [bracket] placeholders and ZERO invented private stories or internal metrics.'}
+${[angle, proof].filter(Boolean).join('\n') || 'None provided — be creative! Write 3 genuinely distinct, original, ready-to-publish drafts grounded in real AI product experience. ZERO [bracket] placeholders and ZERO invented private stories or internal metrics.'}
 
 HOOK TECHNIQUES TO USE:
 ${techBlock}
 
 CREATE 3 DISTINCT ALTERNATIVE DRAFTS:
-1. "mirror" (🎯 Outlier Mirror): Closely mimic the reference post's exact structure, hook cadence, and block count, rebuilt completely in Afrina's voice and AI Product Leader lens (preferred format: ${format}).
-2. "contrarian" (🔥 Contrarian Take): Sharp, opinionated executive thesis challenging the lazy consensus behind this topic. Short punchy lines, 3-4 "• " contrast bullets (no numbered list), and a polarized debate question.
-3. "playbook" (📌 Field Playbook): Creative, saveable operator breakdown tailored to ${g.track || '1M Reach'} — concrete 4-step sequence ("1. Short title\\n↳ Concrete move/trade-off"), natural save cue, and a practical closing question.
+1. "mirror" (💬 Short & Human): Fits on ONE phone screen (90–140 words total). Open with a blunt, casual 1–2 sentence setup ending in a colon or period (sounds like a smart friend texting you). Follow with 4–6 tight, single-spaced "- " hyphen bullets (plain English, NO blank lines between bullets, NO "↳" arrows, NO em-dashes "—", NO emojis, NO "AI-era move:" labels — prefer specific named tools/people/facts when grounded in the snippet). End with ONE short 3–6 word human question like "Who else would you add?" or "What did I miss?". NO dramatic 2-line closing couplet.
+2. "contrarian" (🔥 Blunt Take): Short, opinionated take (100–145 words) pushing back on lazy consensus. Plain English, 3–4 tight "- " bullets, zero em-dashes/emojis/couplets, and a short natural question (under 10 words).
+3. "playbook" (📌 Field Playbook): Saveable breakdown tailored to ${g.track || '1M Reach'} — concrete 4-step sequence ("1. Short title\\n↳ Concrete move/trade-off"), natural save cue, and a short practical closing question.
 
 HARD RULES:
-1. Every hook: exactly 2 crisp lines, strictly <= 200 characters total (fits above LinkedIn mobile "...see more").
-2. ZERO [bracket] placeholders anywhere. Every draft must be 100% ready to post immediately with no homework for the user.
+1. Every hook: 1–2 crisp lines, strictly <= 200 characters total (fits above LinkedIn mobile "...see more"). For Draft 1 and Draft 2, keep it plain and conversational — no hypey LinkedIn clichés.
+2. ZERO [bracket] placeholders anywhere. Every draft must be 100% ready to post immediately.
 3. ZERO outbound URLs and ZERO hashtag spam in the main post body.
-4. Never use banned filler or internal words: outlier, multiplier, baseline, HarvestAPI, z-score, rarity, delve, tapestry, testament, game-changer, unlock, leverage, seamless, cutting-edge, thrilled to announce.
+4. Never use banned filler, AI-slop, or internal words: outlier, multiplier, baseline, HarvestAPI, z-score, rarity, delve, tapestry, testament, game-changer, unlock, leverage, seamless, cutting-edge, thrilled to announce.
 5. Never invent private customer quotes, revenue/ARR, usage metrics (MAU/DAU), quotas, CSAT, or internal Google information.
-6. ZERO PLAGIARISM: Never repeat 6 or more consecutive words from the reference snippet (except unavoidable proper nouns or exact public numbers). Rewrite every argument, analogy, bullet title, and sentence completely from scratch in Afrina's own words.
-7. UNIQUE HOOKS EVERY TIME: All 3 hooks inside each draft AND across Drafts 1, 2, and 3 must have completely distinct Line 1 AND completely distinct Line 2 tailored specifically to THIS post's topic. Never recycle stock templates like "Something shifted in ... this year", "Before you ship your next..., pause and read this", or "In production, the opposite holds".
-8. End each draft with a sharp, specific question. No emoji footer wall.
+6. ZERO PLAGIARISM: Never repeat 6 or more consecutive words from the reference snippet (except unavoidable proper nouns or exact public numbers). Rewrite every argument, analogy, bullet, and sentence completely from scratch in Afrina's own words.
+7. UNIQUE HOOKS EVERY TIME: All 3 hooks inside each draft AND across Drafts 1, 2, and 3 must have completely distinct Line 1 AND Line 2 tailored specifically to THIS post's topic. Never recycle stock templates like "Something shifted in ... this year" or "Before you ship your next..., pause and read this".
+8. End Draft 1 and Draft 2 with a short, natural question (3–7 words, like "Who else would you add?" or "What did I miss?"). NO dramatic 2-line rhyming couplets ("Trust is the feature.") and NO emoji footer walls.
 
 Return JSON ONLY matching this exact schema:
 {
   "variants": [
-    { "id": "mirror", "label": "🎯 Outlier Mirror", "tagline": "Closest structure match", "format": "${format}", "hooks": [{"technique": "<technique id>", "text": "line 1\\nline 2"}], "body": "...", "comment": "..." },
-    { "id": "contrarian", "label": "🔥 Contrarian Take", "tagline": "Sharp executive debate", "format": "thesis", "hooks": [{"technique": "<technique id>", "text": "line 1\\nline 2"}], "body": "...", "comment": "..." },
-    { "id": "playbook", "label": "📌 Field Playbook", "tagline": "Saveable operator angle", "format": "runbook", "hooks": [{"technique": "<technique id>", "text": "line 1\\nline 2"}], "body": "...", "comment": "..." }
+    { "id": "mirror", "label": "💬 Short & Human", "tagline": "1-screen · blunt · no fluff", "format": "thesis", "hooks": [{"technique": "<technique id>", "text": "line 1\\nline 2"}], "body": "...", "comment": "..." },
+    { "id": "contrarian", "label": "🔥 Blunt Take", "tagline": "Short pushback · plain English", "format": "thesis", "hooks": [{"technique": "<technique id>", "text": "line 1\\nline 2"}], "body": "...", "comment": "..." },
+    { "id": "playbook", "label": "📌 Field Playbook", "tagline": "Saveable breakdown", "format": "runbook", "hooks": [{"technique": "<technique id>", "text": "line 1\\nline 2"}], "body": "...", "comment": "..." }
   ]
 }`;
   }
